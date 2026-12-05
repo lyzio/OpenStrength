@@ -17,17 +17,17 @@ Stack: TypeScript, Node 24 (runs `.ts` directly, built-in `node:sqlite`), SQLite
 ```sh
 cp .env.example .env
 $EDITOR .env                 # set ADMIN_PASSWORD
-podman-compose up -d         # or: podman compose up -d
+podman-compose -f openstrength-compose.yaml up -d
 ```
 
 The app listens on `127.0.0.1:3000`. Data (SQLite file) lives in the named volume `openstrength-data`.
-`compose.yaml` pulls `ghcr.io/lyzio/openstrength:latest`; to build locally instead, uncomment the `build:` block in `compose.yaml`.
+`openstrength-compose.yaml` pulls `ghcr.io/lyzio/openstrength:latest`; to build locally instead, uncomment the `build:` block in `openstrength-compose.yaml`.
 
 First start: open `/admin`, log in with `ADMIN_PASSWORD`, add a user under *Anv√§ndare*, then log in on `/` with that user and PIN.
 
 ## Deploy on Kronos behind Caddy
 
-1. Copy `compose.yaml` and your `.env` (with `SECURE_COOKIES=true`) to the server and run `podman-compose up -d`.
+1. Copy `openstrength-compose.yaml` and your `.env` (with `SECURE_COOKIES=true`) to the server and run `podman-compose -f openstrength-compose.yaml up -d`.
 2. Caddy example:
 
    ```caddy
@@ -44,7 +44,7 @@ First start: open `/admin`, log in with `ADMIN_PASSWORD`, add a user under *Anv√
 
    The admin area has two layers: Authelia (outside the app) and the `ADMIN_PASSWORD` from `.env`.
    Adjust the Authelia forward-auth snippet to match your existing setup.
-3. Updates: `podman-compose pull && podman-compose up -d`.
+3. Updates: `podman-compose -f openstrength-compose.yaml pull && podman-compose -f openstrength-compose.yaml up -d`.
 4. Backup: copy `openstrength.sqlite` from the volume (`podman volume inspect openstrength-data` shows the path), preferably while the container is stopped or with `sqlite3 ... ".backup ..."`.
 
 ## Image publishing
