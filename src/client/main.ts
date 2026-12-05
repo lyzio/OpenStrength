@@ -1,0 +1,508 @@
+// OpenStrength client: small hand-written single-page app (no framework).
+
+interface SetOut { id: number; reps: number; weightKg: number }
+interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number }
+interface Workout { id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number }
+interface HistoryItem { id: number; startedAt: number; finishedAt: number; exerciseCount: number; totalVolume: number }
+interface Exercise {
+  id: number; nameSv: string; nameEn: string | null; primaryMuscles: string[];
+  secondaryMuscles: string[]; equipment: string | null; hidden: boolean; custom: boolean;
+}
+interface AdminUser { id: number; username: string; active: boolean; locked: boolean }
+interface Meta { muscles: Record<string, string>; equipment: Record<string, string> }
+
+const app = document.getElementById("app")!;
+const isAdminPage = location.pathname.startsWith("/admin");
+
+// ---------- helpers ----------
+const esc = (s: unknown): string =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const kg = (n: number) => `${Math.round(n * 10) / 10}`.replace(".", ",");
+const fmtVolume = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kg`;
+const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+const fmtClock = (secs: number) => {
+  const m = Math.floor(secs / 60);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+
+class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "Något gick fel.");
+  return data as T;
+}
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Något gick fel.");
+
+// theme
+function applyTheme() {
+  const t = localStorage.getItem("theme");
+  if (t) document.documentElement.dataset.theme = t;
+}
+function toggleTheme() {
+  const dark = matchMedia("(prefers-color-scheme:dark)").matches;
+  const cur = document.documentElement.dataset.theme ?? (dark ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", next);
+  document.documentElement.dataset.theme = next;
+}
+applyTheme();
+
+// action delegation
+type ActionFn = (el: HTMLElement) => void | Promise<void>;
+const actions: Record<string, ActionFn> = {};
+app.addEventListener("click", (ev) => {
+  const el = (ev.target as HTMLElement).closest<HTMLElement>("[data-act]");
+  if (!el) return;
+  const fn = actions[el.dataset.act!];
+  if (fn) Promise.resolve(fn(el)).catch((e) => toast(errMsg(e)));
+});
+function toast(msg: string) {
+  const el = document.getElementById("err");
+  if (el) el.textContent = msg;
+  else alert(msg);
+}
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const themeBtn = `<button class="linkbtn" data-act="theme">Ljust/mörkt</button>`;
+actions.theme = () => toggleTheme();
+
+let timer: number | undefined;
+function clearTimer() {
+  if (timer) clearInterval(timer);
+  timer = undefined;
+}
+
+// =====================================================================
+// User app
+// =====================================================================
+let username = "";
+let loginName = localStorage.getItem("lastUser") ?? "";
+let pin = "";
+let loginErr = "";
+let meta: Meta = { muscles: {}, equipment: {} };
+
+function viewLogin() {
+  clearTimer();
+  const dots = Array.from({ length: 6 }, (_, i) => `<span class="${i < pin.length ? "" : "off"}">${i < pin.length ? "●" : "○"}</span>`).join("");
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"]
+    .map((k) => (k === "" ? "<div></div>" : `<button data-act="key" data-k="${k}">${k}</button>`))
+    .join("");
+  app.innerHTML = `
+    <h1 style="margin-top:40px">OpenStrength</h1>
+    <p class="muted">Logga in</p>
+    <input id="u" placeholder="Användarnamn" autocomplete="username" autocapitalize="none" value="${esc(loginName)}">
+    <div class="pindots">${dots}</div>
+    <div class="error" id="err" role="alert">${esc(loginErr)}</div>
+    <div class="pad">${keys}</div>
+    <div style="text-align:center">${themeBtn}</div>`;
+  $<HTMLInputElement>("u").addEventListener("input", (e) => {
+    loginName = (e.target as HTMLInputElement).value;
+  });
+}
+actions.key = async (el) => {
+  const k = el.dataset.k!;
+  loginErr = "";
+  if (k === "⌫") pin = pin.slice(0, -1);
+  else if (pin.length < 6) pin += k;
+  if (pin.length < 6) return viewLogin();
+  const attempt = pin;
+  pin = "";
+  try {
+    const r = await api<{ username: string }>("POST", "/api/login", { username: loginName.trim(), pin: attempt });
+    username = r.username;
+    localStorage.setItem("lastUser", r.username);
+    await viewHome();
+  } catch (e) {
+    loginErr = errMsg(e);
+    viewLogin();
+  }
+};
+
+async function viewHome() {
+  clearTimer();
+  const [active, history] = await Promise.all([
+    api<Workout | null>("GET", "/api/workouts/active"),
+    api<HistoryItem[]>("GET", "/api/workouts"),
+  ]);
+  const recent = history
+    .slice(0, 3)
+    .map(
+      (h) => `<div class="card" data-act="open-workout" data-id="${h.id}" style="cursor:pointer">
+        <div class="row"><b>Pass ${fmtDate(h.startedAt)}</b><span class="muted">${fmtDate(h.startedAt)}</span></div>
+        <div class="muted">${h.exerciseCount} övningar · ${fmtVolume(h.totalVolume)}</div></div>`,
+    )
+    .join("");
+  app.innerHTML = `
+    <div class="topbar"><h2>Hej ${esc(username)}</h2><div>${themeBtn}<button class="linkbtn" data-act="logout">Logga ut</button></div></div>
+    <button class="btn p big block" data-act="start">${active ? "Fortsätt pass" : "Starta pass"}</button>
+    <div class="row" style="margin-top:18px"><span class="muted">Senaste passen</span>${history.length > 3 ? `<button class="linkbtn" data-act="history">Visa alla</button>` : ""}</div>
+    ${recent || `<div class="card muted">Inga pass än. Starta ditt första!</div>`}
+    <div id="err" class="error"></div>`;
+}
+actions.logout = async () => {
+  await api("POST", "/api/logout");
+  username = "";
+  viewLogin();
+};
+actions.start = async () => {
+  const w = await api<Workout>("POST", "/api/workouts");
+  await viewWorkout(w);
+};
+actions.history = () => viewHistory();
+actions["open-workout"] = async (el) => {
+  const w = await api<Workout>("GET", `/api/workouts/${el.dataset.id}`);
+  if (w.finishedAt) viewSummary(w);
+  else await viewWorkout(w);
+};
+
+async function viewHistory() {
+  clearTimer();
+  const history = await api<HistoryItem[]>("GET", "/api/workouts");
+  app.innerHTML = `
+    <div class="topbar"><h2>Historik</h2><button class="linkbtn" data-act="home">Tillbaka</button></div>
+    ${
+      history
+        .map(
+          (h) => `<div class="card" data-act="open-workout" data-id="${h.id}" style="cursor:pointer">
+        <div class="row"><b>${fmtDate(h.startedAt)}</b><span class="tag">${fmtVolume(h.totalVolume)}</span></div>
+        <div class="muted">${h.exerciseCount} övningar</div></div>`,
+        )
+        .join("") || `<div class="card muted">Inga pass än.</div>`
+    }`;
+}
+actions.home = () => viewHome();
+
+let current: Workout | null = null;
+async function viewWorkout(w: Workout) {
+  current = w;
+  clearTimer();
+  const lastSet = (e: WEx) => e.sets[e.sets.length - 1];
+  const cards = w.exercises
+    .map((e) => {
+      const rows = e.sets
+        .map(
+          (s, i) => `<tr><td>${i + 1}</td><td>${s.reps}</td><td>${kg(s.weightKg)}</td>
+          <td style="text-align:right"><button class="linkbtn" data-act="del-set" data-id="${s.id}" aria-label="Ta bort set">✕</button></td></tr>`,
+        )
+        .join("");
+      const ls = lastSet(e);
+      return `<div class="card">
+        <div class="row"><b>${esc(e.nameSv)}</b><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
+        ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th><th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
+        <div class="setform" data-we="${e.id}">
+          <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${ls ? ls.reps : ""}"></div>
+          <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${ls ? kg(ls.weightKg).replace(",", ".") : ""}"></div>
+          <button class="btn p" style="align-self:end" data-act="add-set" data-id="${e.id}">+ Set</button>
+        </div></div>`;
+    })
+    .join("");
+  app.innerHTML = `
+    <div class="row"><h2>Pågående pass</h2><span class="tag" id="timer"></span></div>
+    ${cards}
+    <button class="btn block" style="margin-bottom:8px" data-act="pick">+ Lägg till övning</button>
+    <button class="btn p block" data-act="finish">Avsluta pass</button>
+    <div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>
+    <div id="err" class="error"></div>`;
+  const tick = () => ($("timer").textContent = fmtClock(Math.floor(Date.now() / 1000) - w.startedAt));
+  tick();
+  timer = window.setInterval(tick, 15000);
+}
+actions["add-set"] = async (el) => {
+  const form = el.closest<HTMLElement>(".setform")!;
+  const reps = Number(form.querySelector<HTMLInputElement>('[data-f="reps"]')!.value);
+  const weight = Number(form.querySelector<HTMLInputElement>('[data-f="kg"]')!.value.replace(",", ".") || "0");
+  const w = await api<Workout>("POST", `/api/workout-exercises/${el.dataset.id}/sets`, { reps, weightKg: weight });
+  await viewWorkout(w);
+};
+actions["del-set"] = async (el) => viewWorkout(await api<Workout>("DELETE", `/api/sets/${el.dataset.id}`));
+actions["del-ex"] = async (el) => {
+  if (confirm("Ta bort övningen och dess set?")) await viewWorkout(await api<Workout>("DELETE", `/api/workout-exercises/${el.dataset.id}`));
+};
+actions.discard = async () => {
+  if (current && confirm("Släng hela passet?")) {
+    await api("DELETE", `/api/workouts/${current.id}`);
+    await viewHome();
+  }
+};
+actions.finish = async () => {
+  if (!current) return;
+  if (current.exercises.every((e) => e.sets.length === 0) && !confirm("Passet saknar set. Avsluta ändå?")) return;
+  viewSummary(await api<Workout>("POST", `/api/workouts/${current.id}/finish`));
+};
+
+function viewSummary(w: Workout) {
+  clearTimer();
+  app.innerHTML = `
+    <h2>Passet klart</h2>
+    <div class="card"><div class="muted">Total lyft volym</div><div class="big-number">${fmtVolume(w.totalVolume)}</div>
+      <div class="muted">${fmtDate(w.startedAt)}</div></div>
+    <div class="card">${
+      w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
+      `<span class="muted">Inga övningar</span>`
+    }</div>
+    <div class="card muted">Muskelzoner och kalorier kommer i senare versioner.</div>
+    <button class="btn p block" data-act="home">Klar</button>`;
+}
+
+// exercise picker
+let pickQ = "";
+let pickMuscle = "";
+async function viewPicker() {
+  clearTimer();
+  if (!Object.keys(meta.muscles).length) meta = await api<Meta>("GET", "/api/meta");
+  const chips = Object.entries(meta.muscles)
+    .map(([k, v]) => `<button class="tag ${pickMuscle === k ? "on" : ""}" data-act="muscle" data-m="${esc(k)}">${esc(v)}</button>`)
+    .join("");
+  app.innerHTML = `
+    <div class="topbar"><h2>Välj övning</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
+    <input id="q" placeholder="Sök övning…" value="${esc(pickQ)}" autocomplete="off">
+    <div class="chips">${chips}</div>
+    <div id="list"></div><div id="err" class="error"></div>`;
+  let t: number | undefined;
+  $<HTMLInputElement>("q").addEventListener("input", (e) => {
+    pickQ = (e.target as HTMLInputElement).value;
+    clearTimeout(t);
+    t = window.setTimeout(loadPickList, 200);
+  });
+  await loadPickList();
+}
+async function loadPickList() {
+  const list = await api<Exercise[]>("GET", `/api/exercises?q=${encodeURIComponent(pickQ)}&muscle=${encodeURIComponent(pickMuscle)}`);
+  const el = document.getElementById("list");
+  if (!el) return;
+  el.innerHTML =
+    list
+      .map((e) => {
+        const muscles = [...e.primaryMuscles, ...e.secondaryMuscles].map((m) => meta.muscles[m] ?? m).join(" · ");
+        return `<div class="card" data-act="add-ex" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nameSv)}</b>
+        <div class="muted">${esc(muscles || "–")}</div></div>`;
+      })
+      .join("") || `<div class="muted">Inga träffar.</div>`;
+}
+actions.pick = () => viewPicker();
+actions.muscle = async (el) => {
+  pickMuscle = pickMuscle === el.dataset.m ? "" : el.dataset.m!;
+  await viewPicker();
+};
+actions["back-workout"] = async () => {
+  const w = await api<Workout | null>("GET", "/api/workouts/active");
+  if (w) await viewWorkout(w);
+  else await viewHome();
+};
+actions["add-ex"] = async (el) => {
+  if (!current) return;
+  const w = await api<Workout>("POST", `/api/workouts/${current.id}/exercises`, { exerciseId: Number(el.dataset.id) });
+  await viewWorkout(w);
+};
+
+async function startUser() {
+  try {
+    const me = await api<{ username: string }>("GET", "/api/me");
+    username = me.username;
+    await viewHome();
+  } catch {
+    viewLogin();
+  }
+}
+
+// =====================================================================
+// Admin app (desktop-oriented, /admin)
+// =====================================================================
+let aTab: "exercises" | "users" = "exercises";
+let aQ = "";
+let editingId: number | null = null;
+let adminErr = "";
+
+function viewAdminLogin() {
+  app.className = "";
+  app.innerHTML = `
+    <h1 style="margin-top:40px">Admin</h1>
+    <p class="muted">OpenStrength</p>
+    <input id="pw" type="password" placeholder="Adminlösenord" autocomplete="current-password">
+    <div class="error" id="err" role="alert">${esc(adminErr)}</div>
+    <button class="btn p block" data-act="admin-login">Logga in</button>
+    <div style="text-align:center;margin-top:10px">${themeBtn}</div>`;
+  $("pw").addEventListener("keydown", (e) => {
+    if ((e as KeyboardEvent).key === "Enter") void actions["admin-login"]($("pw"));
+  });
+}
+actions["admin-login"] = async () => {
+  try {
+    await api("POST", "/api/admin/login", { password: $<HTMLInputElement>("pw").value });
+    adminErr = "";
+    await viewAdmin();
+  } catch (e) {
+    adminErr = errMsg(e);
+    viewAdminLogin();
+  }
+};
+actions["admin-logout"] = async () => {
+  await api("POST", "/api/admin/logout");
+  viewAdminLogin();
+};
+
+async function viewAdmin() {
+  app.className = "wide";
+  if (!Object.keys(meta.muscles).length) meta = await api<Meta>("GET", "/api/meta");
+  app.innerHTML = `
+    <div class="topbar"><h2>Admin – ${aTab === "exercises" ? "övningar" : "användare"}</h2>
+      <div>${themeBtn}<button class="linkbtn" data-act="admin-logout">Logga ut</button></div></div>
+    <div class="nav" style="max-width:360px">
+      <button class="btn ${aTab === "exercises" ? "p" : ""}" data-act="tab" data-t="exercises">Övningar</button>
+      <button class="btn ${aTab === "users" ? "p" : ""}" data-act="tab" data-t="users">Användare</button></div>
+    <div id="err" class="error"></div>
+    <div id="panel"></div>`;
+  try {
+    if (aTab === "exercises") await renderAdminExercises();
+    else await renderAdminUsers();
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) viewAdminLogin();
+    else toast(errMsg(e));
+  }
+}
+actions.tab = async (el) => {
+  aTab = el.dataset.t as typeof aTab;
+  await viewAdmin();
+};
+
+const muscleChecks = (name: string, sel: string[]) =>
+  Object.entries(meta.muscles)
+    .map(([k, v]) => `<label style="margin-right:8px;white-space:nowrap"><input type="checkbox" style="width:auto;margin:0 3px 0 0" name="${name}" value="${esc(k)}" ${sel.includes(k) ? "checked" : ""}>${esc(v)}</label>`)
+    .join("");
+
+async function renderAdminExercises() {
+  const panel = $("panel");
+  panel.innerHTML = `
+    <div class="gap" style="margin-bottom:10px"><input id="aq" placeholder="Sök övning…" style="max-width:320px;margin:0" value="${esc(aQ)}">
+      <button class="btn p" data-act="new-ex">+ Ny övning</button></div>
+    <div id="newform"></div><div id="extable"></div>`;
+  let t: number | undefined;
+  $<HTMLInputElement>("aq").addEventListener("input", (e) => {
+    aQ = (e.target as HTMLInputElement).value;
+    clearTimeout(t);
+    t = window.setTimeout(() => void loadAdminExercises(), 200);
+  });
+  await loadAdminExercises();
+}
+async function loadAdminExercises() {
+  const list = await api<Exercise[]>("GET", `/api/admin/exercises?q=${encodeURIComponent(aQ)}`);
+  const rows = list
+    .map((e) => {
+      if (editingId === e.id) {
+        return `<tr><td colspan="4" class="card">
+          <input id="e-name" value="${esc(e.nameSv)}" aria-label="Svenskt namn">
+          <div class="muted">Originalnamn: ${esc(e.nameEn ?? "–")}</div>
+          <div style="margin:6px 0"><b class="muted">Primära muskler</b><br>${muscleChecks("e-prim", e.primaryMuscles)}</div>
+          <div style="margin:6px 0"><b class="muted">Sekundära muskler</b><br>${muscleChecks("e-sec", e.secondaryMuscles)}</div>
+          <div class="gap"><button class="btn p sm" data-act="save-ex" data-id="${e.id}">Spara</button><button class="btn sm" data-act="cancel-edit">Avbryt</button></div></td></tr>`;
+      }
+      return `<tr class="${e.hidden ? "hidden-row" : ""}"><td>${esc(e.nameSv)}${e.custom ? ' <span class="tag">Egen</span>' : ""}</td><td>${esc(e.nameEn ?? "–")}</td>
+        <td><span class="tag">${e.hidden ? "Dold" : "Synlig"}</span></td>
+        <td><div class="gap"><button class="btn sm" data-act="edit-ex" data-id="${e.id}">Redigera</button>
+        <button class="btn sm" data-act="toggle-ex" data-id="${e.id}" data-hidden="${e.hidden ? 0 : 1}">${e.hidden ? "Visa" : "Dölj"}</button></div></td></tr>`;
+    })
+    .join("");
+  const el = document.getElementById("extable");
+  if (el) el.innerHTML = `<div class="card"><table><tr><th>Svenskt namn</th><th>Originalnamn</th><th>Status</th><th></th></tr>${rows}</table>
+    ${list.length >= 300 ? '<div class="muted">Visar de 300 första. Sök för att hitta fler.</div>' : ""}</div>`;
+}
+const checked = (name: string) => [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
+actions["edit-ex"] = async (el) => {
+  editingId = Number(el.dataset.id);
+  await loadAdminExercises();
+};
+actions["cancel-edit"] = async () => {
+  editingId = null;
+  await loadAdminExercises();
+};
+actions["save-ex"] = async (el) => {
+  await api("PATCH", `/api/admin/exercises/${el.dataset.id}`, {
+    nameSv: $<HTMLInputElement>("e-name").value,
+    primaryMuscles: checked("e-prim"),
+    secondaryMuscles: checked("e-sec"),
+  });
+  editingId = null;
+  await loadAdminExercises();
+};
+actions["toggle-ex"] = async (el) => {
+  await api("PATCH", `/api/admin/exercises/${el.dataset.id}`, { hidden: el.dataset.hidden === "1" });
+  await loadAdminExercises();
+};
+actions["new-ex"] = () => {
+  $("newform").innerHTML = `<div class="card"><h2>Ny övning</h2>
+    <input id="n-sv" placeholder="Svenskt namn"><input id="n-en" placeholder="Originalnamn (valfritt)">
+    <div style="margin:6px 0"><b class="muted">Primära muskler</b><br>${muscleChecks("n-prim", [])}</div>
+    <div style="margin:6px 0"><b class="muted">Sekundära muskler</b><br>${muscleChecks("n-sec", [])}</div>
+    <div class="gap"><button class="btn p" data-act="create-ex">Skapa</button><button class="btn" data-act="cancel-new">Avbryt</button></div></div>`;
+};
+actions["cancel-new"] = () => {
+  $("newform").innerHTML = "";
+};
+actions["create-ex"] = async () => {
+  await api("POST", "/api/admin/exercises", {
+    nameSv: $<HTMLInputElement>("n-sv").value,
+    nameEn: $<HTMLInputElement>("n-en").value,
+    primaryMuscles: checked("n-prim"),
+    secondaryMuscles: checked("n-sec"),
+  });
+  $("newform").innerHTML = "";
+  await viewAdmin();
+};
+
+async function renderAdminUsers() {
+  const users = await api<AdminUser[]>("GET", "/api/admin/users");
+  $("panel").innerHTML = `
+    <div class="card"><b>Ny användare</b>
+      <div class="gap" style="margin-top:8px"><input id="nu" placeholder="Användarnamn" style="max-width:220px;margin:0">
+      <input id="np" placeholder="PIN (6 siffror)" inputmode="numeric" maxlength="6" style="max-width:180px;margin:0">
+      <button class="btn p" data-act="create-user">Lägg till</button></div></div>
+    <div class="card"><table><tr><th>Användare</th><th>Status</th><th></th></tr>${users
+      .map(
+        (u) => `<tr class="${u.active ? "" : "hidden-row"}"><td>${esc(u.username)}</td>
+        <td><span class="tag">${u.active ? (u.locked ? "Låst" : "Aktiv") : "Avstängd"}</span></td>
+        <td><div class="gap"><button class="btn sm" data-act="reset-pin" data-id="${u.id}">Ny PIN</button>
+        ${u.locked ? `<button class="btn sm" data-act="unlock" data-id="${u.id}">Lås upp</button>` : ""}
+        <button class="btn sm" data-act="toggle-user" data-id="${u.id}" data-active="${u.active ? 0 : 1}">${u.active ? "Stäng av" : "Aktivera"}</button></div></td></tr>`,
+      )
+      .join("")}</table></div>`;
+}
+actions["create-user"] = async () => {
+  await api("POST", "/api/admin/users", { username: $<HTMLInputElement>("nu").value.trim(), pin: $<HTMLInputElement>("np").value });
+  await viewAdmin();
+};
+actions["reset-pin"] = async (el) => {
+  const p = prompt("Ny PIN (6 siffror):");
+  if (p === null) return;
+  await api("PATCH", `/api/admin/users/${el.dataset.id}`, { pin: p });
+  toast("PIN uppdaterad.");
+};
+actions.unlock = async (el) => {
+  await api("PATCH", `/api/admin/users/${el.dataset.id}`, { unlock: true });
+  await viewAdmin();
+};
+actions["toggle-user"] = async (el) => {
+  await api("PATCH", `/api/admin/users/${el.dataset.id}`, { active: el.dataset.active === "1" });
+  await viewAdmin();
+};
+
+async function startAdmin() {
+  try {
+    await api("GET", "/api/admin/session");
+    await viewAdmin();
+  } catch {
+    viewAdminLogin();
+  }
+}
+
+if (isAdminPage) void startAdmin();
+else void startUser();

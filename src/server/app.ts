@@ -1,0 +1,381 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join, normalize, resolve } from "node:path";
+import type { Config } from "./config.ts";
+import type { Db } from "./db.ts";
+import * as auth from "./auth.ts";
+import * as wk from "./workouts.ts";
+import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
+
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+class HttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+interface Ctx {
+  req: IncomingMessage;
+  res: ServerResponse;
+  params: string[];
+  query: URLSearchParams;
+  body: Record<string, unknown>;
+  userId: number | null;
+  isAdmin: boolean;
+}
+type Handler = (ctx: Ctx) => unknown;
+interface Route { method: string; re: RegExp; access: "public" | "user" | "admin"; handler: Handler }
+
+const MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
+};
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of (header ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+const int = (v: unknown, min: number, max: number, what: string): number => {
+  if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) throw new HttpError(400, `Ogiltigt värde: ${what}`);
+  return v;
+};
+const num = (v: unknown, min: number, max: number, what: string): number => {
+  if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) throw new HttpError(400, `Ogiltigt värde: ${what}`);
+  return v;
+};
+const str = (v: unknown, max: number, what: string): string => {
+  if (typeof v !== "string" || v.trim() === "" || v.length > max) throw new HttpError(400, `Ogiltigt värde: ${what}`);
+  return v.trim();
+};
+
+export function createApp(db: Db, config: Config): Server {
+  const limiter = new auth.AdminLimiter();
+  const routes: Route[] = [];
+  const add = (method: string, path: string, access: Route["access"], handler: Handler) => {
+    routes.push({ method, re: new RegExp(`^${path.replace(/:id/g, "(\\d+)")}$`), access, handler });
+  };
+
+  const cookieOpts = (maxAge: number) =>
+    `Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.secureCookies ? "; Secure" : ""}`;
+  const setCookie = (res: ServerResponse, name: string, value: string, maxAge: number) => {
+    const prev = res.getHeader("Set-Cookie");
+    const list = Array.isArray(prev) ? prev : prev ? [String(prev)] : [];
+    list.push(`${name}=${value}; ${cookieOpts(maxAge)}`);
+    res.setHeader("Set-Cookie", list);
+  };
+
+  // ---------- user auth ----------
+  add("POST", "/api/login", "public", (c) => {
+    const username = typeof c.body.username === "string" ? c.body.username : "";
+    const pin = typeof c.body.pin === "string" ? c.body.pin : "";
+    const r = auth.attemptLogin(db, username, pin, nowSec());
+    if (!r.ok) {
+      if (r.reason === "locked") {
+        throw new HttpError(429, `För många försök. Försök igen om ${Math.ceil(r.retryAfter / 60)} min.`);
+      }
+      throw new HttpError(401, "Fel användarnamn eller PIN.");
+    }
+    const token = auth.createSession(db, "user", r.user.id, nowSec());
+    setCookie(c.res, "os_session", token, auth.USER_SESSION_SECONDS);
+    return { username: r.user.username };
+  });
+  add("POST", "/api/logout", "public", (c) => {
+    auth.destroySession(db, parseCookies(c.req.headers.cookie).os_session);
+    setCookie(c.res, "os_session", "", 0);
+    return { ok: true };
+  });
+  add("GET", "/api/me", "user", (c) => {
+    const u = db.prepare("SELECT username FROM users WHERE id = ?").get(c.userId) as { username: string };
+    return { username: u.username };
+  });
+
+  // ---------- exercises ----------
+  const exerciseOut = (r: Record<string, unknown>) => ({
+    id: r.id,
+    nameSv: r.name_sv,
+    nameEn: r.name_en,
+    primaryMuscles: JSON.parse(String(r.primary_muscles)) as string[],
+    secondaryMuscles: JSON.parse(String(r.secondary_muscles)) as string[],
+    equipment: r.equipment,
+    hidden: !!r.hidden,
+    custom: !!r.custom,
+  });
+  const searchExercises = (q: string, muscle: string, includeHidden: boolean) => {
+    const where: string[] = [];
+    const args: string[] = [];
+    if (!includeHidden) where.push("hidden = 0");
+    if (q) {
+      where.push("(name_sv LIKE ? OR name_en LIKE ?)");
+      args.push(`%${q}%`, `%${q}%`);
+    }
+    if (muscle) {
+      where.push("primary_muscles LIKE ?");
+      args.push(`%"${muscle.replace(/[^a-z ]/g, "")}"%`);
+    }
+    const sql = `SELECT * FROM exercises ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY name_sv COLLATE NOCASE LIMIT 300`;
+    return (db.prepare(sql).all(...args) as Record<string, unknown>[]).map(exerciseOut);
+  };
+  add("GET", "/api/exercises", "user", (c) =>
+    searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false),
+  );
+  add("GET", "/api/meta", "public", () => ({ muscles: MUSCLES_SV, equipment: EQUIPMENT_SV }));
+
+  // ---------- workouts ----------
+  add("GET", "/api/workouts", "user", (c) => wk.listHistory(db, c.userId!));
+  add("GET", "/api/workouts/active", "user", (c) => {
+    const id = wk.activeWorkoutId(db, c.userId!);
+    return id ? wk.getWorkout(db, c.userId!, id) : null;
+  });
+  add("POST", "/api/workouts", "user", (c) => {
+    const id = wk.startWorkout(db, c.userId!, nowSec());
+    return wk.getWorkout(db, c.userId!, id);
+  });
+  add("GET", "/api/workouts/:id", "user", (c) => {
+    const w = wk.getWorkout(db, c.userId!, Number(c.params[0]));
+    if (!w) throw new HttpError(404, "Passet finns inte.");
+    return w;
+  });
+  add("POST", "/api/workouts/:id/finish", "user", (c) => {
+    const id = Number(c.params[0]);
+    const r = db.prepare("UPDATE workouts SET finished_at = ? WHERE id = ? AND user_id = ? AND finished_at IS NULL").run(nowSec(), id, c.userId!);
+    if (r.changes === 0) throw new HttpError(404, "Passet finns inte eller är redan avslutat.");
+    return wk.getWorkout(db, c.userId!, id);
+  });
+  add("DELETE", "/api/workouts/:id", "user", (c) => {
+    const r = db.prepare("DELETE FROM workouts WHERE id = ? AND user_id = ?").run(Number(c.params[0]), c.userId!);
+    if (r.changes === 0) throw new HttpError(404, "Passet finns inte.");
+    return { ok: true };
+  });
+  add("POST", "/api/workouts/:id/exercises", "user", (c) => {
+    const id = Number(c.params[0]);
+    const w = wk.getWorkout(db, c.userId!, id);
+    if (!w || w.finishedAt) throw new HttpError(404, "Passet finns inte eller är avslutat.");
+    const exId = int(c.body.exerciseId, 1, Number.MAX_SAFE_INTEGER, "övning");
+    const ex = db.prepare("SELECT id FROM exercises WHERE id = ? AND hidden = 0").get(exId);
+    if (!ex) throw new HttpError(404, "Övningen finns inte.");
+    db.prepare("INSERT INTO workout_exercises (workout_id, exercise_id, position) VALUES (?, ?, ?)").run(id, exId, w.exercises.length);
+    return wk.getWorkout(db, c.userId!, id);
+  });
+  add("DELETE", "/api/workout-exercises/:id", "user", (c) => {
+    const own = wk.ownsWorkoutExercise(db, c.userId!, Number(c.params[0]));
+    if (!own || own.finished) throw new HttpError(404, "Hittades inte.");
+    db.prepare("DELETE FROM workout_exercises WHERE id = ?").run(Number(c.params[0]));
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+  add("POST", "/api/workout-exercises/:id/sets", "user", (c) => {
+    const weId = Number(c.params[0]);
+    const own = wk.ownsWorkoutExercise(db, c.userId!, weId);
+    if (!own || own.finished) throw new HttpError(404, "Hittades inte.");
+    const reps = int(c.body.reps, 1, 1000, "reps");
+    const weight = num(c.body.weightKg, 0, 2000, "kg");
+    const pos = (db.prepare("SELECT COUNT(*) AS n FROM sets WHERE workout_exercise_id = ?").get(weId) as { n: number }).n;
+    db.prepare("INSERT INTO sets (workout_exercise_id, reps, weight_kg, position) VALUES (?, ?, ?, ?)").run(weId, reps, weight, pos);
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+  add("DELETE", "/api/sets/:id", "user", (c) => {
+    const row = db
+      .prepare(
+        `SELECT s.id, we.id AS we_id FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id
+         JOIN workouts w ON w.id = we.workout_id WHERE s.id = ? AND w.user_id = ? AND w.finished_at IS NULL`,
+      )
+      .get(Number(c.params[0]), c.userId!) as { id: number; we_id: number } | undefined;
+    if (!row) throw new HttpError(404, "Hittades inte.");
+    db.prepare("DELETE FROM sets WHERE id = ?").run(row.id);
+    const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+
+  // ---------- admin ----------
+  add("POST", "/api/admin/login", "public", (c) => {
+    const wait = limiter.check(nowSec());
+    if (wait > 0) throw new HttpError(429, `För många försök. Försök igen om ${Math.ceil(wait / 60)} min.`);
+    const pw = typeof c.body.password === "string" ? c.body.password : "";
+    if (!auth.passwordMatches(pw, config.adminPassword)) {
+      limiter.fail(nowSec());
+      throw new HttpError(401, "Fel lösenord.");
+    }
+    limiter.succeed();
+    const token = auth.createSession(db, "admin", null, nowSec());
+    setCookie(c.res, "os_admin", token, auth.ADMIN_SESSION_SECONDS);
+    return { ok: true };
+  });
+  add("POST", "/api/admin/logout", "public", (c) => {
+    auth.destroySession(db, parseCookies(c.req.headers.cookie).os_admin);
+    setCookie(c.res, "os_admin", "", 0);
+    return { ok: true };
+  });
+  add("GET", "/api/admin/session", "admin", () => ({ ok: true }));
+
+  const userOut = (r: Record<string, unknown>) => ({
+    id: r.id,
+    username: r.username,
+    active: !!r.active,
+    locked: Number(r.locked_until) > nowSec(),
+    createdAt: r.created_at,
+  });
+  add("GET", "/api/admin/users", "admin", () =>
+    (db.prepare("SELECT id, username, active, locked_until, created_at FROM users ORDER BY username").all() as Record<string, unknown>[]).map(userOut),
+  );
+  add("POST", "/api/admin/users", "admin", (c) => {
+    if (!auth.isValidUsername(c.body.username)) throw new HttpError(400, "Användarnamn: 2–32 tecken (bokstäver, siffror, _ . -).");
+    if (!auth.isValidPin(c.body.pin)) throw new HttpError(400, "PIN måste vara exakt 6 siffror.");
+    try {
+      db.prepare("INSERT INTO users (username, pin_hash, created_at) VALUES (?, ?, ?)").run(c.body.username, auth.hashPin(c.body.pin), nowSec());
+    } catch {
+      throw new HttpError(409, "Användarnamnet finns redan.");
+    }
+    return { ok: true };
+  });
+  add("PATCH", "/api/admin/users/:id", "admin", (c) => {
+    const id = Number(c.params[0]);
+    if (!db.prepare("SELECT id FROM users WHERE id = ?").get(id)) throw new HttpError(404, "Användaren finns inte.");
+    if (c.body.pin !== undefined) {
+      if (!auth.isValidPin(c.body.pin)) throw new HttpError(400, "PIN måste vara exakt 6 siffror.");
+      db.prepare("UPDATE users SET pin_hash = ?, failed_attempts = 0, locked_until = 0 WHERE id = ?").run(auth.hashPin(c.body.pin), id);
+    }
+    if (c.body.active !== undefined) {
+      db.prepare("UPDATE users SET active = ? WHERE id = ?").run(c.body.active ? 1 : 0, id);
+      if (!c.body.active) db.prepare("DELETE FROM sessions WHERE user_id = ?").run(id);
+    }
+    if (c.body.unlock === true) db.prepare("UPDATE users SET failed_attempts = 0, locked_until = 0 WHERE id = ?").run(id);
+    return { ok: true };
+  });
+
+  add("GET", "/api/admin/exercises", "admin", (c) => searchExercises(c.query.get("q") ?? "", "", true));
+  const muscleList = (v: unknown): string[] => {
+    if (!Array.isArray(v)) return [];
+    return v.filter((m): m is string => typeof m === "string" && m in MUSCLES_SV);
+  };
+  add("POST", "/api/admin/exercises", "admin", (c) => {
+    const nameSv = str(c.body.nameSv, 120, "svenskt namn");
+    const nameEn = typeof c.body.nameEn === "string" && c.body.nameEn.trim() ? c.body.nameEn.trim().slice(0, 120) : null;
+    db.prepare(
+      "INSERT INTO exercises (name_sv, name_en, primary_muscles, secondary_muscles, equipment, custom) VALUES (?, ?, ?, ?, ?, 1)",
+    ).run(
+      nameSv,
+      nameEn,
+      JSON.stringify(muscleList(c.body.primaryMuscles)),
+      JSON.stringify(muscleList(c.body.secondaryMuscles)),
+      typeof c.body.equipment === "string" ? c.body.equipment.slice(0, 40) : null,
+    );
+    return { ok: true };
+  });
+  add("PATCH", "/api/admin/exercises/:id", "admin", (c) => {
+    const id = Number(c.params[0]);
+    if (!db.prepare("SELECT id FROM exercises WHERE id = ?").get(id)) throw new HttpError(404, "Övningen finns inte.");
+    if (c.body.nameSv !== undefined) db.prepare("UPDATE exercises SET name_sv = ? WHERE id = ?").run(str(c.body.nameSv, 120, "svenskt namn"), id);
+    if (c.body.hidden !== undefined) db.prepare("UPDATE exercises SET hidden = ? WHERE id = ?").run(c.body.hidden ? 1 : 0, id);
+    if (c.body.primaryMuscles !== undefined)
+      db.prepare("UPDATE exercises SET primary_muscles = ? WHERE id = ?").run(JSON.stringify(muscleList(c.body.primaryMuscles)), id);
+    if (c.body.secondaryMuscles !== undefined)
+      db.prepare("UPDATE exercises SET secondary_muscles = ? WHERE id = ?").run(JSON.stringify(muscleList(c.body.secondaryMuscles)), id);
+    return { ok: true };
+  });
+
+  // ---------- static files ----------
+  const clientRoot = resolve(config.clientDir);
+  const serveStatic = (urlPath: string, res: ServerResponse) => {
+    let rel = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
+    let file = join(clientRoot, rel);
+    if (!file.startsWith(clientRoot) || !existsSync(file) || !statSync(file).isFile()) {
+      file = join(clientRoot, "index.html"); // SPA fallback (also serves /admin)
+    }
+    if (!existsSync(file)) {
+      res.writeHead(404).end("Klienten är inte byggd (kör npm run build).");
+      return;
+    }
+    const isIndex = file.endsWith("index.html");
+    res.writeHead(200, {
+      "Content-Type": MIME[extname(file)] ?? "application/octet-stream",
+      "Cache-Control": isIndex ? "no-cache" : "public, max-age=3600",
+    });
+    res.end(readFileSync(file));
+  };
+
+  const readBody = (req: IncomingMessage): Promise<Record<string, unknown>> =>
+    new Promise((resolveBody, reject) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on("data", (ch: Buffer) => {
+        size += ch.length;
+        if (size > 100_000) {
+          reject(new HttpError(413, "För stor förfrågan."));
+          req.destroy();
+          return;
+        }
+        chunks.push(ch);
+      });
+      req.on("end", () => {
+        if (size === 0) return resolveBody({});
+        try {
+          const v = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          if (v === null || typeof v !== "object" || Array.isArray(v)) throw new Error();
+          resolveBody(v as Record<string, unknown>);
+        } catch {
+          reject(new HttpError(400, "Ogiltig JSON."));
+        }
+      });
+      req.on("error", reject);
+    });
+
+  const sendJson = (res: ServerResponse, status: number, data: unknown) => {
+    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(data));
+  };
+
+  return createServer(async (req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "same-origin");
+    const url = new URL(req.url ?? "/", "http://localhost");
+    try {
+      if (!url.pathname.startsWith("/api/")) {
+        if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "Metoden tillåts inte.");
+        serveStatic(url.pathname, res);
+        return;
+      }
+      const route = routes.find((r) => r.method === req.method && r.re.test(url.pathname));
+      if (!route) throw new HttpError(404, "Hittades inte.");
+      const cookies = parseCookies(req.headers.cookie);
+      const now = nowSec();
+      let userId: number | null = null;
+      let isAdmin = false;
+      if (route.access === "user") {
+        const s = auth.lookupSession(db, cookies.os_session, "user", now);
+        const active = s?.userId ? (db.prepare("SELECT active FROM users WHERE id = ?").get(s.userId) as { active: number } | undefined) : undefined;
+        if (!s || !active?.active) throw new HttpError(401, "Inte inloggad.");
+        userId = s.userId;
+      } else if (route.access === "admin") {
+        if (!auth.lookupSession(db, cookies.os_admin, "admin", now)) throw new HttpError(401, "Inte inloggad som admin.");
+        isAdmin = true;
+      }
+      let body: Record<string, unknown> = {};
+      if (req.method !== "GET" && req.method !== "DELETE") {
+        if (!(req.headers["content-type"] ?? "").startsWith("application/json") && Number(req.headers["content-length"] ?? 0) > 0) {
+          throw new HttpError(415, "Förväntade JSON.");
+        }
+        body = await readBody(req);
+      }
+      const m = route.re.exec(url.pathname)!;
+      const result = route.handler({ req, res, params: m.slice(1), query: url.searchParams, body, userId, isAdmin });
+      sendJson(res, 200, result);
+    } catch (err) {
+      if (err instanceof HttpError) sendJson(res, err.status, { error: err.message });
+      else {
+        console.error(err);
+        sendJson(res, 500, { error: "Serverfel." });
+      }
+    }
+  });
+}
