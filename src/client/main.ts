@@ -82,6 +82,32 @@ function clearTimer() {
   timer = undefined;
 }
 
+// "Spara som app": shown only when the browser offers installing, never inside the installed app.
+interface InstallPrompt extends Event { prompt(): Promise<unknown> }
+let installPrompt: InstallPrompt | null = null;
+const installButton = () =>
+  `<button class="btn block" id="install" data-act="install" style="margin:12px 0" ${installPrompt ? "" : "hidden"}>Spara som app</button>`;
+const showInstall = () => {
+  const el = document.getElementById("install");
+  if (el) el.hidden = !installPrompt;
+};
+addEventListener("beforeinstallprompt", (e) => {
+  if (matchMedia("(display-mode: standalone)").matches) return;
+  e.preventDefault();
+  installPrompt = e as InstallPrompt;
+  showInstall();
+});
+addEventListener("appinstalled", () => {
+  installPrompt = null;
+  showInstall();
+});
+actions.install = async () => {
+  const p = installPrompt;
+  installPrompt = null; // the browser allows each offer to be used once
+  showInstall();
+  await p?.prompt();
+};
+
 // =====================================================================
 // User app
 // =====================================================================
@@ -104,6 +130,7 @@ function viewLogin() {
     <div class="pindots">${dots}</div>
     <div class="error" id="err" role="alert">${esc(loginErr)}</div>
     <div class="pad">${keys}</div>
+    ${installButton()}
     <div style="text-align:center">${themeBtn}</div>`;
   $<HTMLInputElement>("u").addEventListener("input", (e) => {
     loginName = (e.target as HTMLInputElement).value;
@@ -147,6 +174,7 @@ async function viewHome() {
     <button class="btn p big block" data-act="start">${active ? "Fortsätt pass" : "Starta pass"}</button>
     <div class="row" style="margin-top:18px"><span class="muted">Senaste passen</span>${history.length > 3 ? `<button class="linkbtn" data-act="history">Visa alla</button>` : ""}</div>
     ${recent || `<div class="card muted">Inga pass än. Starta ditt första!</div>`}
+    ${installButton()}
     <div id="err" class="error"></div>`;
 }
 actions.logout = async () => {

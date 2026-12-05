@@ -16,6 +16,7 @@ button{font:inherit;color:var(--text)}
 .btn{border-radius:10px;padding:10px 14px;background:var(--card);cursor:pointer;font-size:15px;border:1px solid var(--acc)}
 .btn.p{background:var(--acc);color:var(--acc-text);border-color:var(--acc)}
 .btn.block{width:100%;display:block}
+.btn[hidden]{display:none}
 .btn.big{padding:16px;font-size:17px}
 .btn.danger{color:var(--danger)}
 .btn.sm{padding:5px 10px;font-size:13px}
