@@ -1,11 +1,12 @@
-# Example Caddyfile for OpenStrength, with Caddy running directly on the host.
-# Replace training.example.com with your domain and adjust the Authelia address.
-# Caddy gets the HTTPS certificate automatically.
+# Block to add to your existing Caddyfile (Caddy running directly on the host).
+# Change the two values marked CHANGE. Caddy gets the HTTPS certificate automatically.
 
+# CHANGE 1: your domain
 training.example.com {
 	# Authelia in front of the admin area only: the admin page and its data calls.
 	# (The app adds its own ADMIN_PASSWORD on top of this.)
 	@admin path /admin /admin/* /api/admin/*
+	# CHANGE 2: your Authelia address
 	forward_auth @admin 127.0.0.1:9091 {
 		uri /api/authz/forward-auth
 		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
