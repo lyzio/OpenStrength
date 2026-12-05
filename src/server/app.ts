@@ -5,6 +5,7 @@ import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import * as auth from "./auth.ts";
 import * as wk from "./workouts.ts";
+import { muscleBalance, muscleStats } from "./stats.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -130,7 +131,21 @@ export function createApp(db: Db, config: Config): Server {
   add("GET", "/api/exercises", "user", (c) =>
     searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false),
   );
+  add("GET", "/api/exercises/:id", "user", (c) => {
+    const id = Number(c.params[0]);
+    const row = db.prepare("SELECT * FROM exercises WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+    if (!row) throw new HttpError(404, "Övningen finns inte.");
+    return { ...exerciseOut(row), last: wk.lastPerformed(db, c.userId!, id) };
+  });
   add("GET", "/api/meta", "public", () => ({ muscles: MUSCLES_SV, equipment: EQUIPMENT_SV }));
+
+  // ---------- statistics ----------
+  add("GET", "/api/stats", "user", (c) => {
+    const period = c.query.get("period") ?? "7";
+    if (period !== "7" && period !== "30" && period !== "all") throw new HttpError(400, "Ogiltigt värde: period");
+    return muscleStats(db, c.userId!, period, nowSec());
+  });
+  add("GET", "/api/balance", "user", (c) => muscleBalance(db, c.userId!, nowSec()));
 
   // ---------- workouts ----------
   add("GET", "/api/workouts", "user", (c) => wk.listHistory(db, c.userId!));

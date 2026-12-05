@@ -124,3 +124,18 @@ test("deactivated users are logged out", async () => {
   await admin.call("PATCH", `/api/admin/users/${users.find((x) => x.username === "temp")!.id}`, { active: false });
   assert.equal((await t.call("GET", "/api/me")).status, 401);
 });
+
+test("statistics and exercise page need a login and answer for a logged-in user", async () => {
+  const anon = new Client();
+  for (const path of ["/api/stats", "/api/balance", "/api/exercises/1"]) assert.equal((await anon.call("GET", path)).status, 401);
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "statsuser", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "statsuser", pin: "123456" });
+  assert.equal((await u.call("GET", "/api/stats?period=30")).data.length, 17);
+  assert.equal((await u.call("GET", "/api/stats?period=2")).status, 400);
+  assert.equal((await u.call("GET", "/api/balance")).data, null);
+  assert.equal((await u.call("GET", "/api/exercises/1")).data.last, null);
+  assert.equal((await u.call("GET", "/api/exercises/999999")).status, 404);
+});
