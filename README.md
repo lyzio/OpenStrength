@@ -14,17 +14,21 @@ Stack: TypeScript, Node 24 (runs `.ts` directly, built-in `node:sqlite`), SQLite
 
 ## Get the files
 
-You only need three files on the server; no git checkout required:
+Everything needed on the server is in the [`deploy/`](deploy) folder. One command downloads just that folder (it only extracts files, nothing is run):
 
 ```sh
-mkdir -p ~/openstrength && cd ~/openstrength
-BASE=https://raw.githubusercontent.com/lyzio/OpenStrength/main
-curl -fsSLO $BASE/openstrength-compose.yaml
-curl -fsSL  $BASE/.env.example -o .env
-curl -fsSLO $BASE/example.Caddyfile
+mkdir -p ~/openstrength && curl -fsSL https://github.com/lyzio/OpenStrength/archive/refs/heads/main.tar.gz | tar -xz -C ~/openstrength --strip-components=2 OpenStrength-main/deploy
 ```
 
-Then edit `.env` and set `ADMIN_PASSWORD` (the file also sets `SECURE_COOKIES=true`, which is right when the app is served over HTTPS as in the Caddy setup below; set it to `false` for plain http on localhost).
+You get `openstrength-compose.yaml`, `.env.example` (a hidden file, shown by `ls -a`), `example.Caddyfile` and a short `README.md`. Then:
+
+```sh
+cd ~/openstrength
+cp .env.example .env
+nano .env        # set ADMIN_PASSWORD
+```
+
+`.env.example` already sets `SECURE_COOKIES=true`, which is right when the app is served over HTTPS as in the Caddy setup below; set it to `false` for plain http on localhost.
 
 ## Run with Podman
 
@@ -34,7 +38,7 @@ podman-compose -f openstrength-compose.yaml up -d
 ```
 
 The app listens on `127.0.0.1:3000`. Data (SQLite file) lives in the named volume `openstrength-data`.
-`openstrength-compose.yaml` pulls `ghcr.io/lyzio/openstrength:latest`; to build locally instead, uncomment the `build:` block in it.
+`openstrength-compose.yaml` pulls `ghcr.io/lyzio/openstrength:latest`; to build locally instead, uncomment the `build:` block in it (it needs a full checkout of this repo, not just the `deploy/` folder).
 
 First start: open `/admin`, log in with `ADMIN_PASSWORD`, add a user under *Användare*, then log in on `/` with that user and PIN.
 
