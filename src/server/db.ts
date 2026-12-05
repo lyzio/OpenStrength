@@ -1,0 +1,110 @@
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { translateName } from "./translate.ts";
+
+export type Db = DatabaseSync;
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  pin_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'user',
+  active INTEGER NOT NULL DEFAULT 1,
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exercises (
+  id INTEGER PRIMARY KEY,
+  source_id TEXT UNIQUE,
+  name_sv TEXT NOT NULL,
+  name_en TEXT,
+  primary_muscles TEXT NOT NULL DEFAULT '[]',
+  secondary_muscles TEXT NOT NULL DEFAULT '[]',
+  equipment TEXT,
+  category TEXT,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  custom INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS workouts (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  started_at INTEGER NOT NULL,
+  finished_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS workout_exercises (
+  id INTEGER PRIMARY KEY,
+  workout_id INTEGER NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id),
+  position INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sets (
+  id INTEGER PRIMARY KEY,
+  workout_exercise_id INTEGER NOT NULL REFERENCES workout_exercises(id) ON DELETE CASCADE,
+  reps INTEGER NOT NULL,
+  weight_kg REAL NOT NULL,
+  position INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_workouts_user ON workouts(user_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_we_workout ON workout_exercises(workout_id);
+CREATE INDEX IF NOT EXISTS idx_sets_we ON sets(workout_exercise_id);
+`;
+
+export function openDb(dataDir: string): Db {
+  let file = ":memory:";
+  if (dataDir !== ":memory:") {
+    mkdirSync(dataDir, { recursive: true });
+    file = join(dataDir, "openstrength.sqlite");
+  }
+  const db = new DatabaseSync(file);
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  db.exec(SCHEMA);
+  return db;
+}
+
+interface SourceExercise {
+  id: string;
+  name: string;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+  equipment: string | null;
+  category: string;
+}
+
+/** Imports the bundled free-exercise-db list once (only when the table is empty). */
+export function seedExercises(db: Db, file: string): number {
+  const row = db.prepare("SELECT COUNT(*) AS n FROM exercises").get() as { n: number };
+  if (row.n > 0) return 0;
+  const list = JSON.parse(readFileSync(file, "utf8")) as SourceExercise[];
+  const ins = db.prepare(
+    `INSERT INTO exercises (source_id, name_sv, name_en, primary_muscles, secondary_muscles, equipment, category)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  );
+  db.exec("BEGIN");
+  try {
+    for (const e of list) {
+      ins.run(
+        e.id,
+        translateName(e.name),
+        e.name,
+        JSON.stringify(e.primaryMuscles),
+        JSON.stringify(e.secondaryMuscles),
+        e.equipment,
+        e.category,
+      );
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return list.length;
+}

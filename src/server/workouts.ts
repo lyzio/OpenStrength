@@ -1,0 +1,92 @@
+import type { Db } from "./db.ts";
+
+export interface SetOut { id: number; reps: number; weightKg: number }
+export interface WorkoutExerciseOut {
+  id: number;
+  exerciseId: number;
+  nameSv: string;
+  sets: SetOut[];
+  volume: number;
+}
+export interface WorkoutOut {
+  id: number;
+  startedAt: number;
+  finishedAt: number | null;
+  exercises: WorkoutExerciseOut[];
+  totalVolume: number;
+}
+
+export const volumeOf = (sets: { reps: number; weightKg: number }[]): number =>
+  sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
+
+export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOut | null {
+  const w = db.prepare("SELECT id, started_at, finished_at FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
+    | { id: number; started_at: number; finished_at: number | null }
+    | undefined;
+  if (!w) return null;
+  const wes = db
+    .prepare(
+      `SELECT we.id, we.exercise_id, e.name_sv FROM workout_exercises we
+       JOIN exercises e ON e.id = we.exercise_id WHERE we.workout_id = ? ORDER BY we.position`,
+    )
+    .all(workoutId) as { id: number; exercise_id: number; name_sv: string }[];
+  const setStmt = db.prepare("SELECT id, reps, weight_kg FROM sets WHERE workout_exercise_id = ? ORDER BY position");
+  const exercises = wes.map((we) => {
+    const sets = (setStmt.all(we.id) as { id: number; reps: number; weight_kg: number }[]).map((s) => ({
+      id: s.id,
+      reps: s.reps,
+      weightKg: s.weight_kg,
+    }));
+    return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets) };
+  });
+  return {
+    id: w.id,
+    startedAt: w.started_at,
+    finishedAt: w.finished_at,
+    exercises,
+    totalVolume: exercises.reduce((s, e) => s + e.volume, 0),
+  };
+}
+
+export function activeWorkoutId(db: Db, userId: number): number | null {
+  const r = db.prepare("SELECT id FROM workouts WHERE user_id = ? AND finished_at IS NULL ORDER BY id DESC LIMIT 1").get(userId) as
+    | { id: number }
+    | undefined;
+  return r?.id ?? null;
+}
+
+export function startWorkout(db: Db, userId: number, now: number): number {
+  const existing = activeWorkoutId(db, userId);
+  if (existing) return existing;
+  const r = db.prepare("INSERT INTO workouts (user_id, started_at) VALUES (?, ?)").run(userId, now);
+  return Number(r.lastInsertRowid);
+}
+
+export function listHistory(db: Db, userId: number, limit = 100) {
+  const rows = db
+    .prepare(
+      `SELECT w.id, w.started_at, w.finished_at,
+        (SELECT COUNT(*) FROM workout_exercises we WHERE we.workout_id = w.id) AS exercise_count,
+        COALESCE((SELECT SUM(s.reps * s.weight_kg) FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id
+                  WHERE we.workout_id = w.id), 0) AS volume
+       FROM workouts w WHERE w.user_id = ? AND w.finished_at IS NOT NULL ORDER BY w.started_at DESC LIMIT ?`,
+    )
+    .all(userId, limit) as { id: number; started_at: number; finished_at: number; exercise_count: number; volume: number }[];
+  return rows.map((r) => ({
+    id: r.id,
+    startedAt: r.started_at,
+    finishedAt: r.finished_at,
+    exerciseCount: r.exercise_count,
+    totalVolume: r.volume,
+  }));
+}
+
+export function ownsWorkoutExercise(db: Db, userId: number, weId: number): { workoutId: number; finished: boolean } | null {
+  const r = db
+    .prepare(
+      `SELECT w.id, w.finished_at FROM workout_exercises we JOIN workouts w ON w.id = we.workout_id
+       WHERE we.id = ? AND w.user_id = ?`,
+    )
+    .get(weId, userId) as { id: number; finished_at: number | null } | undefined;
+  return r ? { workoutId: r.id, finished: r.finished_at !== null } : null;
+}

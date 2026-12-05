@@ -1,0 +1,10 @@
+{
+  "name": "OpenStrength",
+  "short_name": "OpenStrength",
+  "lang": "sv",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1E272E",
+  "theme_color": "#1E272E",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
