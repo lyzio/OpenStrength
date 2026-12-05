@@ -44,7 +44,7 @@ First start: open `/admin`, log in with `ADMIN_PASSWORD`, add a user under *Anv√
 
    The admin area has two layers: Authelia (outside the app) and the `ADMIN_PASSWORD` from `.env`.
    Adjust the Authelia forward-auth snippet to match your existing setup.
-3. Updates: `podman-compose pull && podman-compose -f openstrength-compose.yaml up -d`.
+3. Updates: `podman-compose -f openstrength-compose.yaml pull && podman-compose -f openstrength-compose.yaml up -d`.
 4. Backup: copy `openstrength.sqlite` from the volume (`podman volume inspect openstrength-data` shows the path), preferably while the container is stopped or with `sqlite3 ... ".backup ..."`.
 
 ## Image publishing
