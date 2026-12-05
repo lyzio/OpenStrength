@@ -504,5 +504,8 @@ async function startAdmin() {
   }
 }
 
+// Needed for "install app" in Chrome; failure only means no install option.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
 if (isAdminPage) void startAdmin();
 else void startUser();
