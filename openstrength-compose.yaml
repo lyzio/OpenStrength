@@ -1,4 +1,4 @@
-# Run with:  podman-compose up -d     (or: podman compose up -d)
+# Run with:  podman-compose -f openstrength-compose.yaml up -d
 services:
   openstrength:
     image: ghcr.io/lyzio/openstrength:latest
