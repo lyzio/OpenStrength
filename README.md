@@ -12,40 +12,46 @@ Not in 0.1: muscle zone statistics, calorie estimates, charts over time.
 
 Stack: TypeScript, Node 24 (runs `.ts` directly, built-in `node:sqlite`), SQLite, no runtime npm dependencies. `esbuild` bundles the browser client.
 
-## Run with Podman (recommended)
+## Get the files
+
+You only need three files on the server; no git checkout required:
 
 ```sh
-cp .env.example .env
-$EDITOR .env                 # set ADMIN_PASSWORD
+mkdir -p ~/openstrength && cd ~/openstrength
+BASE=https://raw.githubusercontent.com/lyzio/OpenStrength/main
+curl -fsSLO $BASE/openstrength-compose.yaml
+curl -fsSL  $BASE/.env.example -o .env
+curl -fsSLO $BASE/example.Caddyfile
+```
+
+Then edit `.env` and set `ADMIN_PASSWORD` (the file also sets `SECURE_COOKIES=true`, which is right when the app is served over HTTPS as in the Caddy setup below; set it to `false` for plain http on localhost).
+
+## Run with Podman
+
+```sh
+cd ~/openstrength
 podman-compose -f openstrength-compose.yaml up -d
 ```
 
 The app listens on `127.0.0.1:3000`. Data (SQLite file) lives in the named volume `openstrength-data`.
-`openstrength-compose.yaml` pulls `ghcr.io/lyzio/openstrength:latest`; to build locally instead, uncomment the `build:` block in `openstrength-compose.yaml`.
+`openstrength-compose.yaml` pulls `ghcr.io/lyzio/openstrength:latest`; to build locally instead, uncomment the `build:` block in it.
 
 First start: open `/admin`, log in with `ADMIN_PASSWORD`, add a user under *Användare*, then log in on `/` with that user and PIN.
 
-## Deploy on Kronos behind Caddy
+## Deploy behind Caddy (running on the Kronos host)
 
-1. Copy `openstrength-compose.yaml` and your `.env` (with `SECURE_COOKIES=true`) to the server and run `podman-compose -f openstrength-compose.yaml up -d`.
-2. Caddy example:
+1. Start the app as above.
+2. Merge `example.Caddyfile` into your Caddyfile: set your domain, and point `forward_auth` at your Authelia (default in the example: `127.0.0.1:9091`). Then `sudo systemctl reload caddy`.
+3. In Authelia, add the domain to its access-control rules so it protects it.
+4. Updates: `podman-compose -f openstrength-compose.yaml pull && podman-compose -f openstrength-compose.yaml up -d`.
+5. Backup: copy `openstrength.sqlite` from the volume (`podman volume inspect openstrength-data` shows the path), preferably while the container is stopped or with `sqlite3 ... ".backup ..."`.
 
-   ```caddy
-   training.example.com {
-       # Authelia protects the admin area (path-based rule in your Authelia setup)
-       @admin path /admin* /api/admin/*
-       forward_auth @admin authelia:9091 {
-           uri /api/authz/forward-auth
-           copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
-       }
-       reverse_proxy 127.0.0.1:3000
-   }
-   ```
+How the app behaves behind the proxy:
 
-   The admin area has two layers: Authelia (outside the app) and the `ADMIN_PASSWORD` from `.env`.
-   Adjust the Authelia forward-auth snippet to match your existing setup.
-3. Updates: `podman-compose -f openstrength-compose.yaml pull && podman-compose -f openstrength-compose.yaml up -d`.
-4. Backup: copy `openstrength.sqlite` from the volume (`podman volume inspect openstrength-data` shows the path), preferably while the container is stopped or with `sqlite3 ... ".backup ..."`.
+- Caddy ends HTTPS and talks plain http to the app on `127.0.0.1:3000`. Login cookies are `HttpOnly`, `SameSite=Strict` and, with `SECURE_COOKIES=true`, `Secure`.
+- The app uses only relative URLs, so it needs no base-URL setting and does not read forwarded headers.
+- PIN lockout is per username and the admin lockout is global, so neither depends on the client IP and both work the same behind the proxy.
+- The admin area has two layers: Authelia (Caddy, outside the app) and `ADMIN_PASSWORD`.
 
 ## Image publishing
 
