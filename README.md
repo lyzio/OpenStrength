@@ -1,6 +1,6 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.1.
+A Swedish, mobile-first web app for logging strength workouts. Version 0.2.
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
@@ -14,7 +14,7 @@ Stack: TypeScript, Node 24 (runs `.ts` directly, built-in `node:sqlite`), SQLite
 
 ## Get the files
 
-Everything needed on the server is in the [`deploy/`](deploy) folder. One command downloads just that folder (it only extracts files, nothing is run):
+Everything needed on the server is in the [`deploy/`](deploy) folder. For a short copy-paste guide, see [`deploy/README.md`](deploy/README.md). One command downloads just that folder (it only extracts files, nothing is run):
 
 ```sh
 mkdir -p ~/openstrength && curl -fsSL https://github.com/lyzio/OpenStrength/archive/refs/heads/main.tar.gz | tar -xz -C ~/openstrength --strip-components=2 OpenStrength-main/deploy
@@ -42,7 +42,7 @@ The app listens on `127.0.0.1:3000`. Data (SQLite file) lives in the named volum
 
 First start: open `/admin`, log in with `ADMIN_PASSWORD`, add a user under *Användare*, then log in on `/` with that user and PIN.
 
-## Deploy behind Caddy (running on the Kronos host)
+## Deploy behind Caddy (running on the host)
 
 1. Start the app as above.
 2. Merge `example.Caddyfile` into your Caddyfile: set your domain, and point `forward_auth` at your Authelia (default in the example: `127.0.0.1:9091`). Then `sudo systemctl reload caddy`.
