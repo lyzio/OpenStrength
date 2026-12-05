@@ -90,3 +90,25 @@ export function ownsWorkoutExercise(db: Db, userId: number, weId: number): { wor
     .get(weId, userId) as { id: number; finished_at: number | null } | undefined;
   return r ? { workoutId: r.id, finished: r.finished_at !== null } : null;
 }
+
+/** The sets from the latest finished workout where the user logged this exercise. */
+export function lastPerformed(db: Db, userId: number, exerciseId: number): { startedAt: number; sets: SetOut[] } | null {
+  const w = db
+    .prepare(
+      `SELECT w.id, w.started_at FROM workouts w
+       JOIN workout_exercises we ON we.workout_id = w.id
+       JOIN sets s ON s.workout_exercise_id = we.id
+       WHERE w.user_id = ? AND w.finished_at IS NOT NULL AND we.exercise_id = ?
+       ORDER BY w.started_at DESC, w.id DESC LIMIT 1`,
+    )
+    .get(userId, exerciseId) as { id: number; started_at: number } | undefined;
+  if (!w) return null;
+  const sets = db
+    .prepare(
+      `SELECT s.id, s.reps, s.weight_kg AS weightKg FROM sets s
+       JOIN workout_exercises we ON we.id = s.workout_exercise_id
+       WHERE we.workout_id = ? AND we.exercise_id = ? ORDER BY we.position, s.position`,
+    )
+    .all(w.id, exerciseId) as unknown as SetOut[];
+  return { startedAt: w.started_at, sets: sets.map((s) => ({ ...s })) };
+}

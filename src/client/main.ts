@@ -1,4 +1,5 @@
 // OpenStrength client: small hand-written single-page app (no framework).
+import { bodyDrawing, legend, type Fills } from "./body.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number }
 interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number }
@@ -9,6 +10,9 @@ interface Exercise {
   secondaryMuscles: string[]; equipment: string | null; hidden: boolean; custom: boolean;
 }
 interface AdminUser { id: number; username: string; active: boolean; locked: boolean }
+interface ExerciseDetail extends Exercise { last: { startedAt: number; sets: SetOut[] } | null }
+interface MuscleStat { muscle: string; sets: number; kg: number; level: 0 | 1 | 2 | 3; daysSince: number | null }
+interface Balance { needsMore: string[]; gettingMost: string[] }
 interface Meta { muscles: Record<string, string>; equipment: Record<string, string> }
 
 const app = document.getElementById("app")!;
@@ -116,6 +120,10 @@ let loginName = localStorage.getItem("lastUser") ?? "";
 let pin = "";
 let loginErr = "";
 let meta: Meta = { muscles: {}, equipment: {} };
+async function loadMeta() {
+  if (!Object.keys(meta.muscles).length) meta = await api<Meta>("GET", "/api/meta");
+}
+const muscleName = (m: string) => meta.muscles[m] ?? m;
 
 function viewLogin() {
   clearTimer();
@@ -157,10 +165,19 @@ actions.key = async (el) => {
 
 async function viewHome() {
   clearTimer();
-  const [active, history] = await Promise.all([
+  const [active, history, balance] = await Promise.all([
     api<Workout | null>("GET", "/api/workouts/active"),
     api<HistoryItem[]>("GET", "/api/workouts"),
+    api<Balance | null>("GET", "/api/balance"),
+    loadMeta(),
   ]);
+  const names = (list: string[]) => esc(list.map(muscleName).join(", "));
+  const hint =
+    balance && (balance.needsMore.length || balance.gettingMost.length)
+      ? `<div class="hint"><div class="muted">Muskelbalans, senaste 30 dagarna</div>
+        ${balance.needsMore.length ? `<div><b>Behöver mer:</b> ${names(balance.needsMore)}</div>` : ""}
+        ${balance.gettingMost.length ? `<div><b>Får mest:</b> ${names(balance.gettingMost)}</div>` : ""}</div>`
+      : "";
   const recent = history
     .slice(0, 3)
     .map(
@@ -172,6 +189,9 @@ async function viewHome() {
   app.innerHTML = `
     <div class="topbar"><h2>Hej ${esc(username)}</h2><div>${themeBtn}<button class="linkbtn" data-act="logout">Logga ut</button></div></div>
     <button class="btn p big block" data-act="start">${active ? "Fortsätt pass" : "Starta pass"}</button>
+    <button class="btn block second" data-act="stats">Muskelstatistik</button>
+    <button class="btn block second" data-act="exercises">Övningar</button>
+    ${hint}
     <div class="row" style="margin-top:18px"><span class="muted">Senaste passen</span>${history.length > 3 ? `<button class="linkbtn" data-act="history">Visa alla</button>` : ""}</div>
     ${recent || `<div class="card muted">Inga pass än. Starta ditt första!</div>`}
     ${installButton()}
@@ -225,7 +245,7 @@ async function viewWorkout(w: Workout) {
         .join("");
       const ls = lastSet(e);
       return `<div class="card">
-        <div class="row"><b>${esc(e.nameSv)}</b><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
+        <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
         ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th><th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
         <div class="setform" data-we="${e.id}">
           <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${ls ? ls.reps : ""}"></div>
@@ -278,7 +298,7 @@ function viewSummary(w: Workout) {
       w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
       `<span class="muted">Inga övningar</span>`
     }</div>
-    <div class="card muted">Muskelzoner och kalorier kommer i senare versioner.</div>
+    <div class="card muted">Kalorier kommer i en senare version.</div>
     <button class="btn p block" data-act="home">Klar</button>`;
 }
 
@@ -287,7 +307,7 @@ let pickQ = "";
 let pickMuscle = "";
 async function viewPicker() {
   clearTimer();
-  if (!Object.keys(meta.muscles).length) meta = await api<Meta>("GET", "/api/meta");
+  await loadMeta();
   const chips = Object.entries(meta.muscles)
     .map(([k, v]) => `<button class="tag ${pickMuscle === k ? "on" : ""}" data-act="muscle" data-m="${esc(k)}">${esc(v)}</button>`)
     .join("");
@@ -332,6 +352,110 @@ actions["add-ex"] = async (el) => {
   const w = await api<Workout>("POST", `/api/workouts/${current.id}/exercises`, { exerciseId: Number(el.dataset.id) });
   await viewWorkout(w);
 };
+
+// muscle statistics
+type Period = "7" | "30" | "all";
+let period: Period = "7";
+const daysAgo = (d: number | null) =>
+  d === null ? "aldrig som huvudmuskel" : d === 0 ? "idag" : d === 1 ? "1 dag sedan" : `${d} dagar sedan`;
+
+async function viewStats() {
+  clearTimer();
+  const [stats] = await Promise.all([api<MuscleStat[]>("GET", `/api/stats?period=${period}`), loadMeta()]);
+  const fills: Fills = {};
+  for (const s of stats) if (s.level) fills[s.muscle] = `l${s.level}`;
+  const tabs = ([["7", "7 dagar"], ["30", "30 dagar"], ["all", "Allt"]] as const)
+    .map(([k, v]) => `<button class="btn ${period === k ? "p" : ""}" data-act="period" data-p="${k}" aria-pressed="${period === k}">${v}</button>`)
+    .join("");
+  app.innerHTML = `
+    <div class="topbar"><h2>Muskelstatistik</h2><button class="linkbtn" data-act="home">Tillbaka</button></div>
+    <div class="nav">${tabs}</div>
+    ${bodyDrawing(fills)}
+    ${legend([["skin", "Inget"], ["l1", "Lite"], ["l2", "Mellan"], ["l3", "Mycket"]])}
+    <p class="muted">Hjälpmuskler räknas som halva, både för set och kilo.</p>
+    ${stats
+      .map(
+        (s) => `<div class="card"><div class="row"><b>${esc(muscleName(s.muscle))}</b><span>${kg(s.sets)} set · ${fmtVolume(s.kg)}</span></div>
+        <div class="muted">Senast: ${daysAgo(s.daysSince)}</div></div>`,
+      )
+      .join("")}
+    <div id="err" class="error"></div>`;
+}
+actions.stats = () => viewStats();
+actions.period = async (el) => {
+  period = el.dataset.p as Period;
+  await viewStats();
+};
+
+// exercise list and exercise page
+let listQ = "";
+let listMuscle = "";
+const equipmentName = (e: string | null) => (e ? (meta.equipment[e] ?? e) : "–");
+
+async function viewExercises() {
+  clearTimer();
+  await loadMeta();
+  const options = Object.entries(meta.muscles)
+    .map(([k, v]) => `<option value="${esc(k)}" ${listMuscle === k ? "selected" : ""}>${esc(v)}</option>`)
+    .join("");
+  app.innerHTML = `
+    <div class="topbar"><h2>Övningar</h2><button class="linkbtn" data-act="home">Tillbaka</button></div>
+    <input id="lq" placeholder="Sök övning" aria-label="Sök övning" value="${esc(listQ)}" autocomplete="off">
+    <select id="lm" aria-label="Muskel"><option value="">Alla muskler</option>${options}</select>
+    <div id="list"></div><div id="err" class="error"></div>`;
+  let t: number | undefined;
+  const reload = () => void loadExerciseList().catch((e) => toast(errMsg(e)));
+  $<HTMLInputElement>("lq").addEventListener("input", (e) => {
+    listQ = (e.target as HTMLInputElement).value;
+    clearTimeout(t);
+    t = window.setTimeout(reload, 200);
+  });
+  $<HTMLSelectElement>("lm").addEventListener("change", (e) => {
+    listMuscle = (e.target as HTMLSelectElement).value;
+    reload();
+  });
+  await loadExerciseList();
+}
+async function loadExerciseList() {
+  const list = await api<Exercise[]>("GET", `/api/exercises?q=${encodeURIComponent(listQ)}&muscle=${encodeURIComponent(listMuscle)}`);
+  const el = document.getElementById("list");
+  if (!el) return;
+  const cards = list
+    .map((e) => {
+      const info = [e.primaryMuscles.map(muscleName).join(", "), e.equipment ? equipmentName(e.equipment) : ""].filter(Boolean).join(" · ");
+      return `<div class="card" data-act="ex-from-list" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nameSv)}</b>
+        <div class="muted">${esc(info || "–")}</div></div>`;
+    })
+    .join("");
+  const more = list.length >= 300 ? `<div class="muted">Visar de 300 första. Sök för att hitta fler.</div>` : "";
+  el.innerHTML = cards ? cards + more : `<div class="muted">Inga träffar.</div>`;
+}
+
+async function viewExercise(id: string, backAct: "exercises" | "back-workout") {
+  clearTimer();
+  const [ex] = await Promise.all([api<ExerciseDetail>("GET", `/api/exercises/${id}`), loadMeta()]);
+  const fills: Fills = {};
+  for (const m of ex.secondaryMuscles) fills[m] = "l1";
+  for (const m of ex.primaryMuscles) fills[m] = "l3";
+  const names = (list: string[]) => esc(list.map(muscleName).join(", ") || "–");
+  const history = ex.last
+    ? `<p class="muted">Senast du gjorde övningen: ${fmtDate(ex.last.startedAt)}</p>
+      <div class="card">${ex.last.sets.map((s, i) => `<div>Set ${i + 1}: ${s.reps} × ${kg(s.weightKg)} kg</div>`).join("")}</div>`
+    : `<p class="muted">Du har inte gjort övningen i något avslutat pass än.</p>`;
+  app.innerHTML = `
+    <div class="topbar"><h2>${esc(ex.nameSv)}</h2><button class="linkbtn" data-act="${backAct}">Tillbaka</button></div>
+    ${bodyDrawing(fills)}
+    ${legend([["l3", "Huvudmuskel"], ["l1", "Hjälpmuskel"]])}
+    <div class="card"><div><b>${ex.primaryMuscles.length > 1 ? "Huvudmuskler" : "Huvudmuskel"}:</b> ${names(ex.primaryMuscles)}</div>
+      <div><b>${ex.secondaryMuscles.length === 1 ? "Hjälpmuskel" : "Hjälpmuskler"}:</b> ${names(ex.secondaryMuscles)}</div>
+      <div><b>Utrustning:</b> ${esc(equipmentName(ex.equipment))}</div></div>
+    ${history}
+    <div id="err" class="error"></div>`;
+  scrollTo(0, 0);
+}
+actions.exercises = () => viewExercises();
+actions["ex-from-list"] = (el) => viewExercise(el.dataset.id!, "exercises");
+actions["ex-from-workout"] = (el) => viewExercise(el.dataset.id!, "back-workout");
 
 async function startUser() {
   try {
