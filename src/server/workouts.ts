@@ -1,4 +1,5 @@
 import type { Db } from "./db.ts";
+import { kcal, type Effort } from "./calories.ts";
 
 export interface SetOut { id: number; reps: number; weightKg: number }
 export interface WorkoutExerciseOut {
@@ -14,14 +15,18 @@ export interface WorkoutOut {
   finishedAt: number | null;
   exercises: WorkoutExerciseOut[];
   totalVolume: number;
+  /** Null for ongoing workouts and for workouts finished before 0.4. */
+  effort: Effort | null;
+  /** Null when there is no effort or no body weight. */
+  calories: number | null;
 }
 
 export const volumeOf = (sets: { reps: number; weightKg: number }[]): number =>
   sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
 
 export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOut | null {
-  const w = db.prepare("SELECT id, started_at, finished_at FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
-    | { id: number; started_at: number; finished_at: number | null }
+  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
+    | { id: number; started_at: number; finished_at: number | null; effort: Effort | null; duration_sec: number | null; weight_kg: number | null }
     | undefined;
   if (!w) return null;
   const wes = db
@@ -45,6 +50,8 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
     finishedAt: w.finished_at,
     exercises,
     totalVolume: exercises.reduce((s, e) => s + e.volume, 0),
+    effort: w.effort,
+    calories: w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null,
   };
 }
 

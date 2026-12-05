@@ -1,9 +1,14 @@
 // OpenStrength client: small hand-written single-page app (no framework).
 import { bodyDrawing, legend, type Fills } from "./body.ts";
+import { ASK_DURATION_AFTER_SECONDS, kcal, type Effort } from "../shared/calories.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number }
 interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number }
-interface Workout { id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number }
+interface Workout {
+  id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number;
+  effort: Effort | null; calories: number | null;
+}
+interface Profile { weightKg: number | null; updatedAt: number | null; needsConfirm: boolean }
 interface HistoryItem { id: number; startedAt: number; finishedAt: number; exerciseCount: number; totalVolume: number }
 interface Exercise {
   id: number; nameSv: string; nameEn: string | null; primaryMuscles: string[];
@@ -23,6 +28,7 @@ const esc = (s: unknown): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const kg = (n: number) => `${Math.round(n * 10) / 10}`.replace(".", ",");
 const fmtVolume = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kg`;
+const fmtKcal = (n: number) => `ca ${(Math.round(n / 10) * 10).toLocaleString("sv-SE")} kcal`;
 const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
 const fmtClock = (secs: number) => {
   const m = Math.floor(secs / 60);
@@ -187,7 +193,7 @@ async function viewHome() {
     )
     .join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Hej ${esc(username)}</h2><div>${themeBtn}<button class="linkbtn" data-act="logout">Logga ut</button></div></div>
+    <div class="topbar"><h2>Hej ${esc(username)}</h2><div><button class="linkbtn" data-act="profile">Profil</button>${themeBtn}<button class="linkbtn" data-act="logout">Logga ut</button></div></div>
     <button class="btn p big block" data-act="start">${active ? "Fortsätt pass" : "Starta pass"}</button>
     <button class="btn block second" data-act="stats">Muskelstatistik</button>
     <button class="btn block second" data-act="exercises">Övningar</button>
@@ -230,9 +236,20 @@ async function viewHistory() {
 }
 actions.home = () => viewHome();
 
+// Calorie box; before a body weight is saved it leads to the profile page.
+const calorieBox = (value: string | null) =>
+  value === null
+    ? `<button class="card stat" data-act="profile-from-workout"><span class="muted">Kalorier</span><span class="stat-value link">Lägg till vikt</span></button>`
+    : `<div class="card stat"><span class="muted">Kalorier</span><span class="stat-value" id="kcal">${value}</span></div>`;
+const elapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - w.startedAt);
+
 let current: Workout | null = null;
 async function viewWorkout(w: Workout) {
+  const { weightKg } = await api<Profile>("GET", "/api/profile");
+  // The live number assumes normal effort until the workout is finished.
+  const liveKcal = () => (weightKg === null ? null : fmtKcal(kcal("normal", weightKg, elapsed(w))));
   current = w;
+  profileBack = () => viewWorkout(w);
   clearTimer();
   const lastSet = (e: WEx) => e.sets[e.sets.length - 1];
   const cards = w.exercises
@@ -246,6 +263,7 @@ async function viewWorkout(w: Workout) {
       const ls = lastSet(e);
       return `<div class="card">
         <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
+        <div class="muted">Lyft: <b>${fmtVolume(e.volume)}</b></div>
         ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th><th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
         <div class="setform" data-we="${e.id}">
           <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${ls ? ls.reps : ""}"></div>
@@ -256,12 +274,18 @@ async function viewWorkout(w: Workout) {
     .join("");
   app.innerHTML = `
     <div class="row"><h2>Pågående pass</h2><span class="tag" id="timer"></span></div>
+    <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
+      ${calorieBox(liveKcal())}</div>
     ${cards}
     <button class="btn block" style="margin-bottom:8px" data-act="pick">+ Lägg till övning</button>
     <button class="btn p block" data-act="finish">Avsluta pass</button>
     <div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>
     <div id="err" class="error"></div>`;
-  const tick = () => ($("timer").textContent = fmtClock(Math.floor(Date.now() / 1000) - w.startedAt));
+  const tick = () => {
+    $("timer").textContent = fmtClock(elapsed(w));
+    const el = document.getElementById("kcal");
+    if (el) el.textContent = liveKcal();
+  };
   tick();
   timer = window.setInterval(tick, 15000);
 }
@@ -285,11 +309,81 @@ actions.discard = async () => {
 actions.finish = async () => {
   if (!current) return;
   if (current.exercises.every((e) => e.sets.length === 0) && !confirm("Passet saknar set. Avsluta ändå?")) return;
-  viewSummary(await api<Workout>("POST", `/api/workouts/${current.id}/finish`));
+  await viewFinish(current);
+};
+
+const EFFORTS: [Effort, string][] = [["light", "Lätt"], ["normal", "Normal"], ["hard", "Tungt"], ["veryHard", "Mycket tungt"]];
+let effort: Effort = "normal";
+const parseDecimal = (s: string) => Number(s.trim().replace(",", "."));
+const inputValue = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
+
+/** The step between "Avsluta pass" and "Passet klart": effort, and when needed duration and body weight. */
+let updateEffortButtons = () => {};
+async function viewFinish(w: Workout) {
+  const profile = await api<Profile>("GET", "/api/profile");
+  clearTimer();
+  effort = "normal";
+  const openFor = elapsed(w);
+  const askDuration = openFor > ASK_DURATION_AFTER_SECONDS;
+  const openText = `${Math.floor(openFor / 3600)} tim ${Math.floor((openFor % 3600) / 60)} min`;
+  const buttons = EFFORTS.map(
+    ([k, label]) =>
+      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span></button>`,
+  ).join("");
+  app.innerHTML = `
+    <div class="topbar"><h2>Avsluta pass</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
+    <div class="card"><b>Hur tungt var passet?</b><div class="efforts">${buttons}</div></div>
+    ${
+      askDuration
+        ? `<div class="card"><b>Hur länge tränade du?</b><div class="muted">Passet har varit öppet i ${openText}.</div>
+          <label class="muted" for="minutes">Minuter</label><input id="minutes" inputmode="numeric" autocomplete="off"></div>`
+        : ""
+    }
+    ${
+      profile.needsConfirm && profile.weightKg !== null
+        ? `<div class="card"><b>Stämmer din kroppsvikt?</b><div class="muted">Senast uppdaterad för över en månad sedan.</div>
+          <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off" value="${kg(profile.weightKg)}"></div>`
+        : ""
+    }
+    <div id="err" class="error" role="alert"></div>
+    <button class="btn p block" data-act="save-finish">Spara och avsluta</button>`;
+  updateEffortButtons = () => {
+    const typedWeight = inputValue("weight");
+    const weight = typedWeight === undefined ? profile.weightKg : parseDecimal(typedWeight) || null;
+    const seconds = askDuration ? Number(inputValue("minutes")) * 60 : openFor;
+    for (const [k] of EFFORTS) {
+      const out = app.querySelector<HTMLElement>(`[data-kcal="${k}"]`)!;
+      out.textContent = weight !== null && seconds > 0 ? fmtKcal(kcal(k, weight, seconds)) : "";
+    }
+    for (const b of app.querySelectorAll<HTMLElement>(".effort")) {
+      b.classList.toggle("p", b.dataset.e === effort);
+      b.setAttribute("aria-pressed", String(b.dataset.e === effort));
+    }
+  };
+  for (const id of ["minutes", "weight"]) document.getElementById(id)?.addEventListener("input", () => updateEffortButtons());
+  updateEffortButtons();
+  scrollTo(0, 0);
+}
+actions.effort = (el) => {
+  effort = el.dataset.e as Effort;
+  updateEffortButtons();
+};
+actions["save-finish"] = async () => {
+  if (!current) return;
+  const body: { effort: Effort; minutes?: number; weightKg?: number } = { effort };
+  const minutes = inputValue("minutes");
+  if (minutes !== undefined) {
+    if (!minutes.trim()) return toast("Ange hur länge du tränade.");
+    body.minutes = Number(minutes);
+  }
+  const weight = inputValue("weight");
+  if (weight !== undefined) body.weightKg = parseDecimal(weight);
+  viewSummary(await api<Workout>("POST", `/api/workouts/${current.id}/finish`, body));
 };
 
 function viewSummary(w: Workout) {
   clearTimer();
+  profileBack = async () => viewSummary(await api<Workout>("GET", `/api/workouts/${w.id}`));
   app.innerHTML = `
     <h2>Passet klart</h2>
     <div class="card"><div class="muted">Total lyft volym</div><div class="big-number">${fmtVolume(w.totalVolume)}</div>
@@ -298,9 +392,36 @@ function viewSummary(w: Workout) {
       w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
       `<span class="muted">Inga övningar</span>`
     }</div>
-    <div class="card muted">Kalorier kommer i en senare version.</div>
+    ${w.effort ? `<div class="stats">${calorieBox(w.calories === null ? null : fmtKcal(w.calories))}</div>` : ""}
     <button class="btn p block" data-act="home">Klar</button>`;
+  scrollTo(0, 0);
 }
+
+// profile
+let profileBack: () => void | Promise<void> = () => viewHome();
+let profileReturn: () => void | Promise<void> = () => viewHome();
+async function viewProfile(back: () => void | Promise<void>, saved = false) {
+  const p = await api<Profile>("GET", "/api/profile");
+  clearTimer();
+  profileReturn = back;
+  app.innerHTML = `
+    <div class="topbar"><h2>Profil</h2><button class="linkbtn" data-act="profile-back">Tillbaka</button></div>
+    <div class="card"><label class="muted" for="weight">Kroppsvikt (kg)</label>
+      <input id="weight" inputmode="decimal" autocomplete="off" value="${p.weightKg === null ? "" : kg(p.weightKg)}">
+      ${p.updatedAt === null ? "" : `<div class="muted" style="margin-bottom:8px">Senast uppdaterad: ${fmtDate(p.updatedAt)}</div>`}
+      <button class="btn p block" data-act="save-profile">Spara</button>
+      ${saved ? `<div class="muted" role="status" style="margin-top:8px">Sparat.</div>` : ""}</div>
+    <p class="muted">Kroppsvikten används för att uppskatta kalorier.</p>
+    <div id="err" class="error" role="alert"></div>`;
+  scrollTo(0, 0);
+}
+actions.profile = () => viewProfile(() => viewHome());
+actions["profile-from-workout"] = () => viewProfile(profileBack);
+actions["profile-back"] = () => profileReturn();
+actions["save-profile"] = async () => {
+  await api("PUT", "/api/profile", { weightKg: parseDecimal(inputValue("weight") ?? "") });
+  await viewProfile(profileReturn, true);
+};
 
 // exercise picker
 let pickQ = "";
