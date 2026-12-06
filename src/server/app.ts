@@ -228,6 +228,52 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     );
     return wk.getWorkout(db, c.userId!, id);
   });
+  // 0.6: change a finished workout: start time (the finish time moves with it), effort and trained minutes.
+  // Sets and exercises have their own routes. Watch calories already fetched are kept.
+  add("PATCH", "/api/workouts/:id", "user", (c) => {
+    const id = Number(c.params[0]);
+    const now = nowSec();
+    const w = db
+      .prepare("SELECT started_at, finished_at, effort, duration_sec, weight_kg FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NOT NULL")
+      .get(id, c.userId!) as
+      | { started_at: number; finished_at: number; effort: cal.Effort | null; duration_sec: number | null; weight_kg: number | null }
+      | undefined;
+    if (!w) throw new HttpError(404, "Passet finns inte eller är inte avslutat.");
+
+    // All values are checked before anything is saved.
+    let startedAt = w.started_at;
+    let finishedAt = w.finished_at;
+    if (c.body.startedAt !== undefined) {
+      startedAt = int(c.body.startedAt, 1, Number.MAX_SAFE_INTEGER, "starttid");
+      finishedAt = w.finished_at + (startedAt - w.started_at); // the workout keeps its length
+      if (finishedAt > now) throw new HttpError(400, "Passet kan inte ligga i framtiden.");
+    }
+    const length = finishedAt - startedAt;
+
+    let effort = w.effort;
+    let duration = w.duration_sec;
+    if (c.body.effort !== undefined) {
+      if (!cal.isEffort(c.body.effort)) throw new HttpError(400, "Ogiltigt värde: ansträngning");
+      effort = c.body.effort;
+    }
+    if (c.body.minutes !== undefined) duration = int(c.body.minutes, 1, Math.max(1, Math.ceil(length / 60)), "minuter") * 60;
+    // An effort on a workout that had none uses the whole length of the workout, unless minutes are given.
+    if (effort && duration === null) duration = length;
+
+    // The weight used is the one saved with the workout, otherwise the profile weight (as when a first weight is saved).
+    let weight = w.weight_kg;
+    if (effort && weight === null) weight = cal.getProfile(db, c.userId!, now).weightKg;
+
+    db.prepare("UPDATE workouts SET started_at = ?, finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ? WHERE id = ?").run(
+      startedAt,
+      finishedAt,
+      effort,
+      effort ? duration : null,
+      effort ? weight : null,
+      id,
+    );
+    return wk.getWorkout(db, c.userId!, id);
+  });
   // Fetches the watch's calories for a finished workout. "Nothing found yet" is a normal answer.
   add("POST", "/api/workouts/:id/watch", "user", async (c) => {
     const id = Number(c.params[0]);
@@ -246,7 +292,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   add("POST", "/api/workouts/:id/exercises", "user", (c) => {
     const id = Number(c.params[0]);
     const w = wk.getWorkout(db, c.userId!, id);
-    if (!w || w.finishedAt) throw new HttpError(404, "Passet finns inte eller är avslutat.");
+    if (!w) throw new HttpError(404, "Passet finns inte.");
     const exId = int(c.body.exerciseId, 1, Number.MAX_SAFE_INTEGER, "övning");
     const ex = db.prepare("SELECT id FROM exercises WHERE id = ? AND hidden = 0").get(exId);
     if (!ex) throw new HttpError(404, "Övningen finns inte.");
@@ -255,29 +301,42 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   });
   add("DELETE", "/api/workout-exercises/:id", "user", (c) => {
     const own = wk.ownsWorkoutExercise(db, c.userId!, Number(c.params[0]));
-    if (!own || own.finished) throw new HttpError(404, "Hittades inte.");
+    if (!own) throw new HttpError(404, "Hittades inte.");
     db.prepare("DELETE FROM workout_exercises WHERE id = ?").run(Number(c.params[0]));
     return wk.getWorkout(db, c.userId!, own.workoutId);
   });
   add("POST", "/api/workout-exercises/:id/sets", "user", (c) => {
     const weId = Number(c.params[0]);
     const own = wk.ownsWorkoutExercise(db, c.userId!, weId);
-    if (!own || own.finished) throw new HttpError(404, "Hittades inte.");
+    if (!own) throw new HttpError(404, "Hittades inte.");
     const reps = int(c.body.reps, 1, 1000, "reps");
     const weight = num(c.body.weightKg, 0, 2000, "kg");
     const pos = (db.prepare("SELECT COUNT(*) AS n FROM sets WHERE workout_exercise_id = ?").get(weId) as { n: number }).n;
     db.prepare("INSERT INTO sets (workout_exercise_id, reps, weight_kg, position) VALUES (?, ?, ?, ?)").run(weId, reps, weight, pos);
     return wk.getWorkout(db, c.userId!, own.workoutId);
   });
-  add("DELETE", "/api/sets/:id", "user", (c) => {
-    const row = db
+  /** A set that belongs to the user, in an ongoing or a finished workout. */
+  const ownedSet = (userId: number, setId: number) =>
+    db
       .prepare(
         `SELECT s.id, we.id AS we_id FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id
-         JOIN workouts w ON w.id = we.workout_id WHERE s.id = ? AND w.user_id = ? AND w.finished_at IS NULL`,
+         JOIN workouts w ON w.id = we.workout_id WHERE s.id = ? AND w.user_id = ?`,
       )
-      .get(Number(c.params[0]), c.userId!) as { id: number; we_id: number } | undefined;
+      .get(setId, userId) as { id: number; we_id: number } | undefined;
+  add("DELETE", "/api/sets/:id", "user", (c) => {
+    const row = ownedSet(c.userId!, Number(c.params[0]));
     if (!row) throw new HttpError(404, "Hittades inte.");
     db.prepare("DELETE FROM sets WHERE id = ?").run(row.id);
+    const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+  // 0.6: change the reps and kg of a logged set.
+  add("PATCH", "/api/sets/:id", "user", (c) => {
+    const row = ownedSet(c.userId!, Number(c.params[0]));
+    if (!row) throw new HttpError(404, "Hittades inte.");
+    const reps = int(c.body.reps, 1, 1000, "reps");
+    const weight = num(c.body.weightKg, 0, 2000, "kg");
+    db.prepare("UPDATE sets SET reps = ?, weight_kg = ? WHERE id = ?").run(reps, weight, row.id);
     const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
     return wk.getWorkout(db, c.userId!, own.workoutId);
   });

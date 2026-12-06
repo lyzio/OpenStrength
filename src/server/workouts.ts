@@ -17,6 +17,8 @@ export interface WorkoutOut {
   totalVolume: number;
   /** Null for ongoing workouts and for workouts finished before 0.4. */
   effort: Effort | null;
+  /** Trained time in seconds as saved when the workout was finished (null for workouts without one). */
+  durationSec: number | null;
   /** The watch's calories when they have been fetched, otherwise the estimate. Null when neither exists. */
   calories: number | null;
   /** Where `calories` comes from. */
@@ -66,6 +68,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
     exercises,
     totalVolume: exercises.reduce((s, e) => s + e.volume, 0),
     effort: w.effort,
+    durationSec: w.duration_sec,
     calories: fromWatch ? w.watch_calories : estimate,
     caloriesSource: fromWatch ? "watch" : estimate !== null ? "estimate" : null,
     watchStartedAt: fromWatch ? w.watch_started_at : null,

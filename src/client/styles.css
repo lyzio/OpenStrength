@@ -77,3 +77,6 @@ button.stat{cursor:pointer}
 .btn.effort{min-height:60px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .btn.effort.p{background:var(--acc)}
 .effort span{font-size:14px}
+
+.seteditrow{display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:6px;align-items:center;margin-top:8px}
+.seteditrow input{margin:0;padding:8px;min-width:0}

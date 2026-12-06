@@ -32,6 +32,8 @@ before(async () => {
 });
 after(() => server.close());
 
+const get = async (c: Client, id: number) => (await c.call("GET", `/api/workouts/${id}`)).data;
+
 class Client {
   cookies = new Map<string, string>();
   async call(method: string, path: string, body?: unknown) {
@@ -90,8 +92,9 @@ test("full flow: admin adds user, user logs a workout and sees the volume", asyn
   const hist = (await u.call("GET", "/api/workouts")).data;
   assert.equal(hist.length, 1);
   assert.equal(hist[0].totalVolume, 1100);
-  // finished workouts cannot be changed
-  assert.equal((await u.call("POST", `/api/workout-exercises/${weId}/sets`, { reps: 5, weightKg: 5 })).status, 404);
+  // 0.6: finished workouts can be changed
+  const changed = (await u.call("POST", `/api/workout-exercises/${weId}/sets`, { reps: 5, weightKg: 5 })).data;
+  assert.equal(changed.totalVolume, 1125);
 });
 
 test("users cannot see each other's workouts", async () => {
@@ -346,4 +349,96 @@ test("watch: the latest weight comes from the Intervals.icu wellness records, re
   const bad = (await u.call("GET", "/api/profile/intervals-weight")).data;
   assert.equal(bad.status, "error");
   assert.ok(!JSON.stringify(bad).includes("secretkey123"));
+});
+
+test("0.6: change a finished workout: start time, sets, exercises, effort, minutes and delete", async () => {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "edituser", pin: "123456" });
+  const other = new Client();
+  await admin.call("POST", "/api/admin/users", { username: "edituser2", pin: "123456" });
+  await other.call("POST", "/api/login", { username: "edituser2", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "edituser", pin: "123456" });
+  await u.call("PUT", "/api/profile", { weightKg: 80 });
+  const exs = (await u.call("GET", "/api/exercises?q=bench")).data as { id: number }[];
+
+  const w = (await u.call("POST", "/api/workouts")).data;
+  const withEx = (await u.call("POST", `/api/workouts/${w.id}/exercises`, { exerciseId: exs[0].id })).data;
+  const weId = withEx.exercises[0].id;
+  await u.call("POST", `/api/workout-exercises/${weId}/sets`, { reps: 10, weightKg: 60 });
+  // pretend it started 2 hours ago and ran for one hour
+  const now = Math.floor(Date.now() / 1000);
+  db.prepare("UPDATE workouts SET started_at = ? WHERE id = ?").run(now - 7200, w.id);
+  db.prepare("UPDATE workouts SET finished_at = ?, effort = 'normal', duration_sec = 3600, weight_kg = 80 WHERE id = ?").run(now - 3600, w.id);
+  db.prepare("UPDATE workouts SET watch_calories = 333, watch_activity_id = 'a1', watch_started_at = ? WHERE id = ?").run(now - 7100, w.id);
+  const url = `/api/workouts/${w.id}`;
+
+  // only the owner, only finished workouts
+  assert.equal((await other.call("PATCH", url, { effort: "hard" })).status, 404);
+  const open = (await u.call("POST", "/api/workouts")).data;
+  assert.equal((await u.call("PATCH", `/api/workouts/${open.id}`, { effort: "hard" })).status, 404);
+  assert.equal((await u.call("DELETE", `/api/workouts/${open.id}`)).status, 200);
+
+  // start time: the finish time moves with it, watch calories are kept
+  const moved = (await u.call("PATCH", url, { startedAt: now - 10_800 })).data;
+  assert.equal(moved.startedAt, now - 10_800);
+  assert.equal(moved.finishedAt, now - 7200);
+  assert.equal(moved.calories, 333);
+  assert.equal(moved.caloriesSource, "watch");
+  // not in the future (the finish time moves too)
+  assert.equal((await u.call("PATCH", url, { startedAt: now + 60 })).status, 400);
+  assert.equal((await u.call("PATCH", url, { startedAt: now - 1800 })).status, 400);
+  assert.equal((await u.call("PATCH", url, { startedAt: "x" })).status, 400);
+  assert.equal((await get(u, w.id)).startedAt, now - 10_800);
+
+  // effort and minutes: the estimate is recalculated (watch calories still shown until removed)
+  db.prepare("UPDATE workouts SET watch_calories = NULL, watch_activity_id = NULL, watch_started_at = NULL WHERE id = ?").run(w.id);
+  assert.equal(Math.round((await get(u, w.id)).calories), 280); // 3.5 x 80 x 1 h
+  assert.equal(Math.round((await u.call("PATCH", url, { effort: "hard" })).data.calories), 400);
+  assert.equal(Math.round((await u.call("PATCH", url, { minutes: 30 })).data.calories), 200);
+  assert.equal((await u.call("PATCH", url, { effort: "nope" })).status, 400);
+  assert.equal((await u.call("PATCH", url, { minutes: 0 })).status, 400);
+  assert.equal((await u.call("PATCH", url, { minutes: 61 })).status, 400); // more than the workout lasted
+  assert.equal((await u.call("PATCH", url, { effort: "veryHard", minutes: 60 })).data.effort, "veryHard");
+
+  // sets and exercises
+  const sets = (await get(u, w.id)).exercises[0].sets;
+  const edited = (await u.call("PATCH", `/api/sets/${sets[0].id}`, { reps: 8, weightKg: 62.5 })).data;
+  assert.equal(edited.totalVolume, 500);
+  assert.equal((await u.call("PATCH", `/api/sets/${sets[0].id}`, { reps: 0, weightKg: 5 })).status, 400);
+  assert.equal((await other.call("PATCH", `/api/sets/${sets[0].id}`, { reps: 1, weightKg: 1 })).status, 404);
+  const added = (await u.call("POST", `${url}/exercises`, { exerciseId: exs[1].id })).data;
+  assert.equal(added.exercises.length, 2);
+  assert.equal((await u.call("POST", `/api/workout-exercises/${added.exercises[1].id}/sets`, { reps: 5, weightKg: 20 })).data.totalVolume, 600);
+  const setId = (await get(u, w.id)).exercises[1].sets[0].id;
+  assert.equal((await u.call("DELETE", `/api/sets/${setId}`)).data.totalVolume, 500);
+  assert.equal((await u.call("DELETE", `/api/workout-exercises/${added.exercises[1].id}`)).data.exercises.length, 1);
+
+  // muscle statistics follow the changed workout
+  const stat = async () => ((await u.call("GET", "/api/stats?period=all")).data as { muscle: string; sets: number }[]).reduce((n, m) => n + m.sets, 0);
+  const before = await stat();
+  assert.ok(before > 0);
+  await u.call("DELETE", `/api/sets/${sets[0].id}`);
+  assert.equal(await stat(), 0);
+
+  // delete the whole workout
+  assert.equal((await other.call("DELETE", url)).status, 404);
+  assert.equal((await u.call("DELETE", url)).status, 200);
+  assert.equal((await u.call("GET", url)).status, 404);
+});
+
+test("0.6: an effort on a workout that had none uses its length and the profile weight", async () => {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "edituser3", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "edituser3", pin: "123456" });
+  await u.call("PUT", "/api/profile", { weightKg: 100 });
+  const w = (await u.call("POST", "/api/workouts")).data;
+  const now = Math.floor(Date.now() / 1000);
+  db.prepare("UPDATE workouts SET started_at = ?, finished_at = ? WHERE id = ?").run(now - 7200, now - 3600, w.id);
+  assert.equal((await get(u, w.id)).calories, null);
+  const r = (await u.call("PATCH", `/api/workouts/${w.id}`, { effort: "normal" })).data;
+  assert.equal(Math.round(r.calories), 350); // 3.5 x 100 kg x 1 h
 });
