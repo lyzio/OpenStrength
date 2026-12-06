@@ -1,14 +1,22 @@
 import type { Db } from "./db.ts";
 import { kcal, type Effort } from "./calories.ts";
 import { heartFromRow, heartOut, type HeartOut, type HeartRow } from "./heart.ts";
+import { trainingInfo, type TrainingInfo } from "./training.ts";
 
-export interface SetOut { id: number; reps: number; weightKg: number }
+/** `repsLeft` is how many reps the user said were left after the set (0.8), or null when it was skipped. */
+export interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
+/** What the app shows while logging sets on an exercise (0.8): last time, the estimated max and the recommended weight. */
+export interface ExerciseHint extends TrainingInfo {
+  last: { startedAt: number; sets: SetOut[] } | null;
+}
 export interface WorkoutExerciseOut {
   id: number;
   exerciseId: number;
   nameSv: string;
   sets: SetOut[];
   volume: number;
+  /** Only for ongoing workouts; null for finished ones. */
+  hint: ExerciseHint | null;
 }
 export interface WorkoutOut {
   id: number;
@@ -33,7 +41,7 @@ export interface WorkoutOut {
 export const volumeOf = (sets: { reps: number; weightKg: number }[]): number =>
   sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
 
-export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOut | null {
+export function getWorkout(db: Db, userId: number, workoutId: number, now = Math.floor(Date.now() / 1000)): WorkoutOut | null {
   const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg, watch_calories, watch_started_at, watch_avg_hr, watch_max_hr, watch_zone_times, watch_zone_limits FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
     | ({
         id: number;
@@ -53,14 +61,19 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
        JOIN exercises e ON e.id = we.exercise_id WHERE we.workout_id = ? ORDER BY we.position`,
     )
     .all(workoutId) as { id: number; exercise_id: number; name_sv: string }[];
-  const setStmt = db.prepare("SELECT id, reps, weight_kg FROM sets WHERE workout_exercise_id = ? ORDER BY position");
+  const setStmt = db.prepare("SELECT id, reps, weight_kg, reps_left FROM sets WHERE workout_exercise_id = ? ORDER BY position");
+  const ongoing = w.finished_at === null;
   const exercises = wes.map((we) => {
-    const sets = (setStmt.all(we.id) as { id: number; reps: number; weight_kg: number }[]).map((s) => ({
+    const sets = (setStmt.all(we.id) as { id: number; reps: number; weight_kg: number; reps_left: number | null }[]).map((s) => ({
       id: s.id,
       reps: s.reps,
       weightKg: s.weight_kg,
+      repsLeft: s.reps_left,
     }));
-    return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets) };
+    const hint = ongoing
+      ? { last: lastPerformed(db, userId, we.exercise_id), ...trainingInfo(db, userId, we.exercise_id, now) }
+      : null;
+    return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets), hint };
   });
   const estimate = w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null;
   const fromWatch = w.watch_calories !== null;
@@ -137,7 +150,7 @@ export function lastPerformed(db: Db, userId: number, exerciseId: number): { sta
   if (!w) return null;
   const sets = db
     .prepare(
-      `SELECT s.id, s.reps, s.weight_kg AS weightKg FROM sets s
+      `SELECT s.id, s.reps, s.weight_kg AS weightKg, s.reps_left AS repsLeft FROM sets s
        JOIN workout_exercises we ON we.id = s.workout_exercise_id
        WHERE we.workout_id = ? AND we.exercise_id = ? ORDER BY we.position, s.position`,
     )

@@ -24,11 +24,23 @@
 <h2 id="starta-pass">Starta ett pass</h2>
 <ol>
 <li>Tryck <em>Starta pass</em> på startsidan. Finns det redan ett pågående pass heter knappen <em>Fortsätt pass</em>.</li>
-<li>Tryck <em>+ Lägg till övning</em>. Sök på namn eller filtrera på muskel och tryck på övningen.</li>
+<li>Tryck <em>+ Lägg till övning</em>. Överst ligger dina <em>Favoriter</em> och dina <em>Mest använda</em> övningar, därefter alla övningar. Sök på namn eller filtrera på muskel och tryck på övningen. Stjärnan längst till höger på kortet gör övningen till favorit.</li>
 <li>Fyll i reps och kg och tryck <em>+ Set</em>. Fälten fylls i med det senaste setet i övningen, så du bara ändrar det som skiljer.</li>
+<li>Efter varje set frågar appen hur många reps du hade kvar. Tryck på ett svar eller på <em>Hoppa över</em>, se <a href="#reps-kvar">Reps kvar</a>.</li>
 <li>Med <em>✕</em> tar du bort ett set och med <em>Ta bort</em> en hel övning. <em>Släng pass</em> kastar hela passet.</li>
 </ol>
 <p>Överst syns hur länge passet pågått, hur många kilo du lyft totalt och en uppskattning av kalorierna. Trycker du på en övnings namn ser du dess muskler och vad du gjorde senast.</p>
+
+<h3 id="vikt-forslag">Förslag på vikt och procent av max</h3>
+<p>Under varje övning visar appen vad du gjorde förra gången, din <strong>uppskattade max</strong> och ett <strong>förslag på vikt</strong>. Har du aldrig gjort övningen syns inget.</p>
+<ul>
+<li><strong>Uppskattad max</strong> är en uppskattning av den tyngsta vikten du klarar en gång, inte ett riktigt maxtest. Den räknas med formeln vikt + vikt × reps ÷ 30,48 (från NASM) på ditt bästa set i ett avslutat pass de senaste 90 dagarna. Bara set på högst 10 reps räknas, eftersom uppskattningen blir osäker över det.</li>
+<li><strong>Förslaget</strong> är en vald procent av den uppskattade maxen, avrundad till närmaste 2,5 kg. Procenten börjar på 75 och du ändrar den under <em>Mål</em>, antingen här eller på övningens sida. Den gäller då bara den övningen. <em>Använd standard</em> går tillbaka till standardprocenten från profilen. Appen föreslår aldrig en vikt som är lika med eller över din uppskattade max.</li>
+<li>När du skriver en vikt i kg-fältet visar appen hur många procent av uppskattad max den är.</li>
+</ul>
+
+<h3 id="reps-kvar">Reps kvar</h3>
+<p>Efter varje set kan du svara hur många reps du hade kvar: 0, 1, 2, 3, 4 eller 5 eller fler. Du kan trycka <em>Hoppa över</em>. Ett set du hoppar över räknas inte med i förslaget på ansträngning. Vill du slippa frågan helt stänger du av den på <a href="#profil">profilsidan</a>.</p>
 
 <h2 id="avsluta">Avsluta ett pass</h2>
 <p>Tryck <em>Avsluta pass</em>. Du väljer hur tungt passet var: <em>Lätt</em>, <em>Normal</em>, <em>Tungt</em> eller <em>Mycket tungt</em>. När din vikt är känd visar varje knapp hur många kalorier det blir. Därefter:</p>
@@ -38,6 +50,17 @@
 <li>Är Intervals.icu kopplat fylls vikten i från Intervals.icu (senaste vikten de senaste 30 dagarna). Du kan ändra den.</li>
 </ul>
 <p>Tryck <em>Spara och avsluta</em>.</p>
+
+<h3 id="reps-kvar-forslag">Förslag på ansträngning från reps kvar</h3>
+<p>Har du svarat på <em>reps kvar</em> föreslår appen också hur tungt passet var, utifrån genomsnittet av dina svar. Hoppade set räknas inte. Det här förslaget är <strong>förvalt</strong>, eftersom pulsen säger lite om tunga lyft med få reps, men du väljer fortfarande själv och inget sparas förrän du trycker <em>Spara och avsluta</em>.</p>
+<table>
+<tr><th>Genomsnitt reps kvar</th><th>Förslag</th></tr>
+<tr><td>under 1,5</td><td>Mycket tungt</td></tr>
+<tr><td>1,5 till under 3</td><td>Tungt</td></tr>
+<tr><td>3 till under 5</td><td>Normal</td></tr>
+<tr><td>5 eller mer</td><td>Lätt</td></tr>
+</table>
+<p>Gränserna är en första gissning och kan behöva justeras efter några pass. Finns även ett förslag från pulsen (nedan) visas båda som två korta texter, och knapparna märks med vilket förslag de kommer från.</p>
 
 <h3 id="puls-forslag">Förslag på ansträngning från pulsen</h3>
 <p>Är Intervals.icu kopplat letar appen efter ditt styrkepass på klockan och kan <strong>föreslå</strong> hur tungt passet var, utifrån hur stor del av pulstiden du låg i zon 2 eller högre. Förslaget syns som en text och som en markering på knappen. Appen väljer aldrig åt dig, du bestämmer själv.</p>
@@ -73,13 +96,15 @@
 <p>Efter 30 dagars historik visar startsidan också en <em>Muskelbalans</em>: vilka muskler som <em>behöver mer</em> och vilka som <em>får mest</em>. Det handlar om balans, inte om en gräns för för mycket träning.</p>
 
 <h2 id="ovningar">Övningar</h2>
-<p>Knappen <em>Övningar</em> visar listan. Sök på namn eller välj en muskel. På varje övnings sida ser du huvud- och hjälpmuskler på kroppsbilden, utrustning och vad du gjorde senast.</p>
+<p>Knappen <em>Övningar</em> visar listan. Sök på namn eller välj en muskel. På varje övnings sida ser du huvud- och hjälpmuskler på kroppsbilden, utrustning och vad du gjorde senast. Där finns också knappen <em>Favorit</em>, din uppskattade max och förslaget på vikt med procenten du kan ändra, se <a href="#vikt-forslag">Förslag på vikt och procent av max</a>.</p>
+<p><em>Mest använda</em> i övningsväljaren är de 10 övningar du gjort i flest avslutade pass de senaste 90 dagarna. En övning räknas en gång per pass, hur många set du än gjort.</p>
 
 <h2 id="profil">Profil</h2>
 <p>Tryck <em>Profil</em> högst upp på startsidan.</p>
 <ul>
 <li><strong>Kroppsvikt.</strong> Används för att uppskatta kalorier. Varje pass sparar den vikt det avslutades med, så en ändrad vikt ändrar inte gamla pass. Är Intervals.icu kopplat finns <em>Hämta från Intervals.icu</em>, som fyller i fältet. Inget sparas förrän du trycker <em>Spara</em>.</li>
 <li><strong>Klockan via Intervals.icu.</strong> Fyll i din API-nyckel och ditt athlete-ID (ser ut som <code>i123456</code>). Båda finns i Intervals.icu under <em>Settings</em>, <em>Developer Settings</em>. Appen bara läser från Intervals.icu och skickar eller ändrar aldrig något där. Nyckeln sparas i databasen på servern och visas aldrig igen. Med <em>Ta bort nyckeln</em> kopplar du bort Intervals.icu, redan hämtade kalorier ligger kvar.</li>
+<li><strong>Träning.</strong> <em>Standardmål</em> är procenten av uppskattad max som förslaget på vikt räknas från (40 till 95, från början 75). Rutan <em>Fråga hur många reps jag hade kvar efter varje set</em> slår på eller av frågan.</li>
 <li><strong>Källkod.</strong> Längst ned finns en länk till appens källkod.</li>
 </ul>
 

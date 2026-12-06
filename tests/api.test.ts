@@ -164,6 +164,8 @@ test("calories: profile, finishing with an effort, and filling in a missing weig
     updatedAt: null,
     needsConfirm: false,
     intervals: { connected: false, athleteId: null },
+    targetPercent: 75, // 0.8: the default target percent of the estimated max
+    rirEnabled: true, // 0.8: the reps-left question is on until the user turns it off
   });
 
   const finish = async (body?: unknown) => {
@@ -542,4 +544,191 @@ test("the public meta answer carries the source code link", async () => {
   const meta = (await new Client().call("GET", "/api/meta")).data;
   assert.equal(meta.sourceUrl, "https://example.org/source");
   assert.ok(meta.muscles && meta.equipment);
+});
+
+// ---------- 0.8: favorites, lifting suggestion and reps left ----------
+async function newUser(name: string) {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: name, pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: name, pin: "123456" });
+  const id = (db.prepare("SELECT id FROM users WHERE username = ?").get(name) as { id: number }).id;
+  return { u, id };
+}
+/** A finished workout some days ago, written straight to the database. */
+function oldWorkout(userId: number, daysAgo: number, exerciseId: number, sets: [number, number][]) {
+  const started = Math.floor(Date.now() / 1000) - daysAgo * 86_400;
+  const w = Number(db.prepare("INSERT INTO workouts (user_id, started_at, finished_at) VALUES (?, ?, ?)").run(userId, started, started + 3600).lastInsertRowid);
+  const we = Number(db.prepare("INSERT INTO workout_exercises (workout_id, exercise_id, position) VALUES (?, ?, 0)").run(w, exerciseId).lastInsertRowid);
+  sets.forEach(([reps, kg], i) => db.prepare("INSERT INTO sets (workout_exercise_id, reps, weight_kg, position) VALUES (?, ?, ?, ?)").run(we, reps, kg, i));
+}
+const someExercises = (n: number) => (db.prepare("SELECT id FROM exercises WHERE hidden = 0 ORDER BY id LIMIT ?").all(n) as { id: number }[]).map((r) => r.id);
+
+test("0.8 favorites: star an exercise, see it first in the quick lists, and keep it private to the user", async () => {
+  const { u } = await newUser("favuser");
+  const other = (await newUser("favother")).u;
+  const [a, b] = someExercises(2);
+  assert.equal((await u.call("GET", "/api/exercises/quick")).status, 200);
+  assert.deepEqual((await u.call("GET", "/api/exercises/quick")).data, { favorites: [], mostUsed: [] });
+
+  assert.equal((await u.call("PUT", `/api/exercises/${a}/favorite`, { favorite: true })).status, 200);
+  assert.equal((await u.call("PUT", `/api/exercises/${b}/favorite`, { favorite: true })).status, 200);
+  assert.equal((await u.call("PUT", `/api/exercises/${a}/favorite`, { favorite: "yes" })).status, 400);
+  assert.equal((await u.call("PUT", `/api/exercises/99999999/favorite`, { favorite: true })).status, 404);
+
+  const quick = (await u.call("GET", "/api/exercises/quick")).data;
+  assert.deepEqual(quick.favorites.map((e: any) => e.id).sort(), [a, b].sort());
+  assert.ok(quick.favorites.every((e: any) => e.favorite === true));
+  // The full list and the exercise page say it too
+  const list = (await u.call("GET", "/api/exercises?q=")).data as { id: number; favorite: boolean }[];
+  assert.equal(list.find((e) => e.id === a)!.favorite, true);
+  assert.equal(list.filter((e) => e.favorite).length, 2);
+  assert.equal((await u.call("GET", `/api/exercises/${a}`)).data.favorite, true);
+  // Another user sees none
+  assert.deepEqual((await other.call("GET", "/api/exercises/quick")).data.favorites, []);
+  assert.equal((await other.call("GET", `/api/exercises/${a}`)).data.favorite, false);
+
+  await u.call("PUT", `/api/exercises/${a}/favorite`, { favorite: false });
+  assert.deepEqual((await u.call("GET", "/api/exercises/quick")).data.favorites.map((e: any) => e.id), [b]);
+  assert.equal((await u.call("GET", `/api/exercises/${a}`)).data.favorite, false);
+  // An exercise the admin hides disappears from the favorites
+  db.prepare("UPDATE exercises SET hidden = 1 WHERE id = ?").run(b);
+  assert.deepEqual((await u.call("GET", "/api/exercises/quick")).data.favorites, []);
+  db.prepare("UPDATE exercises SET hidden = 0 WHERE id = ?").run(b);
+  assert.equal((await new Client().call("GET", "/api/exercises/quick")).status, 401);
+});
+
+test("0.8 most used: counted from finished workouts, ten at most", async () => {
+  const { u, id } = await newUser("usedcounter");
+  const ex = someExercises(12);
+  oldWorkout(id, 3, ex[0], [[5, 50]]);
+  oldWorkout(id, 6, ex[0], [[5, 50]]);
+  oldWorkout(id, 4, ex[1], [[5, 50]]);
+  for (let i = 2; i < 12; i++) oldWorkout(id, 20 + i, ex[i], [[5, 50]]);
+  oldWorkout(id, 200, ex[1], [[5, 50]]); // too old to count
+  const used = (await u.call("GET", "/api/exercises/quick")).data.mostUsed as { id: number }[];
+  assert.equal(used.length, 10);
+  assert.equal(used[0].id, ex[0]); // two workouts
+  assert.equal(used[1].id, ex[1]); // one workout in the last 90 days, the most recent of the single ones
+});
+
+test("0.8 estimated max, last time and recommended weight while logging a set", async () => {
+  const { u, id } = await newUser("maxuser");
+  const [ex] = someExercises(1);
+  // No history yet: nothing is shown
+  const w0 = (await u.call("POST", "/api/workouts")).data;
+  const added0 = (await u.call("POST", `/api/workouts/${w0.id}/exercises`, { exerciseId: ex })).data;
+  assert.deepEqual(added0.exercises[0].hint, { last: null, estimatedMax: null, targetPercent: 75, targetIsCustom: false, recommendedKg: null });
+  await u.call("DELETE", `/api/workouts/${w0.id}`);
+
+  oldWorkout(id, 5, ex, [[10, 60], [12, 100]]); // the 12 reps do not count: estimate 60 + 60 x 10 / 30.48
+  oldWorkout(id, 100, ex, [[2, 200]]); // too old
+  const w = (await u.call("POST", "/api/workouts")).data;
+  const added = (await u.call("POST", `/api/workouts/${w.id}/exercises`, { exerciseId: ex })).data;
+  const hint = added.exercises[0].hint;
+  assert.ok(Math.abs(hint.estimatedMax - (60 + 600 / 30.48)) < 1e-9);
+  assert.equal(hint.recommendedKg, 60);
+  assert.equal(hint.targetPercent, 75);
+  assert.deepEqual(hint.last.sets.map((s: any) => [s.reps, s.weightKg]), [[10, 60], [12, 100]]);
+  // Sets logged in the ongoing workout are not part of the estimate until it is finished
+  const logged = (await u.call("POST", `/api/workout-exercises/${added.exercises[0].id}/sets`, { reps: 3, weightKg: 150 })).data;
+  assert.ok(Math.abs(logged.exercises[0].hint.estimatedMax - (60 + 600 / 30.48)) < 1e-9);
+  // The exercise page gives the same numbers
+  const page = (await u.call("GET", `/api/exercises/${ex}`)).data;
+  assert.equal(page.estimatedMax, hint.estimatedMax);
+  assert.equal(page.recommendedKg, 60);
+  // A finished workout has no hint
+  const done = (await u.call("POST", `/api/workouts/${w.id}/finish`, { effort: "normal" })).data;
+  assert.equal(done.exercises[0].hint, null);
+  // ... and now the 3 x 150 kg set counts
+  assert.ok(Math.abs((await u.call("GET", `/api/exercises/${ex}`)).data.estimatedMax - (150 + 450 / 30.48)) < 1e-9);
+});
+
+test("0.8 target percent: a default on the profile, an own value per exercise, the same in both places", async () => {
+  const { u, id } = await newUser("pctuser");
+  const [ex, ex2] = someExercises(2);
+  oldWorkout(id, 5, ex, [[10, 60]]);
+  oldWorkout(id, 5, ex2, [[10, 100]]);
+
+  assert.equal((await u.call("GET", "/api/profile")).data.targetPercent, 75);
+  // Changing the default
+  assert.equal((await u.call("PUT", "/api/profile/training", { targetPercent: 80 })).data.targetPercent, 80);
+  assert.equal((await u.call("GET", `/api/exercises/${ex}`)).data.targetPercent, 80);
+  // Own value for one exercise, from the exercise page
+  const set = (await u.call("PUT", `/api/exercises/${ex}/target`, { percent: 70 })).data;
+  assert.deepEqual([set.targetPercent, set.targetIsCustom], [70, true]);
+  assert.equal(set.recommendedKg, 55); // 70 % of 79.69 = 55.8 -> 55
+  // ... seen while logging a set
+  const w = (await u.call("POST", "/api/workouts")).data;
+  const withBoth = (await u.call("POST", `/api/workouts/${w.id}/exercises`, { exerciseId: ex })).data;
+  const both = (await u.call("POST", `/api/workouts/${w.id}/exercises`, { exerciseId: ex2 })).data;
+  assert.deepEqual([both.exercises[0].hint.targetPercent, both.exercises[0].hint.targetIsCustom], [70, true]);
+  assert.deepEqual([both.exercises[1].hint.targetPercent, both.exercises[1].hint.targetIsCustom], [80, false]); // follows the default
+  assert.equal(withBoth.exercises[0].hint.recommendedKg, 55);
+  // Changing it again from the exercise page changes it for the workout too
+  await u.call("PUT", `/api/exercises/${ex}/target`, { percent: 60 });
+  assert.equal(((await u.call("GET", `/api/workouts/${w.id}`)).data).exercises[0].hint.targetPercent, 60);
+  // Back to the default
+  const reset = (await u.call("PUT", `/api/exercises/${ex}/target`, { percent: null })).data;
+  assert.deepEqual([reset.targetPercent, reset.targetIsCustom], [80, false]);
+  // Only values below 100 percent
+  for (const bad of [100, 99, 96, 39, 0, 72.5, "75", -5]) {
+    assert.equal((await u.call("PUT", `/api/exercises/${ex}/target`, { percent: bad })).status, 400, String(bad));
+  }
+  assert.equal((await u.call("PUT", `/api/exercises/99999999/target`, { percent: 70 })).status, 404);
+  assert.equal((await u.call("PUT", "/api/profile/training", { targetPercent: 100 })).status, 400);
+  assert.equal((await u.call("GET", "/api/profile")).data.targetPercent, 80); // the failed save changed nothing
+});
+
+test("0.8 reps left: asked after a set, saved, skipped, cleared, and never mixed up between users", async () => {
+  const { u } = await newUser("rirkeep");
+  const other = (await newUser("rirother")).u;
+  const [ex] = someExercises(1);
+  const w = (await u.call("POST", "/api/workouts")).data;
+  const we = (await u.call("POST", `/api/workouts/${w.id}/exercises`, { exerciseId: ex })).data.exercises[0].id;
+  const add = async (body: object) => (await u.call("POST", `/api/workout-exercises/${we}/sets`, { reps: 8, weightKg: 60, ...body })).data;
+
+  // A skipped question leaves reps left empty
+  let cur = await add({});
+  const first = cur.exercises[0].sets[0];
+  assert.equal(first.repsLeft, null);
+  // Answered after the set
+  cur = (await u.call("PUT", `/api/sets/${first.id}/reps-left`, { repsLeft: 2 })).data;
+  assert.equal(cur.exercises[0].sets[0].repsLeft, 2);
+  // Zero is an answer, not "skipped"
+  cur = await add({ repsLeft: 0 });
+  assert.equal(cur.exercises[0].sets[1].repsLeft, 0);
+  // Changing reps and kg keeps the answer
+  const second = cur.exercises[0].sets[1];
+  cur = (await u.call("PATCH", `/api/sets/${second.id}`, { reps: 7, weightKg: 62.5 })).data;
+  assert.deepEqual([cur.exercises[0].sets[1].reps, cur.exercises[0].sets[1].repsLeft], [7, 0]);
+  // Clearing
+  cur = (await u.call("PUT", `/api/sets/${first.id}/reps-left`, { repsLeft: null })).data;
+  assert.equal(cur.exercises[0].sets[0].repsLeft, null);
+  // Limits and ownership
+  for (const bad of [-1, 11, 2.5, "3"]) assert.equal((await u.call("PUT", `/api/sets/${first.id}/reps-left`, { repsLeft: bad })).status, 400, String(bad));
+  assert.equal((await add({ repsLeft: 12 }) as any).error !== undefined, true);
+  assert.equal((await other.call("PUT", `/api/sets/${first.id}/reps-left`, { repsLeft: 1 })).status, 404);
+  assert.equal((await u.call("PUT", `/api/sets/99999999/reps-left`, { repsLeft: 1 })).status, 404);
+  // The answers come back on the finished workout and on "last time"
+  await u.call("PUT", `/api/sets/${first.id}/reps-left`, { repsLeft: 3 });
+  await u.call("POST", `/api/workouts/${w.id}/finish`, { effort: "normal" });
+  const last = (await u.call("GET", `/api/exercises/${ex}`)).data.last;
+  assert.deepEqual(last.sets.map((s: any) => s.repsLeft), [3, 0]);
+});
+
+test("0.8 profile: the reps-left question can be turned off, and bad values change nothing", async () => {
+  const { u } = await newUser("rirswitch");
+  assert.equal((await u.call("GET", "/api/profile")).data.rirEnabled, true);
+  assert.equal((await u.call("PUT", "/api/profile/training", { rirEnabled: false })).data.rirEnabled, false);
+  assert.equal((await u.call("GET", "/api/profile")).data.rirEnabled, false);
+  assert.equal((await u.call("GET", "/api/profile")).data.targetPercent, 75); // the other setting is untouched
+  // A bad percent next to a good switch: nothing is saved
+  assert.equal((await u.call("PUT", "/api/profile/training", { targetPercent: 500, rirEnabled: true })).status, 400);
+  assert.equal((await u.call("GET", "/api/profile")).data.rirEnabled, false);
+  assert.equal((await u.call("PUT", "/api/profile/training", { rirEnabled: "yes" })).status, 400);
+  assert.equal((await u.call("PUT", "/api/profile/training", { targetPercent: 65, rirEnabled: true })).status, 200);
+  const p = (await u.call("GET", "/api/profile")).data;
+  assert.deepEqual([p.targetPercent, p.rirEnabled], [65, true]);
 });

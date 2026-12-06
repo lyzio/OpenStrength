@@ -85,3 +85,20 @@ button.stat{cursor:pointer}
 
 .seteditrow{display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:6px;align-items:center;margin-top:8px}
 .seteditrow input{margin:0;padding:8px;min-width:0}
+
+/* 0.8: favorites, last time and estimated max, reps left */
+.cardrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.star{background:none;border:0;font-size:26px;line-height:1;padding:2px 4px;cursor:pointer;color:var(--acc)}
+.sect{margin:16px 0 8px;font-size:14px;font-weight:600;color:var(--muted)}
+.lifthint{background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.pctrow{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.pctrow .linkbtn{padding:2px}
+.typed:empty{display:none}
+.typed{margin-top:4px}
+.pctrow label{display:flex;align-items:center;gap:6px}
+.pctrow input{width:64px;margin:0;padding:6px;text-align:center}
+.rirask{background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px}
+.rirbtns{display:flex;gap:6px;margin:6px 0 2px}
+.rirbtns .btn{flex:1;min-width:0;padding:10px 0;text-align:center;font-weight:600}
+.check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.check input{width:auto;margin:0}
