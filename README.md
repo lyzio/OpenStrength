@@ -1,16 +1,17 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.3.
+A Swedish, mobile-first web app for logging strength workouts. Version 0.4.
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
 - Log workouts (exercises, sets with reps and kg), see total volume per workout, browse history.
 - Muscle statistics on a body drawing (sets, kg and days since last trained; 7 days, 30 days, all time) and a balance hint on the home screen.
+- Rough calorie estimates (effort level × body weight × time). Body weight is saved on a profile page.
 - Exercise list and a page per exercise: muscles on the body drawing, equipment and what you did last time.
 - Admin area at `/admin` (desktop-oriented): add users, reset PINs, edit/hide exercises, add custom exercises.
 - Light and dark theme. UI language: Swedish.
 
-Not yet included: calorie estimates, charts over time.
+Not yet included: charts over time.
 
 Stack: TypeScript, Node 24 (runs `.ts` directly, built-in `node:sqlite`), SQLite, no runtime npm dependencies. `esbuild` bundles the browser client.
 

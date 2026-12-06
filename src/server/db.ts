@@ -67,6 +67,7 @@ export function openDb(dataDir: string): Db {
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  migrate(db);
   return db;
 }
 
@@ -77,6 +78,22 @@ interface SourceExercise {
   secondaryMuscles: string[];
   equipment: string | null;
   category: string;
+}
+
+/** Columns added after the first release. NULL for older rows. */
+const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
+  ["users", "weight_kg", "REAL"],
+  ["users", "weight_updated_at", "INTEGER"],
+  ["workouts", "effort", "TEXT"],
+  ["workouts", "duration_sec", "INTEGER"],
+  ["workouts", "weight_kg", "REAL"],
+];
+
+function migrate(db: Db): void {
+  for (const [table, column, type] of ADDED_COLUMNS) {
+    const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!columns.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
 }
 
 /** Imports the bundled free-exercise-db list once (only when the table is empty). */

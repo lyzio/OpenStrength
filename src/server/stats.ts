@@ -102,7 +102,8 @@ export function muscleBalance(db: Db, userId: number, now: number): Balance | nu
       .slice(0, 3)
       .map((m) => m.muscle),
     gettingMost: trained
-      .filter((m) => m.sets >= 1.5 * average)
+      // Under 4 sets a week wins: such a muscle is only listed under needsMore.
+      .filter((m) => m.sets >= 4 && m.sets >= 1.5 * average)
       .sort((a, b) => b.sets - a.sets)
       .slice(0, 3)
       .map((m) => m.muscle),

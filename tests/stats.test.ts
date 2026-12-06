@@ -78,3 +78,10 @@ test("last performed shows the latest finished workout", () => {
   assert.equal(last.sets.length, 3);
   assert.equal(lastPerformed(db, 1, 2), null);
 });
+
+test("a muscle under 4 sets a week is never also listed as getting most", () => {
+  const db = setup();
+  workout(db, 29, 1, 8); // chest under 2 sets a week, yet well above the average of chest and triceps
+  const b = muscleBalance(db, 1, NOW)!;
+  assert.deepEqual(b.gettingMost, []);
+});

@@ -5,6 +5,7 @@ import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import * as auth from "./auth.ts";
 import * as wk from "./workouts.ts";
+import * as cal from "./calories.ts";
 import { muscleBalance, muscleStats } from "./stats.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
 
@@ -147,6 +148,14 @@ export function createApp(db: Db, config: Config): Server {
   });
   add("GET", "/api/balance", "user", (c) => muscleBalance(db, c.userId!, nowSec()));
 
+  // ---------- profile ----------
+  const bodyWeight = (v: unknown) => num(v, 20, 400, "kroppsvikt");
+  add("GET", "/api/profile", "user", (c) => cal.getProfile(db, c.userId!, nowSec()));
+  add("PUT", "/api/profile", "user", (c) => {
+    cal.saveWeight(db, c.userId!, bodyWeight(c.body.weightKg), nowSec());
+    return cal.getProfile(db, c.userId!, nowSec());
+  });
+
   // ---------- workouts ----------
   add("GET", "/api/workouts", "user", (c) => wk.listHistory(db, c.userId!));
   add("GET", "/api/workouts/active", "user", (c) => {
@@ -164,8 +173,35 @@ export function createApp(db: Db, config: Config): Server {
   });
   add("POST", "/api/workouts/:id/finish", "user", (c) => {
     const id = Number(c.params[0]);
-    const r = db.prepare("UPDATE workouts SET finished_at = ? WHERE id = ? AND user_id = ? AND finished_at IS NULL").run(nowSec(), id, c.userId!);
-    if (r.changes === 0) throw new HttpError(404, "Passet finns inte eller är redan avslutat.");
+    const now = nowSec();
+    const open = db.prepare("SELECT started_at FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NULL").get(id, c.userId!) as
+      | { started_at: number }
+      | undefined;
+    if (!open) throw new HttpError(404, "Passet finns inte eller är redan avslutat.");
+
+    // Without an effort (an app page loaded before the update) the workout gets no calories.
+    let effort: cal.Effort | null = null;
+    let duration: number | null = null;
+    if (c.body.effort !== undefined) {
+      if (!cal.isEffort(c.body.effort)) throw new HttpError(400, "Ogiltigt värde: ansträngning");
+      effort = c.body.effort;
+      const openFor = now - open.started_at;
+      duration = openFor;
+      if (openFor > cal.ASK_DURATION_AFTER_SECONDS) {
+        if (c.body.minutes === undefined) throw new HttpError(400, "Ange hur länge du tränade.");
+        duration = int(c.body.minutes, 1, Math.ceil(openFor / 60), "minuter") * 60;
+      }
+    }
+    // All values are checked before anything is saved.
+    if (c.body.weightKg !== undefined) cal.saveWeight(db, c.userId!, bodyWeight(c.body.weightKg), now);
+    const weight = cal.getProfile(db, c.userId!, now).weightKg;
+    db.prepare("UPDATE workouts SET finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ? WHERE id = ?").run(
+      now,
+      effort,
+      duration,
+      effort ? weight : null,
+      id,
+    );
     return wk.getWorkout(db, c.userId!, id);
   });
   add("DELETE", "/api/workouts/:id", "user", (c) => {

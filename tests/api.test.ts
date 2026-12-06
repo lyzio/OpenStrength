@@ -2,14 +2,15 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import { openDb, seedExercises } from "../src/server/db.ts";
+import { openDb, seedExercises, type Db } from "../src/server/db.ts";
 import { createApp } from "../src/server/app.ts";
 
 let server: Server;
 let base = "";
+let db: Db;
 
 before(async () => {
-  const db = openDb(":memory:");
+  db = openDb(":memory:");
   seedExercises(db, "./data/exercises.json");
   server = createApp(db, {
     port: 0,
@@ -138,4 +139,51 @@ test("statistics and exercise page need a login and answer for a logged-in user"
   assert.equal((await u.call("GET", "/api/balance")).data, null);
   assert.equal((await u.call("GET", "/api/exercises/1")).data.last, null);
   assert.equal((await u.call("GET", "/api/exercises/999999")).status, 404);
+});
+
+test("calories: profile, finishing with an effort, and filling in a missing weight", async () => {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "caluser", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "caluser", pin: "123456" });
+  assert.deepEqual((await u.call("GET", "/api/profile")).data, { weightKg: null, updatedAt: null, needsConfirm: false });
+
+  const finish = async (body?: unknown) => {
+    const w = (await u.call("POST", "/api/workouts")).data;
+    // pretend the workout has been open for one hour
+    db.prepare("UPDATE workouts SET started_at = started_at - 3600 WHERE id = ?").run(w.id);
+    return u.call("POST", `/api/workouts/${w.id}/finish`, body);
+  };
+  const get = async (id: number) => (await u.call("GET", `/api/workouts/${id}`)).data;
+
+  const before = (await finish({ effort: "hard" })).data;
+  assert.equal(before.calories, null);
+  const noEffort = (await finish()).data;
+  assert.equal((await u.call("PUT", "/api/profile", { weightKg: 5 })).status, 400);
+  assert.equal((await u.call("PUT", "/api/profile", { weightKg: 80 })).status, 200);
+  assert.equal(Math.round((await get(before.id)).calories), 400); // 5.0 x 80 x 1 h, filled in
+  assert.equal((await get(noEffort.id)).calories, null);
+
+  const normal = (await finish({ effort: "normal" })).data;
+  assert.equal(Math.round(normal.calories), 280);
+  await u.call("PUT", "/api/profile", { weightKg: 100 });
+  assert.equal(Math.round((await get(normal.id)).calories), 280); // keeps its own weight
+
+  const confirmed = (await finish({ effort: "light", weightKg: 90 })).data;
+  assert.equal(Math.round(confirmed.calories), 252);
+  assert.equal((await u.call("GET", "/api/profile")).data.weightKg, 90);
+});
+
+test("calories: a workout open over 3 hours needs the trained minutes", async () => {
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "caluser", pin: "123456" });
+  const w = (await u.call("POST", "/api/workouts")).data;
+  db.prepare("UPDATE workouts SET started_at = started_at - 18000 WHERE id = ?").run(w.id);
+  const url = `/api/workouts/${w.id}/finish`;
+  assert.equal((await u.call("POST", url, { effort: "bogus" })).status, 400);
+  assert.equal((await u.call("POST", url, { effort: "normal" })).status, 400);
+  assert.equal((await u.call("POST", url, { effort: "normal", minutes: 999 })).status, 400);
+  const done = (await u.call("POST", url, { effort: "normal", minutes: 60 })).data;
+  assert.equal(Math.round(done.calories), 315); // 3.5 x 90 x 1 h
 });

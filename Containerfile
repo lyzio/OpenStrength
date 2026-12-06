@@ -18,6 +18,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY package.json ./
 COPY src/server ./src/server
+COPY src/shared ./src/shared
 COPY data/exercises.json ./data/exercises.json
 COPY --from=build /app/dist/client ./dist/client
 RUN mkdir /data && chown node:node /data
