@@ -38,6 +38,10 @@ test("an older database gets the new columns and keeps its data", () => {
   saveWeight(db, 1, 80, NOW);
   const w = db.prepare("SELECT finished_at, effort, weight_kg FROM workouts").get()!;
   assert.deepEqual({ ...w }, { finished_at: 200, effort: null, weight_kg: null });
+  const watch = db.prepare("SELECT watch_calories, watch_activity_id, watch_started_at FROM workouts").get()!;
+  assert.deepEqual({ ...watch }, { watch_calories: null, watch_activity_id: null, watch_started_at: null });
+  const u = db.prepare("SELECT intervals_key, intervals_athlete FROM users").get()!;
+  assert.deepEqual({ ...u }, { intervals_key: null, intervals_athlete: null });
   db.close();
   rmSync(dir, { recursive: true });
 });

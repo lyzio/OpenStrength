@@ -17,16 +17,29 @@ export interface WorkoutOut {
   totalVolume: number;
   /** Null for ongoing workouts and for workouts finished before 0.4. */
   effort: Effort | null;
-  /** Null when there is no effort or no body weight. */
+  /** The watch's calories when they have been fetched, otherwise the estimate. Null when neither exists. */
   calories: number | null;
+  /** Where `calories` comes from. */
+  caloriesSource: "watch" | "estimate" | null;
+  /** Start time of the watch activity that was used (epoch seconds), or null. */
+  watchStartedAt: number | null;
 }
 
 export const volumeOf = (sets: { reps: number; weightKg: number }[]): number =>
   sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
 
 export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOut | null {
-  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
-    | { id: number; started_at: number; finished_at: number | null; effort: Effort | null; duration_sec: number | null; weight_kg: number | null }
+  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg, watch_calories, watch_started_at FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
+    | {
+        id: number;
+        started_at: number;
+        finished_at: number | null;
+        effort: Effort | null;
+        duration_sec: number | null;
+        weight_kg: number | null;
+        watch_calories: number | null;
+        watch_started_at: number | null;
+      }
     | undefined;
   if (!w) return null;
   const wes = db
@@ -44,6 +57,8 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
     }));
     return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets) };
   });
+  const estimate = w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null;
+  const fromWatch = w.watch_calories !== null;
   return {
     id: w.id,
     startedAt: w.started_at,
@@ -51,7 +66,9 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
     exercises,
     totalVolume: exercises.reduce((s, e) => s + e.volume, 0),
     effort: w.effort,
-    calories: w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null,
+    calories: fromWatch ? w.watch_calories : estimate,
+    caloriesSource: fromWatch ? "watch" : estimate !== null ? "estimate" : null,
+    watchStartedAt: fromWatch ? w.watch_started_at : null,
   };
 }
 

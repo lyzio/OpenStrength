@@ -87,6 +87,12 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["workouts", "effort", "TEXT"],
   ["workouts", "duration_sec", "INTEGER"],
   ["workouts", "weight_kg", "REAL"],
+  // 0.5: watch data through Intervals.icu. The key stays on the server and is never sent to the browser.
+  ["users", "intervals_key", "TEXT"],
+  ["users", "intervals_athlete", "TEXT"],
+  ["workouts", "watch_calories", "REAL"],
+  ["workouts", "watch_activity_id", "TEXT"],
+  ["workouts", "watch_started_at", "INTEGER"],
 ];
 
 function migrate(db: Db): void {

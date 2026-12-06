@@ -9,6 +9,14 @@ let server: Server;
 let base = "";
 let db: Db;
 
+// Intervals.icu is faked: nothing in the tests goes out on the network.
+const watchCalls: { url: string; auth: string | null; method: string }[] = [];
+let watchReply: { status: number; body: unknown } = { status: 200, body: [] };
+const fakeFetch: typeof fetch = async (input, init) => {
+  watchCalls.push({ url: String(input), auth: new Headers(init?.headers).get("authorization"), method: init?.method ?? "GET" });
+  return new Response(JSON.stringify(watchReply.body), { status: watchReply.status, headers: { "Content-Type": "application/json" } });
+};
+
 before(async () => {
   db = openDb(":memory:");
   seedExercises(db, "./data/exercises.json");
@@ -18,7 +26,7 @@ before(async () => {
     adminPassword: "correct-horse",
     secureCookies: false,
     clientDir: "./dist/client",
-  });
+  }, { fetch: fakeFetch });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -147,7 +155,12 @@ test("calories: profile, finishing with an effort, and filling in a missing weig
   await admin.call("POST", "/api/admin/users", { username: "caluser", pin: "123456" });
   const u = new Client();
   await u.call("POST", "/api/login", { username: "caluser", pin: "123456" });
-  assert.deepEqual((await u.call("GET", "/api/profile")).data, { weightKg: null, updatedAt: null, needsConfirm: false });
+  assert.deepEqual((await u.call("GET", "/api/profile")).data, {
+    weightKg: null,
+    updatedAt: null,
+    needsConfirm: false,
+    intervals: { connected: false, athleteId: null },
+  });
 
   const finish = async (body?: unknown) => {
     const w = (await u.call("POST", "/api/workouts")).data;
@@ -186,4 +199,151 @@ test("calories: a workout open over 3 hours needs the trained minutes", async ()
   assert.equal((await u.call("POST", url, { effort: "normal", minutes: 999 })).status, 400);
   const done = (await u.call("POST", url, { effort: "normal", minutes: 60 })).data;
   assert.equal(Math.round(done.calories), 315); // 3.5 x 90 x 1 h
+});
+
+test("watch: the Intervals.icu key is saved per user and never sent back", async () => {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "keyuser", pin: "123456" });
+  await admin.call("POST", "/api/admin/users", { username: "otherkey", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "keyuser", pin: "123456" });
+  const put = (body: unknown) => u.call("PUT", "/api/profile/intervals", body);
+
+  assert.equal((await put({ apiKey: "secretkey123", athleteId: "123456" })).status, 400); // no leading i
+  assert.equal((await put({ apiKey: "secretkey123", athleteId: "i12/../x" })).status, 400);
+  assert.equal((await put({ apiKey: "has space", athleteId: "i123456" })).status, 400);
+  assert.equal((await put({ athleteId: "i123456" })).status, 400); // no key saved yet
+  const saved = await put({ apiKey: "secretkey123", athleteId: "I123456" });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.data.intervals, { connected: true, athleteId: "i123456" });
+  assert.ok(!JSON.stringify((await u.call("GET", "/api/profile")).data).includes("secretkey123"));
+
+  // a blank key keeps the saved one, a new athlete ID is stored
+  assert.deepEqual((await put({ apiKey: "", athleteId: "i999" })).data.intervals, { connected: true, athleteId: "i999" });
+  assert.equal(db.prepare("SELECT intervals_key FROM users WHERE username = 'keyuser'").get()!.intervals_key, "secretkey123");
+
+  // other users do not see it
+  const o = new Client();
+  await o.call("POST", "/api/login", { username: "otherkey", pin: "123456" });
+  assert.deepEqual((await o.call("GET", "/api/profile")).data.intervals, { connected: false, athleteId: null });
+
+  const removed = await u.call("DELETE", "/api/profile/intervals");
+  assert.deepEqual(removed.data.intervals, { connected: false, athleteId: null });
+  assert.equal(db.prepare("SELECT intervals_key FROM users WHERE username = 'keyuser'").get()!.intervals_key, null);
+});
+
+test("watch: fetching calories for a finished workout", async () => {
+  const START = Date.parse("2026-12-05T17:00:00Z") / 1000;
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "watchuser", pin: "123456" });
+  await admin.call("POST", "/api/admin/users", { username: "watchother", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "watchuser", pin: "123456" });
+  const o = new Client();
+  await o.call("POST", "/api/login", { username: "watchother", pin: "123456" });
+  await u.call("PUT", "/api/profile", { weightKg: 80 }); // so that there is an estimate to fall back on
+
+  const finished = async () => {
+    const w = (await u.call("POST", "/api/workouts")).data;
+    await u.call("POST", `/api/workouts/${w.id}/finish`, { effort: "normal" });
+    db.prepare("UPDATE workouts SET started_at = ?, finished_at = ? WHERE id = ?").run(START, START + 3600, w.id);
+    return w.id as number;
+  };
+  const activity = (id: string, type: string, startUtc: string, calories: number | null) => ({
+    id, type, start_date: startUtc, start_date_local: startUtc.replace("Z", ""), calories,
+  });
+  const watch = (id: number, body?: unknown) => u.call("POST", `/api/workouts/${id}/watch`, body ?? {});
+
+  // not connected, and workouts that are not finished or not yours
+  const id1 = await finished();
+  assert.equal((await watch(id1)).data.status, "not_connected");
+  assert.equal(watchCalls.length, 0);
+  const open = (await u.call("POST", "/api/workouts")).data;
+  assert.equal((await watch(open.id)).status, 404);
+  assert.equal((await o.call("POST", `/api/workouts/${id1}/watch`, {})).status, 404);
+  await u.call("DELETE", `/api/workouts/${open.id}`);
+  await u.call("PUT", "/api/profile/intervals", { apiKey: "secretkey123", athleteId: "i123456" });
+
+  // nothing matching: runs, walks, calories missing, or too far away (11 minutes) are never used
+  watchReply = {
+    status: 200,
+    body: [
+      activity("a1", "Run", "2026-12-05T17:02:00Z", 500),
+      activity("a2", "WeightTraining", "2026-12-05T17:11:00Z", 300),
+      activity("a3", "WeightTraining", "2026-12-05T16:49:00Z", 300),
+      activity("a4", "WeightTraining", "2026-12-05T17:03:00Z", null),
+    ],
+  };
+  const none = (await watch(id1)).data;
+  assert.equal(none.status, "none");
+  assert.equal(none.workout.caloriesSource, "estimate");
+  // read only: one GET to Intervals.icu with the key as Basic auth, a day either side of the workout
+  assert.equal(watchCalls.length, 1);
+  assert.equal(watchCalls[0].method, "GET");
+  assert.equal(
+    watchCalls[0].url,
+    "https://intervals.icu/api/v1/athlete/i123456/activities?oldest=2026-12-04&newest=2026-12-06",
+  );
+  assert.equal(watchCalls[0].auth, `Basic ${Buffer.from("API_KEY:secretkey123").toString("base64")}`);
+
+  // one match: used instead of the estimate, and the estimate stays underneath
+  watchReply.body = [activity("b1", "WeightTraining", "2026-12-05T17:05:00Z", 312), activity("b2", "Run", "2026-12-05T17:00:00Z", 900)];
+  const used = (await watch(id1)).data;
+  assert.equal(used.status, "used");
+  assert.equal(used.workout.calories, 312);
+  assert.equal(used.workout.caloriesSource, "watch");
+  assert.equal(used.workout.watchStartedAt, START + 300);
+  assert.equal((await u.call("GET", `/api/workouts/${id1}`)).data.calories, 312);
+
+  // two matches: the app does not choose, the user does; a made-up id is not accepted
+  const id2 = await finished();
+  watchReply.body = [activity("c2", "WeightTraining", "2026-12-05T17:08:00Z", 410), activity("c1", "WeightTraining", "2026-12-05T16:55:00Z", 150)];
+  const two = (await watch(id2)).data;
+  assert.equal(two.status, "choose");
+  assert.deepEqual(two.candidates.map((c: { id: string }) => c.id), ["c1", "c2"]);
+  assert.equal(two.workout.caloriesSource, "estimate");
+  assert.equal((await watch(id2, { activityId: "nope" })).data.status, "choose");
+  assert.equal((await watch(id2, { activityId: 5 })).status, 400);
+  const picked = (await watch(id2, { activityId: "c2" })).data;
+  assert.equal(picked.status, "used");
+  assert.equal(picked.workout.calories, 410);
+
+  // problems: wrong key, Intervals.icu down. The estimate stays and the key is never repeated.
+  const id3 = await finished();
+  watchReply = { status: 401, body: {} };
+  const rejected = (await watch(id3)).data;
+  assert.equal(rejected.status, "error");
+  assert.ok(!JSON.stringify(rejected).includes("secretkey123"));
+  assert.equal(rejected.workout.caloriesSource, "estimate");
+  watchReply = { status: 503, body: {} };
+  assert.equal((await watch(id3)).data.status, "error");
+  watchReply = { status: 200, body: { not: "a list" } };
+  assert.equal((await watch(id3)).data.status, "none");
+});
+
+test("watch: the latest weight comes from the Intervals.icu wellness records, read only", async () => {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "weightuser", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "weightuser", pin: "123456" });
+  assert.equal((await u.call("GET", "/api/profile/intervals-weight")).data.status, "not_connected");
+  await u.call("PUT", "/api/profile/intervals", { apiKey: "secretkey123", athleteId: "i123456" });
+  watchCalls.length = 0;
+  watchReply = { status: 200, body: [{ id: "2026-12-01", weight: 81 }, { id: "2026-12-03", weight: 80.5 }, { id: "2026-12-04", weight: null }] };
+  const r = (await u.call("GET", "/api/profile/intervals-weight")).data;
+  assert.deepEqual(r, { status: "found", weightKg: 80.5, date: "2026-12-03" });
+  assert.equal(watchCalls.length, 1);
+  assert.equal(watchCalls[0].method, "GET");
+  assert.match(watchCalls[0].url, /^https:\/\/intervals\.icu\/api\/v1\/athlete\/i123456\/wellness\?oldest=\d{4}-\d{2}-\d{2}&newest=\d{4}-\d{2}-\d{2}$/);
+  // reading it saves nothing
+  assert.equal((await u.call("GET", "/api/profile")).data.weightKg, null);
+  watchReply = { status: 200, body: [] };
+  assert.equal((await u.call("GET", "/api/profile/intervals-weight")).data.status, "none");
+  watchReply = { status: 403, body: {} };
+  const bad = (await u.call("GET", "/api/profile/intervals-weight")).data;
+  assert.equal(bad.status, "error");
+  assert.ok(!JSON.stringify(bad).includes("secretkey123"));
 });
