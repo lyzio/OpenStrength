@@ -6,6 +6,7 @@ import type { Db } from "./db.ts";
 import * as auth from "./auth.ts";
 import * as wk from "./workouts.ts";
 import * as cal from "./calories.ts";
+import * as iv from "./intervals.ts";
 import { muscleBalance, muscleStats } from "./stats.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
 
@@ -62,7 +63,13 @@ const str = (v: unknown, max: number, what: string): string => {
   return v.trim();
 };
 
-export function createApp(db: Db, config: Config): Server {
+export interface AppDeps {
+  /** Used for the calls to Intervals.icu. Tests replace it so nothing goes out on the network. */
+  fetch?: typeof fetch;
+}
+
+export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
+  const fetchFn = deps.fetch ?? fetch;
   const limiter = new auth.AdminLimiter();
   const routes: Route[] = [];
   const add = (method: string, path: string, access: Route["access"], handler: Handler) => {
@@ -150,10 +157,27 @@ export function createApp(db: Db, config: Config): Server {
 
   // ---------- profile ----------
   const bodyWeight = (v: unknown) => num(v, 20, 400, "kroppsvikt");
-  add("GET", "/api/profile", "user", (c) => cal.getProfile(db, c.userId!, nowSec()));
+  // The Intervals.icu key is never part of the answer: only whether one is saved, and the athlete ID.
+  const profileOut = (userId: number) => ({ ...cal.getProfile(db, userId, nowSec()), intervals: iv.getStatus(db, userId) });
+  add("GET", "/api/profile", "user", (c) => profileOut(c.userId!));
   add("PUT", "/api/profile", "user", (c) => {
     cal.saveWeight(db, c.userId!, bodyWeight(c.body.weightKg), nowSec());
-    return cal.getProfile(db, c.userId!, nowSec());
+    return profileOut(c.userId!);
+  });
+  add("PUT", "/api/profile/intervals", "user", (c) => {
+    const athleteId = iv.normalizeAthleteId(c.body.athleteId);
+    if (!athleteId) throw new HttpError(400, "Ogiltigt värde: athlete-ID (ser ut som i123456)");
+    const keyGiven = typeof c.body.apiKey === "string" && c.body.apiKey.trim() !== "";
+    const apiKey = keyGiven ? iv.normalizeApiKey(c.body.apiKey) : null;
+    if (keyGiven && !apiKey) throw new HttpError(400, "Ogiltigt värde: API-nyckel");
+    if (!iv.saveCredentials(db, c.userId!, athleteId, apiKey)) throw new HttpError(400, "Ange API-nyckel.");
+    return profileOut(c.userId!);
+  });
+  // The latest weight from Intervals.icu. Read only: nothing is saved until the user finishes a workout or saves the profile.
+  add("GET", "/api/profile/intervals-weight", "user", (c) => iv.fetchWeight(db, c.userId!, nowSec(), fetchFn));
+  add("DELETE", "/api/profile/intervals", "user", (c) => {
+    iv.clearCredentials(db, c.userId!);
+    return profileOut(c.userId!);
   });
 
   // ---------- workouts ----------
@@ -203,6 +227,16 @@ export function createApp(db: Db, config: Config): Server {
       id,
     );
     return wk.getWorkout(db, c.userId!, id);
+  });
+  // Fetches the watch's calories for a finished workout. "Nothing found yet" is a normal answer.
+  add("POST", "/api/workouts/:id/watch", "user", async (c) => {
+    const id = Number(c.params[0]);
+    const w = wk.getWorkout(db, c.userId!, id);
+    if (!w || !w.finishedAt) throw new HttpError(404, "Passet finns inte eller är inte avslutat.");
+    const pick = c.body.activityId;
+    if (pick !== undefined && (typeof pick !== "string" || pick.length > 64)) throw new HttpError(400, "Ogiltigt värde: aktivitet");
+    const result = await iv.syncWatch(db, c.userId!, id, pick, fetchFn);
+    return { ...result, workout: wk.getWorkout(db, c.userId!, id) };
   });
   add("DELETE", "/api/workouts/:id", "user", (c) => {
     const r = db.prepare("DELETE FROM workouts WHERE id = ? AND user_id = ?").run(Number(c.params[0]), c.userId!);
@@ -420,7 +454,7 @@ export function createApp(db: Db, config: Config): Server {
         body = await readBody(req);
       }
       const m = route.re.exec(url.pathname)!;
-      const result = route.handler({ req, res, params: m.slice(1), query: url.searchParams, body, userId, isAdmin });
+      const result = await route.handler({ req, res, params: m.slice(1), query: url.searchParams, body, userId, isAdmin });
       sendJson(res, 200, result);
     } catch (err) {
       if (err instanceof HttpError) sendJson(res, err.status, { error: err.message });

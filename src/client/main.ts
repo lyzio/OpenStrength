@@ -7,8 +7,17 @@ interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; 
 interface Workout {
   id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number;
   effort: Effort | null; calories: number | null;
+  caloriesSource: "watch" | "estimate" | null; watchStartedAt: number | null;
 }
-interface Profile { weightKg: number | null; updatedAt: number | null; needsConfirm: boolean }
+interface Profile {
+  weightKg: number | null; updatedAt: number | null; needsConfirm: boolean;
+  intervals: { connected: boolean; athleteId: string | null };
+}
+interface WatchCandidate { id: string; startedAt: number; calories: number }
+interface WatchAnswer {
+  status: "used" | "none" | "choose" | "not_connected" | "error";
+  candidates?: WatchCandidate[]; message?: string; workout: Workout;
+}
 interface HistoryItem { id: number; startedAt: number; finishedAt: number; exerciseCount: number; totalVolume: number }
 interface Exercise {
   id: number; nameSv: string; nameEn: string | null; primaryMuscles: string[];
@@ -29,6 +38,9 @@ const esc = (s: unknown): string =>
 const kg = (n: number) => `${Math.round(n * 10) / 10}`.replace(".", ",");
 const fmtVolume = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kg`;
 const fmtKcal = (n: number) => `ca ${(Math.round(n / 10) * 10).toLocaleString("sv-SE")} kcal`;
+/** The watch's own number is exact, so no "ca" and no rounding to tens. */
+const fmtWatchKcal = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kcal`;
+const fmtTime = (s: number) => new Date(s * 1000).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
 const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
 const fmtClock = (secs: number) => {
   const m = Math.floor(secs / 60);
@@ -87,9 +99,13 @@ const themeBtn = `<button class="linkbtn" data-act="theme">Ljust/mörkt</button>
 actions.theme = () => toggleTheme();
 
 let timer: number | undefined;
+/** The finished-workout page that is on screen, so a late answer from Intervals.icu never draws over another page. */
+interface SummaryState { w: Workout; connected: boolean; busy: boolean; note: string; candidates: WatchCandidate[] | null }
+let summary: SummaryState | null = null;
 function clearTimer() {
   if (timer) clearInterval(timer);
   timer = undefined;
+  summary = null;
 }
 
 // "Spara som app": shown only when the browser offers installing, never inside the installed app.
@@ -215,7 +231,7 @@ actions.start = async () => {
 actions.history = () => viewHistory();
 actions["open-workout"] = async (el) => {
   const w = await api<Workout>("GET", `/api/workouts/${el.dataset.id}`);
-  if (w.finishedAt) viewSummary(w);
+  if (w.finishedAt) await viewSummary(w);
   else await viewWorkout(w);
 };
 
@@ -237,10 +253,10 @@ async function viewHistory() {
 actions.home = () => viewHome();
 
 // Calorie box; before a body weight is saved it leads to the profile page.
-const calorieBox = (value: string | null) =>
+const calorieBox = (value: string | null, source = "") =>
   value === null
     ? `<button class="card stat" data-act="profile-from-workout"><span class="muted">Kalorier</span><span class="stat-value link">Lägg till vikt</span></button>`
-    : `<div class="card stat"><span class="muted">Kalorier</span><span class="stat-value" id="kcal">${value}</span></div>`;
+    : `<div class="card stat"><span class="muted">Kalorier${source ? ` · ${source}` : ""}</span><span class="stat-value" id="kcal">${value}</span></div>`;
 const elapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - w.startedAt);
 
 let current: Workout | null = null;
@@ -314,6 +330,8 @@ actions.finish = async () => {
 
 const EFFORTS: [Effort, string][] = [["light", "Lätt"], ["normal", "Normal"], ["hard", "Tungt"], ["veryHard", "Mycket tungt"]];
 let effort: Effort = "normal";
+/** When no weight was saved the weight field is optional: left empty, the workout finishes without calories as before. */
+let finishHadNoWeight = false;
 const parseDecimal = (s: string) => Number(s.trim().replace(",", "."));
 const inputValue = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
 
@@ -321,8 +339,10 @@ const inputValue = (id: string) => (document.getElementById(id) as HTMLInputElem
 let updateEffortButtons = () => {};
 async function viewFinish(w: Workout) {
   const profile = await api<Profile>("GET", "/api/profile");
+  const connected = profile.intervals.connected;
   clearTimer();
   effort = "normal";
+  finishHadNoWeight = profile.weightKg === null;
   const openFor = elapsed(w);
   const askDuration = openFor > ASK_DURATION_AFTER_SECONDS;
   const openText = `${Math.floor(openFor / 3600)} tim ${Math.floor((openFor % 3600) / 60)} min`;
@@ -336,14 +356,20 @@ async function viewFinish(w: Workout) {
     ${
       askDuration
         ? `<div class="card"><b>Hur länge tränade du?</b><div class="muted">Passet har varit öppet i ${openText}.</div>
-          <label class="muted" for="minutes">Minuter</label><input id="minutes" inputmode="numeric" autocomplete="off"></div>`
+          <label class="muted" for="minutes">Minuter</label><input id="minutes" inputmode="numeric" autocomplete="off" value="${Math.floor(openFor / 60)}"></div>`
         : ""
     }
     ${
-      profile.needsConfirm && profile.weightKg !== null
-        ? `<div class="card"><b>Stämmer din kroppsvikt?</b><div class="muted">Senast uppdaterad för över en månad sedan.</div>
+      connected
+        ? `<div class="card"><b>Kroppsvikt</b><div class="muted" id="weight-note" role="status">Hämtar vikt från Intervals.icu…</div>
+          <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off" value="${profile.weightKg === null ? "" : kg(profile.weightKg)}"></div>`
+        : profile.weightKg === null
+        ? `<div class="card"><b>Kroppsvikt</b><div class="muted">Fyll i din vikt för att se kalorier. Den sparas på din profil.</div>
+          <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off"></div>`
+        : profile.needsConfirm
+          ? `<div class="card"><b>Stämmer din kroppsvikt?</b><div class="muted">Senast uppdaterad för över en månad sedan.</div>
           <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off" value="${kg(profile.weightKg)}"></div>`
-        : ""
+          : ""
     }
     <div id="err" class="error" role="alert"></div>
     <button class="btn p block" data-act="save-finish">Spara och avsluta</button>`;
@@ -360,9 +386,30 @@ async function viewFinish(w: Workout) {
       b.setAttribute("aria-pressed", String(b.dataset.e === effort));
     }
   };
+  let weightTouched = false;
+  document.getElementById("weight")?.addEventListener("input", () => (weightTouched = true));
   for (const id of ["minutes", "weight"]) document.getElementById(id)?.addEventListener("input", () => updateEffortButtons());
   updateEffortButtons();
   scrollTo(0, 0);
+  if (connected) {
+    // The latest weight from Intervals.icu fills the field unless the user has already typed. It is saved when the workout is finished.
+    const note = document.getElementById("weight-note")!;
+    const stale = profile.needsConfirm ? " Din sparade vikt är över en månad gammal." : "";
+    let text: string;
+    try {
+      const r = await api<{ status: string; weightKg?: number; date?: string; message?: string }>("GET", "/api/profile/intervals-weight");
+      if (document.getElementById("weight-note") !== note) return; // the user has left the page
+      if (r.status === "found" && r.weightKg !== undefined) {
+        if (!weightTouched) $<HTMLInputElement>("weight").value = kg(r.weightKg);
+        text = weightTouched ? "Ändrad av dig." : `Hämtad från Intervals.icu (${r.date}). Ändra vid behov.`;
+        updateEffortButtons();
+      } else if (r.status === "none") text = `Ingen vikt hittades i Intervals.icu de senaste 30 dagarna.${stale}`;
+      else text = `${r.message ?? "Kunde inte hämta vikten."}${stale}`;
+    } catch {
+      text = `Kunde inte hämta vikten.${stale}`;
+    }
+    if (document.getElementById("weight-note") === note) note.textContent = text;
+  }
 }
 actions.effort = (el) => {
   effort = el.dataset.e as Effort;
@@ -377,41 +424,124 @@ actions["save-finish"] = async () => {
     body.minutes = Number(minutes);
   }
   const weight = inputValue("weight");
-  if (weight !== undefined) body.weightKg = parseDecimal(weight);
-  viewSummary(await api<Workout>("POST", `/api/workouts/${current.id}/finish`, body));
+  if (weight !== undefined && !(finishHadNoWeight && weight.trim() === "")) body.weightKg = parseDecimal(weight);
+  await viewSummary(await api<Workout>("POST", `/api/workouts/${current.id}/finish`, body));
 };
 
-function viewSummary(w: Workout) {
+/** The finished workout. Fetches the watch's calories on its own when Intervals.icu is connected. */
+async function viewSummary(w: Workout) {
   clearTimer();
   profileBack = async () => viewSummary(await api<Workout>("GET", `/api/workouts/${w.id}`));
+  const profile = await api<Profile>("GET", "/api/profile");
+  const state: SummaryState = { w, connected: profile.intervals.connected, busy: false, note: "", candidates: null };
+  summary = state;
+  renderSummary(state);
+  scrollTo(0, 0);
+  if (state.connected && w.caloriesSource !== "watch") await runWatch(state);
+}
+
+function renderSummary(st: SummaryState) {
+  const w = st.w;
+  const showCalories = w.effort !== null || w.caloriesSource === "watch";
+  const calories =
+    w.calories === null ? null : w.caloriesSource === "watch" ? fmtWatchKcal(w.calories) : fmtKcal(w.calories);
+  const source = w.caloriesSource === "watch" ? "från klockan" : w.caloriesSource === "estimate" ? "uppskattning" : "";
+  let watch: string;
+  if (st.busy) {
+    watch = `<div class="card muted" role="status">Hämtar från klockan…</div>`;
+  } else if (st.candidates) {
+    const rows = st.candidates
+      .map(
+        (c) => `<div class="row" style="padding:6px 0"><span>Start ${fmtTime(c.startedAt)} · <b>${fmtWatchKcal(c.calories)}</b></span>
+          <button class="btn sm p" data-act="watch-pick" data-id="${esc(c.id)}">Använd</button></div>`,
+      )
+      .join("");
+    watch = `<div class="card"><b>Flera pass hittades</b><div class="muted">Flera styrkepass på klockan startade nära det här passet. Välj vilket som är rätt.</div>${rows}</div>`;
+  } else {
+    const text =
+      w.caloriesSource === "watch" && w.watchStartedAt !== null
+        ? `Kalorierna kommer från klockan (passet startade ${fmtTime(w.watchStartedAt)}).`
+        : !st.connected
+          ? "Lägg till Intervals.icu på profilsidan för att hämta kalorier från klockan."
+          : st.note;
+    watch = `<div class="card">${text ? `<div class="muted" role="status" style="margin-bottom:8px">${esc(text)}</div>` : ""}
+      <button class="btn block" data-act="watch-fetch">${w.caloriesSource === "watch" ? "Hämta igen" : "Hämta från klockan"}</button></div>`;
+  }
   app.innerHTML = `
     <h2>Passet klart</h2>
-    <div class="card"><div class="muted">Total lyft volym</div><div class="big-number">${fmtVolume(w.totalVolume)}</div>
-      <div class="muted">${fmtDate(w.startedAt)}</div></div>
+    <div class="muted" style="margin:-8px 0 8px">${fmtDate(w.startedAt)}</div>
+    <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
+      ${showCalories ? calorieBox(calories, source) : ""}</div>
     <div class="card">${
       w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
       `<span class="muted">Inga övningar</span>`
     }</div>
-    ${w.effort ? `<div class="stats">${calorieBox(w.calories === null ? null : fmtKcal(w.calories))}</div>` : ""}
+    ${watch}
+    <div id="err" class="error" role="alert"></div>
     <button class="btn p block" data-act="home">Klar</button>`;
-  scrollTo(0, 0);
 }
+
+/** Asks the server for the watch's calories. A late answer is dropped if the user has left the page. */
+async function runWatch(st: SummaryState, activityId?: string) {
+  st.busy = true;
+  st.candidates = null;
+  st.note = "";
+  renderSummary(st);
+  let failed = "";
+  try {
+    const r = await api<WatchAnswer>("POST", `/api/workouts/${st.w.id}/watch`, activityId ? { activityId } : {});
+    if (summary !== st) return;
+    st.w = r.workout;
+    if (r.status === "none") st.note = "Ingen klockdata hittades än. Den kan dyka upp när klockan har synkat.";
+    else if (r.status === "choose") st.candidates = r.candidates ?? [];
+    else if (r.status === "error") st.note = r.message ?? "Något gick fel.";
+    else if (r.status === "not_connected") st.connected = false;
+  } catch (e) {
+    failed = errMsg(e);
+  }
+  if (summary !== st) return;
+  st.busy = false;
+  st.note ||= failed;
+  renderSummary(st);
+}
+actions["watch-fetch"] = async () => {
+  if (!summary) return;
+  if (!summary.connected) return viewProfile(profileBack);
+  await runWatch(summary);
+};
+actions["watch-pick"] = async (el) => {
+  if (summary) await runWatch(summary, el.dataset.id);
+};
 
 // profile
 let profileBack: () => void | Promise<void> = () => viewHome();
 let profileReturn: () => void | Promise<void> = () => viewHome();
-async function viewProfile(back: () => void | Promise<void>, saved = false) {
+type Saved = "" | "weight" | "intervals" | "removed";
+async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") {
   const p = await api<Profile>("GET", "/api/profile");
   clearTimer();
   profileReturn = back;
+  const iv = p.intervals;
+  const status = (text: string) => `<div class="muted" role="status" style="margin-top:8px">${text}</div>`;
   app.innerHTML = `
     <div class="topbar"><h2>Profil</h2><button class="linkbtn" data-act="profile-back">Tillbaka</button></div>
     <div class="card"><label class="muted" for="weight">Kroppsvikt (kg)</label>
       <input id="weight" inputmode="decimal" autocomplete="off" value="${p.weightKg === null ? "" : kg(p.weightKg)}">
       ${p.updatedAt === null ? "" : `<div class="muted" style="margin-bottom:8px">Senast uppdaterad: ${fmtDate(p.updatedAt)}</div>`}
       <button class="btn p block" data-act="save-profile">Spara</button>
-      ${saved ? `<div class="muted" role="status" style="margin-top:8px">Sparat.</div>` : ""}</div>
+      ${saved === "weight" ? status("Sparat.") : ""}</div>
     <p class="muted">Kroppsvikten används för att uppskatta kalorier.</p>
+    <div class="card"><b>Klockan via Intervals.icu</b>
+      <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier för dina styrkepass från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
+      ${iv.connected ? `<div class="muted" style="margin-bottom:8px">Ansluten med athlete-ID ${esc(iv.athleteId)}. Nyckeln visas inte.</div>` : ""}
+      <label class="muted" for="iv-key">API-nyckel</label>
+      <input id="iv-key" type="password" autocomplete="off" autocapitalize="none" placeholder="${iv.connected ? "Sparad. Lämna tomt för att behålla." : ""}">
+      <label class="muted" for="iv-id">Athlete-ID</label>
+      <input id="iv-id" autocomplete="off" autocapitalize="none" placeholder="i123456" value="${esc(iv.athleteId ?? "")}">
+      <div class="muted" style="margin-bottom:8px">Båda finns i Intervals.icu under Settings, Developer Settings.</div>
+      <button class="btn p block" data-act="save-intervals">Spara</button>
+      ${iv.connected ? `<button class="linkbtn danger" data-act="remove-intervals">Ta bort nyckeln</button>` : ""}
+      ${saved === "intervals" ? status("Sparat.") : saved === "removed" ? status("Nyckeln är borttagen.") : ""}</div>
     <div id="err" class="error" role="alert"></div>`;
   scrollTo(0, 0);
 }
@@ -420,7 +550,16 @@ actions["profile-from-workout"] = () => viewProfile(profileBack);
 actions["profile-back"] = () => profileReturn();
 actions["save-profile"] = async () => {
   await api("PUT", "/api/profile", { weightKg: parseDecimal(inputValue("weight") ?? "") });
-  await viewProfile(profileReturn, true);
+  await viewProfile(profileReturn, "weight");
+};
+actions["save-intervals"] = async () => {
+  await api("PUT", "/api/profile/intervals", { apiKey: inputValue("iv-key") ?? "", athleteId: inputValue("iv-id") ?? "" });
+  await viewProfile(profileReturn, "intervals");
+};
+actions["remove-intervals"] = async () => {
+  if (!confirm("Ta bort nyckeln? Kalorier som redan hämtats ligger kvar.")) return;
+  await api("DELETE", "/api/profile/intervals");
+  await viewProfile(profileReturn, "removed");
 };
 
 // exercise picker
