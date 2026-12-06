@@ -53,6 +53,18 @@ CREATE TABLE IF NOT EXISTS sets (
   weight_kg REAL NOT NULL,
   position INTEGER NOT NULL
 );
+-- 0.8: favorite exercises, and the target percent of the estimated max for one exercise (one row per user and exercise).
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, exercise_id)
+);
+CREATE TABLE IF NOT EXISTS exercise_targets (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+  percent REAL NOT NULL,
+  PRIMARY KEY (user_id, exercise_id)
+);
 CREATE INDEX IF NOT EXISTS idx_workouts_user ON workouts(user_id, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_we_workout ON workout_exercises(workout_id);
 CREATE INDEX IF NOT EXISTS idx_sets_we ON sets(workout_exercise_id);
@@ -98,6 +110,10 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["workouts", "watch_max_hr", "REAL"],
   ["workouts", "watch_zone_times", "TEXT"],
   ["workouts", "watch_zone_limits", "TEXT"],
+  // 0.8: the default target percent of the estimated max (75), the switch for the reps-left question (on), and reps left per set (NULL = not answered).
+  ["users", "target_percent", "REAL NOT NULL DEFAULT 75"],
+  ["users", "rir_enabled", "INTEGER NOT NULL DEFAULT 1"],
+  ["sets", "reps_left", "INTEGER"],
 ];
 
 function migrate(db: Db): void {

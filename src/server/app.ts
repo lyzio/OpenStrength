@@ -8,6 +8,8 @@ import * as wk from "./workouts.ts";
 import * as cal from "./calories.ts";
 import * as iv from "./intervals.ts";
 import { muscleBalance, muscleStats } from "./stats.ts";
+import * as tr from "./training.ts";
+import { MAX_REPS_LEFT, MAX_TARGET_PERCENT, MIN_TARGET_PERCENT } from "../shared/strength.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -136,14 +138,48 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const sql = `SELECT * FROM exercises ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY name_sv COLLATE NOCASE LIMIT 300`;
     return (db.prepare(sql).all(...args) as Record<string, unknown>[]).map(exerciseOut);
   };
+  // 0.8: every exercise answer for a user says whether it is one of the user's favorites.
+  const withFavorite = (userId: number, list: ReturnType<typeof exerciseOut>[]) => {
+    const fav = tr.favoriteIds(db, userId);
+    return list.map((e) => ({ ...e, favorite: fav.has(Number(e.id)) }));
+  };
   add("GET", "/api/exercises", "user", (c) =>
-    searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false),
+    withFavorite(c.userId!, searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false)),
   );
+  // 0.8: "Favoriter" and "Mest använda" for the exercise picker.
+  add("GET", "/api/exercises/quick", "user", (c) => ({
+    favorites: withFavorite(c.userId!, tr.favoriteRows(db, c.userId!).map(exerciseOut)),
+    mostUsed: withFavorite(c.userId!, tr.mostUsedRows(db, c.userId!, nowSec()).map(exerciseOut)),
+  }));
   add("GET", "/api/exercises/:id", "user", (c) => {
     const id = Number(c.params[0]);
     const row = db.prepare("SELECT * FROM exercises WHERE id = ?").get(id) as Record<string, unknown> | undefined;
     if (!row) throw new HttpError(404, "Övningen finns inte.");
-    return { ...exerciseOut(row), last: wk.lastPerformed(db, c.userId!, id) };
+    return {
+      ...exerciseOut(row),
+      favorite: tr.favoriteIds(db, c.userId!).has(id),
+      last: wk.lastPerformed(db, c.userId!, id),
+      ...tr.trainingInfo(db, c.userId!, id, nowSec()),
+    };
+  });
+  const visibleExercise = (id: number) => {
+    if (!db.prepare("SELECT id FROM exercises WHERE id = ?").get(id)) throw new HttpError(404, "Övningen finns inte.");
+  };
+  add("PUT", "/api/exercises/:id/favorite", "user", (c) => {
+    const id = Number(c.params[0]);
+    visibleExercise(id);
+    if (typeof c.body.favorite !== "boolean") throw new HttpError(400, "Ogiltigt värde: favorit");
+    tr.setFavorite(db, c.userId!, id, c.body.favorite);
+    return { favorite: c.body.favorite };
+  });
+  // The target percent of the estimated max for one exercise. `percent: null` goes back to the default from the profile.
+  const targetPercentValue = (v: unknown, what: string) => int(v, MIN_TARGET_PERCENT, MAX_TARGET_PERCENT, what);
+  add("PUT", "/api/exercises/:id/target", "user", (c) => {
+    const id = Number(c.params[0]);
+    visibleExercise(id);
+    const percent = c.body.percent === null ? null : targetPercentValue(c.body.percent, "procent av max");
+    tr.setTargetPercent(db, c.userId!, id, percent);
+    return tr.trainingInfo(db, c.userId!, id, nowSec());
   });
   add("GET", "/api/meta", "public", () => ({ muscles: MUSCLES_SV, equipment: EQUIPMENT_SV, sourceUrl: config.sourceUrl }));
 
@@ -158,10 +194,24 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   // ---------- profile ----------
   const bodyWeight = (v: unknown) => num(v, 20, 400, "kroppsvikt");
   // The Intervals.icu key is never part of the answer: only whether one is saved, and the athlete ID.
-  const profileOut = (userId: number) => ({ ...cal.getProfile(db, userId, nowSec()), intervals: iv.getStatus(db, userId) });
+  const profileOut = (userId: number) => ({
+    ...cal.getProfile(db, userId, nowSec()),
+    intervals: iv.getStatus(db, userId),
+    // 0.8: the default target percent of the estimated max, and whether the reps-left question is asked after each set.
+    targetPercent: tr.defaultPercent(db, userId),
+    rirEnabled: (db.prepare("SELECT rir_enabled FROM users WHERE id = ?").get(userId) as { rir_enabled: number }).rir_enabled === 1,
+  });
   add("GET", "/api/profile", "user", (c) => profileOut(c.userId!));
   add("PUT", "/api/profile", "user", (c) => {
     cal.saveWeight(db, c.userId!, bodyWeight(c.body.weightKg), nowSec());
+    return profileOut(c.userId!);
+  });
+  add("PUT", "/api/profile/training", "user", (c) => {
+    // Both values are checked before anything is saved.
+    const percent = c.body.targetPercent === undefined ? null : targetPercentValue(c.body.targetPercent, "standardprocent av max");
+    if (c.body.rirEnabled !== undefined && typeof c.body.rirEnabled !== "boolean") throw new HttpError(400, "Ogiltigt värde: reps kvar");
+    if (percent !== null) db.prepare("UPDATE users SET target_percent = ? WHERE id = ?").run(percent, c.userId!);
+    if (typeof c.body.rirEnabled === "boolean") db.prepare("UPDATE users SET rir_enabled = ? WHERE id = ?").run(c.body.rirEnabled ? 1 : 0, c.userId!);
     return profileOut(c.userId!);
   });
   add("PUT", "/api/profile/intervals", "user", (c) => {
@@ -313,8 +363,10 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     if (!own) throw new HttpError(404, "Hittades inte.");
     const reps = int(c.body.reps, 1, 1000, "reps");
     const weight = num(c.body.weightKg, 0, 2000, "kg");
+    // 0.8: reps left is optional; a skipped question leaves it empty.
+    const repsLeft = c.body.repsLeft === undefined || c.body.repsLeft === null ? null : int(c.body.repsLeft, 0, MAX_REPS_LEFT, "reps kvar");
     const pos = (db.prepare("SELECT COUNT(*) AS n FROM sets WHERE workout_exercise_id = ?").get(weId) as { n: number }).n;
-    db.prepare("INSERT INTO sets (workout_exercise_id, reps, weight_kg, position) VALUES (?, ?, ?, ?)").run(weId, reps, weight, pos);
+    db.prepare("INSERT INTO sets (workout_exercise_id, reps, weight_kg, position, reps_left) VALUES (?, ?, ?, ?, ?)").run(weId, reps, weight, pos, repsLeft);
     return wk.getWorkout(db, c.userId!, own.workoutId);
   });
   /** A set that belongs to the user, in an ongoing or a finished workout. */
@@ -329,6 +381,15 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const row = ownedSet(c.userId!, Number(c.params[0]));
     if (!row) throw new HttpError(404, "Hittades inte.");
     db.prepare("DELETE FROM sets WHERE id = ?").run(row.id);
+    const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+  // 0.8: how many reps were left after a set. `repsLeft: null` clears the answer (the set counts as skipped).
+  add("PUT", "/api/sets/:id/reps-left", "user", (c) => {
+    const row = ownedSet(c.userId!, Number(c.params[0]));
+    if (!row) throw new HttpError(404, "Hittades inte.");
+    const repsLeft = c.body.repsLeft === null ? null : int(c.body.repsLeft, 0, MAX_REPS_LEFT, "reps kvar");
+    db.prepare("UPDATE sets SET reps_left = ? WHERE id = ?").run(repsLeft, row.id);
     const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
     return wk.getWorkout(db, c.userId!, own.workoutId);
   });

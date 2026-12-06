@@ -1,9 +1,13 @@
 // OpenStrength client: small hand-written single-page app (no framework).
 import { bodyDrawing, legend, type Fills } from "./body.ts";
 import { ASK_DURATION_AFTER_SECONDS, kcal, type Effort } from "../shared/calories.ts";
+import { MAX_TARGET_PERCENT, MIN_TARGET_PERCENT, percentOfMax, suggestFromRepsLeft } from "../shared/strength.ts";
 
-interface SetOut { id: number; reps: number; weightKg: number }
-interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number }
+interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
+/** 0.8: what is shown while logging sets: last time, the estimated max, the target percent and the recommended weight. */
+interface TrainingInfo { estimatedMax: number | null; targetPercent: number; targetIsCustom: boolean; recommendedKg: number | null }
+interface Hint extends TrainingInfo { last: { startedAt: number; sets: SetOut[] } | null }
+interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number; hint: Hint | null }
 interface HeartData {
   avgBpm: number | null; maxBpm: number | null;
   zones: { seconds: number; limitBpm: number | null }[] | null;
@@ -20,6 +24,8 @@ interface EffortSuggestion {
 interface Profile {
   weightKg: number | null; updatedAt: number | null; needsConfirm: boolean;
   intervals: { connected: boolean; athleteId: string | null };
+  /** 0.8: the default target percent of the estimated max, and whether the reps-left question is asked after each set. */
+  targetPercent: number; rirEnabled: boolean;
 }
 interface WatchCandidate { id: string; startedAt: number; calories: number }
 interface WatchAnswer {
@@ -29,10 +35,11 @@ interface WatchAnswer {
 interface HistoryItem { id: number; startedAt: number; finishedAt: number; exerciseCount: number; totalVolume: number }
 interface Exercise {
   id: number; nameSv: string; nameEn: string | null; primaryMuscles: string[];
-  secondaryMuscles: string[]; equipment: string | null; hidden: boolean; custom: boolean;
+  secondaryMuscles: string[]; equipment: string | null; hidden: boolean; custom: boolean; favorite?: boolean;
 }
 interface AdminUser { id: number; username: string; active: boolean; locked: boolean }
-interface ExerciseDetail extends Exercise { last: { startedAt: number; sets: SetOut[] } | null }
+interface ExerciseDetail extends Exercise, TrainingInfo { favorite: boolean; last: { startedAt: number; sets: SetOut[] } | null }
+interface QuickLists { favorites: Exercise[]; mostUsed: Exercise[] }
 interface MuscleStat { muscle: string; sets: number; kg: number; level: 0 | 1 | 2 | 3; daysSince: number | null }
 interface Balance { needsMore: string[]; gettingMost: string[] }
 interface Meta { muscles: Record<string, string>; equipment: Record<string, string>; sourceUrl: string }
@@ -200,6 +207,7 @@ actions.key = async (el) => {
 
 async function viewHome() {
   editing = null;
+  askRir = null;
   clearTimer();
   const [active, history, balance] = await Promise.all([
     api<Workout | null>("GET", "/api/workouts/active"),
@@ -276,9 +284,59 @@ const elapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - w.st
 let current: Workout | null = null;
 /** The finished workout that is being changed (0.6). The exercise picker uses it to know where to return. */
 let editing: Workout | null = null;
+/** 0.8: whether the reps-left question is asked after each set (the profile switch), and which set it is asked about now. */
+let rirOn = true;
+let askRir: { setId: number } | null = null;
+
+const repsLeftButtons = [0, 1, 2, 3, 4, 5];
+/** The question after a set. A set that is never answered counts as skipped. */
+const rirPrompt = (setNo: number, setId: number) =>
+  `<div class="rirask"><div><b>Hur många reps hade du kvar?</b> <span class="muted">Set ${setNo}</span></div>
+    <div class="rirbtns">${repsLeftButtons
+      .map((n) => `<button class="btn" data-act="rir" data-set="${setId}" data-n="${n}">${n === 5 ? "5+" : n}</button>`)
+      .join("")}</div>
+    <button class="linkbtn" data-act="rir-skip">Hoppa över</button></div>`;
+
+/** Last time, the estimated max and the recommended weight for one exercise in the ongoing workout. Nothing for a new exercise. */
+function hintBlock(e: WEx): string {
+  const h = e.hint;
+  if (!h || (!h.last && h.estimatedMax === null)) return `<div data-hint="${e.id}"></div>`;
+  const last = h.last
+    ? `<div>Förra gången (${fmtDate(h.last.startedAt)}): ${h.last.sets.map((s) => `${s.reps} × ${kg(s.weightKg)}`).join(", ")} kg</div>`
+    : "";
+  const max =
+    h.estimatedMax === null
+      ? ""
+      : `<div>Uppskattad max: <b>ca ${kg(h.estimatedMax)} kg</b></div>
+        <div>Förslag: <b>${h.recommendedKg === null ? "–" : `${kg(h.recommendedKg)} kg`}</b></div>
+        <div class="pctrow"><label class="muted">Mål <input type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1"
+            data-pct="${h.targetIsCustom ? "own" : "default"}" data-ctx="workout" data-ex="${e.exerciseId}" value="${h.targetPercent}" aria-label="Mål i procent av max"> % av max</label>
+          ${h.targetIsCustom ? `<button class="linkbtn" data-act="pct-reset" data-ctx="workout" data-ex="${e.exerciseId}">Använd standard</button>` : `<span class="muted">(standard)</span>`}</div>
+        <div class="muted typed" data-typed="${e.id}"></div>`;
+  return `<div class="lifthint" data-hint="${e.id}">${last}${max}</div>`;
+}
+/** Shows how far the kg typed in a set form is from the estimated max. */
+function updateTyped(weId: number) {
+  const out = document.querySelector<HTMLElement>(`[data-typed="${weId}"]`);
+  if (!out) return;
+  const e = current?.exercises.find((x) => x.id === weId);
+  const input = document.querySelector<HTMLInputElement>(`.setform[data-we="${weId}"] [data-f="kg"]`);
+  const typed = input ? parseDecimal(input.value || "0") : 0;
+  const p = e?.hint ? percentOfMax(typed, e.hint.estimatedMax) : null;
+  out.textContent = p === null ? "" : `${kg(typed)} kg är ${p} % av uppskattad max.`;
+}
+app.addEventListener("input", (ev) => {
+  const t = ev.target as HTMLElement;
+  if (!t.matches('.setform [data-f="kg"]')) return;
+  const form = t.closest<HTMLElement>(".setform");
+  if (form?.dataset.we) updateTyped(Number(form.dataset.we));
+});
+
 async function viewWorkout(w: Workout) {
   editing = null;
-  const { weightKg } = await api<Profile>("GET", "/api/profile");
+  const profile = await api<Profile>("GET", "/api/profile");
+  const weightKg = profile.weightKg;
+  rirOn = profile.rirEnabled;
   // The live number assumes normal effort until the workout is finished.
   const liveKcal = () => (weightKg === null ? null : fmtKcal(kcal("normal", weightKg, elapsed(w))));
   current = w;
@@ -287,17 +345,21 @@ async function viewWorkout(w: Workout) {
   const lastSet = (e: WEx) => e.sets[e.sets.length - 1];
   const cards = w.exercises
     .map((e) => {
+      const showLeft = rirOn || e.sets.some((s) => s.repsLeft !== null);
       const rows = e.sets
         .map(
-          (s, i) => `<tr><td>${i + 1}</td><td>${s.reps}</td><td>${kg(s.weightKg)}</td>
+          (s, i) => `<tr><td>${i + 1}</td><td>${s.reps}</td><td>${kg(s.weightKg)}</td>${showLeft ? `<td>${s.repsLeft ?? "–"}</td>` : ""}
           <td style="text-align:right"><button class="linkbtn" data-act="del-set" data-id="${s.id}" aria-label="Ta bort set">✕</button></td></tr>`,
         )
         .join("");
       const ls = lastSet(e);
+      const askIndex = rirOn && askRir ? e.sets.findIndex((s) => s.id === askRir!.setId) : -1;
       return `<div class="card">
         <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
         <div class="muted">Lyft: <b>${fmtVolume(e.volume)}</b></div>
-        ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th><th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
+        ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th>${showLeft ? "<th>Kvar</th>" : ""}<th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
+        ${askIndex >= 0 ? rirPrompt(askIndex + 1, askRir!.setId) : ""}
+        ${hintBlock(e)}
         <div class="setform" data-we="${e.id}">
           <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${ls ? ls.reps : ""}"></div>
           <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${ls ? kg(ls.weightKg).replace(",", ".") : ""}"></div>
@@ -321,14 +383,67 @@ async function viewWorkout(w: Workout) {
   };
   tick();
   timer = window.setInterval(tick, 15000);
+  for (const e of w.exercises) updateTyped(e.id);
 }
 actions["add-set"] = async (el) => {
   const form = el.closest<HTMLElement>(".setform")!;
   const reps = Number(form.querySelector<HTMLInputElement>('[data-f="reps"]')!.value);
   const weight = Number(form.querySelector<HTMLInputElement>('[data-f="kg"]')!.value.replace(",", ".") || "0");
   const w = await api<Workout>("POST", `/api/workout-exercises/${el.dataset.id}/sets`, { reps, weightKg: weight });
+  // The question after the set (0.8). Asking about a new set drops the question about the one before: that set counts as skipped.
+  const sets = w.exercises.find((e) => e.id === Number(el.dataset.id))?.sets ?? [];
+  askRir = rirOn && sets.length ? { setId: sets[sets.length - 1].id } : null;
   await viewWorkout(w);
 };
+actions.rir = async (el) => {
+  askRir = null;
+  await viewWorkout(await api<Workout>("PUT", `/api/sets/${el.dataset.set}/reps-left`, { repsLeft: Number(el.dataset.n) }));
+};
+actions["rir-skip"] = (el) => {
+  askRir = null;
+  el.closest(".rirask")?.remove();
+};
+
+// The target percent of the estimated max for one exercise: on the exercise page and while logging a set. One value, saved on the server.
+async function savePercent(el: HTMLElement, percent: number | null) {
+  const exerciseId = Number(el.dataset.ex);
+  try {
+    const info = await api<TrainingInfo>("PUT", `/api/exercises/${exerciseId}/target`, { percent });
+    if (el.dataset.ctx === "exercise") {
+      if (exView && exView.id === exerciseId) Object.assign(exView, info);
+      renderTrainCard();
+    } else if (current) {
+      for (const e of current.exercises) {
+        if (e.exerciseId !== exerciseId || !e.hint) continue;
+        Object.assign(e.hint, info);
+        document.querySelector(`[data-hint="${e.id}"]`)?.replaceWith(htmlToElement(hintBlock(e)));
+        updateTyped(e.id);
+      }
+    }
+  } catch (err) {
+    // Put the old value back
+    if (el.dataset.ctx === "exercise") renderTrainCard();
+    else if (current) {
+      for (const e of current.exercises) {
+        if (e.exerciseId === exerciseId) document.querySelector(`[data-hint="${e.id}"]`)?.replaceWith(htmlToElement(hintBlock(e)));
+      }
+      for (const e of current.exercises) updateTyped(e.id);
+    }
+    toast(errMsg(err));
+  }
+}
+const htmlToElement = (html: string): Element => {
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild!;
+};
+app.addEventListener("change", (ev) => {
+  const el = (ev.target as HTMLElement).closest<HTMLElement>("[data-pct]");
+  if (!el) return;
+  const value = (el as HTMLInputElement).value.trim();
+  void savePercent(el, value === "" ? null : Number(value.replace(",", ".")));
+});
+actions["pct-reset"] = (el) => savePercent(el, null);
 actions["del-set"] = async (el) => viewWorkout(await api<Workout>("DELETE", `/api/sets/${el.dataset.id}`));
 actions["del-ex"] = async (el) => {
   if (confirm("Ta bort övningen och dess set?")) await viewWorkout(await api<Workout>("DELETE", `/api/workout-exercises/${el.dataset.id}`));
@@ -349,6 +464,8 @@ const EFFORTS: [Effort, string][] = [["light", "Lätt"], ["normal", "Normal"], [
 let effort: Effort = "normal";
 /** The effort the watch's heart rate suggests (0.7). It is only marked on the buttons; the user's own choice is never replaced. */
 let suggestedEffort: Effort | null = null;
+/** 0.8: the effort the answers to "reps kvar" suggest. It is preselected, since heart rate says little about heavy lifting. */
+let repsSuggestedEffort: Effort | null = null;
 /** When no weight was saved the weight field is optional: left empty, the workout finishes without calories as before. */
 let finishHadNoWeight = false;
 const parseDecimal = (s: string) => Number(s.trim().replace(",", "."));
@@ -360,7 +477,18 @@ async function viewFinish(w: Workout) {
   const profile = await api<Profile>("GET", "/api/profile");
   const connected = profile.intervals.connected;
   clearTimer();
-  effort = "normal";
+  askRir = null;
+  // Reps left: the average of the answered sets; skipped sets are not counted (decided 6 December 2026).
+  const allSets = w.exercises.flatMap((e) => e.sets);
+  const answers = allSets.flatMap((s) => (s.repsLeft === null ? [] : [s.repsLeft]));
+  const fromReps = suggestFromRepsLeft(answers);
+  repsSuggestedEffort = profile.rirEnabled ? fromReps.suggestion : null;
+  const repsNote = !profile.rirEnabled
+    ? ""
+    : fromReps.suggestion === null
+      ? "Inga svar på reps kvar, så inget förslag därifrån."
+      : `Förslag från reps kvar: ${EFFORTS.find(([k]) => k === fromReps.suggestion)![1]}, förvald. I snitt ${kg(fromReps.average!)} reps kvar (${answers.length} av ${allSets.length} set besvarade). Du väljer själv.`;
+  effort = repsSuggestedEffort ?? "normal";
   suggestedEffort = null;
   finishHadNoWeight = profile.weightKg === null;
   const openFor = elapsed(w);
@@ -368,11 +496,13 @@ async function viewFinish(w: Workout) {
   const openText = `${Math.floor(openFor / 3600)} tim ${Math.floor((openFor % 3600) / 60)} min`;
   const buttons = EFFORTS.map(
     ([k, label]) =>
-      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span><small class="sug" data-sug="${k}" hidden>Förslag från pulsen</small></button>`,
+      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span><small class="sug" data-sug="${k}" hidden>Förslag från pulsen</small><small class="sug" data-sugr="${k}" hidden>Förslag från reps kvar</small></button>`,
   ).join("");
   app.innerHTML = `
     <div class="topbar"><h2>Avsluta pass</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
     <div class="card"><b>Hur tungt var passet?</b><div class="efforts">${buttons}</div>${
+      repsNote ? `<div class="muted" id="rir-note" role="status" style="margin-top:8px">${esc(repsNote)}</div>` : ""
+    }${
       connected ? `<div class="muted" id="hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""
     }</div>
     ${
@@ -409,6 +539,7 @@ async function viewFinish(w: Workout) {
       b.classList.toggle("suggested", b.dataset.e === suggestedEffort);
     }
     for (const tag of app.querySelectorAll<HTMLElement>("[data-sug]")) tag.hidden = tag.dataset.sug !== suggestedEffort;
+    for (const tag of app.querySelectorAll<HTMLElement>("[data-sugr]")) tag.hidden = tag.dataset.sugr !== repsSuggestedEffort;
   };
   let weightTouched = false;
   document.getElementById("weight")?.addEventListener("input", () => (weightTouched = true));
@@ -723,13 +854,20 @@ actions["edit-delete"] = async () => {
 // profile
 let profileBack: () => void | Promise<void> = () => viewHome();
 let profileReturn: () => void | Promise<void> = () => viewHome();
-type Saved = "" | "weight" | "intervals" | "removed";
+type Saved = "" | "weight" | "intervals" | "removed" | "training";
 async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") {
   const [p] = await Promise.all([api<Profile>("GET", "/api/profile"), loadMeta()]);
   clearTimer();
   profileReturn = back;
   const iv = p.intervals;
   const status = (text: string) => `<div class="muted" role="status" style="margin-top:8px">${text}</div>`;
+  const training = `<div class="card"><b>Träning</b>
+      <label class="muted" for="pct" style="display:block;margin-top:6px">Standardmål, procent av uppskattad max</label>
+      <input id="pct" type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1" autocomplete="off" value="${p.targetPercent}">
+      <div class="muted" style="margin-bottom:8px">Förslaget på vikt är den här procenten av din uppskattade max (${MIN_TARGET_PERCENT} till ${MAX_TARGET_PERCENT}). Du kan ändra procenten för varje övning.</div>
+      <label class="check"><input id="rir" type="checkbox" ${p.rirEnabled ? "checked" : ""}> Fråga hur många reps jag hade kvar efter varje set</label>
+      <button class="btn p block" data-act="save-training">Spara</button>
+      ${saved === "training" ? status("Sparat.") : ""}</div>`;
   app.innerHTML = `
     <div class="topbar"><h2>Profil</h2><button class="linkbtn" data-act="profile-back">Tillbaka</button></div>
     <div class="card"><label class="muted" for="weight">Kroppsvikt (kg)</label>
@@ -740,6 +878,7 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
       <button class="btn p block" data-act="save-profile">Spara</button>
       ${saved === "weight" ? status("Sparat.") : ""}</div>
     <p class="muted">Kroppsvikten används för att uppskatta kalorier.</p>
+    ${training}
     <div class="card"><b>Klockan via Intervals.icu</b>
       <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier och puls för dina styrkepass från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
       ${iv.connected ? `<div class="muted" style="margin-bottom:8px">Ansluten med athlete-ID ${esc(iv.athleteId)}. Nyckeln visas inte.</div>` : ""}
@@ -786,6 +925,14 @@ actions["save-profile"] = async () => {
   await api("PUT", "/api/profile", { weightKg: parseDecimal(inputValue("weight") ?? "") });
   await viewProfile(profileReturn, "weight");
 };
+actions["save-training"] = async () => {
+  const pct = (inputValue("pct") ?? "").trim();
+  await api("PUT", "/api/profile/training", {
+    targetPercent: pct === "" ? undefined : Number(pct.replace(",", ".")),
+    rirEnabled: (document.getElementById("rir") as HTMLInputElement | null)?.checked ?? true,
+  });
+  await viewProfile(profileReturn, "training");
+};
 actions["save-intervals"] = async () => {
   await api("PUT", "/api/profile/intervals", { apiKey: inputValue("iv-key") ?? "", athleteId: inputValue("iv-id") ?? "" });
   await viewProfile(profileReturn, "intervals");
@@ -818,19 +965,34 @@ async function viewPicker() {
   });
   await loadPickList();
 }
+/** One exercise card in the picker. The star is at the far right; it is its own button, so tapping it does not add the exercise. */
+const pickCard = (e: Exercise) => {
+  const muscles = [...e.primaryMuscles, ...e.secondaryMuscles].map((m) => meta.muscles[m] ?? m).join(" · ");
+  const fav = !!e.favorite;
+  return `<div class="card" data-act="add-ex" data-id="${e.id}" style="cursor:pointer"><div class="cardrow"><div><b>${esc(e.nameSv)}</b>
+    <div class="muted">${esc(muscles || "–")}</div></div>
+    <button class="star" data-act="fav" data-id="${e.id}" data-on="${fav ? 1 : 0}" aria-pressed="${fav}" aria-label="${fav ? "Ta bort från favoriter" : "Lägg till som favorit"}">${fav ? "★" : "☆"}</button></div></div>`;
+};
 async function loadPickList() {
-  const list = await api<Exercise[]>("GET", `/api/exercises?q=${encodeURIComponent(pickQ)}&muscle=${encodeURIComponent(pickMuscle)}`);
+  // Without a search or a muscle filter the list starts with "Favoriter" and "Mest använda" (0.8).
+  const filtering = pickQ.trim() !== "" || pickMuscle !== "";
+  const [list, quick] = await Promise.all([
+    api<Exercise[]>("GET", `/api/exercises?q=${encodeURIComponent(pickQ)}&muscle=${encodeURIComponent(pickMuscle)}`),
+    filtering ? Promise.resolve<QuickLists | null>(null) : api<QuickLists>("GET", "/api/exercises/quick"),
+  ]);
   const el = document.getElementById("list");
   if (!el) return;
-  el.innerHTML =
-    list
-      .map((e) => {
-        const muscles = [...e.primaryMuscles, ...e.secondaryMuscles].map((m) => meta.muscles[m] ?? m).join(" · ");
-        return `<div class="card" data-act="add-ex" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nameSv)}</b>
-        <div class="muted">${esc(muscles || "–")}</div></div>`;
-      })
-      .join("") || `<div class="muted">Inga träffar.</div>`;
+  const section = (title: string, items: Exercise[]) => (items.length ? `<h3 class="sect">${title}</h3>${items.map(pickCard).join("")}` : "");
+  const top = quick ? section("Favoriter", quick.favorites) + section("Mest använda", quick.mostUsed) : "";
+  const all = list.map(pickCard).join("");
+  el.innerHTML = all ? `${top}${top ? `<h3 class="sect">Alla övningar</h3>` : ""}${all}` : `${top}<div class="muted">Inga träffar.</div>`;
 }
+actions.fav = async (el) => {
+  await api("PUT", `/api/exercises/${el.dataset.id}/favorite`, { favorite: el.dataset.on !== "1" });
+  const y = scrollY;
+  await loadPickList();
+  scrollTo(0, y);
+};
 actions.pick = () => viewPicker();
 actions.muscle = async (el) => {
   pickMuscle = pickMuscle === el.dataset.m ? "" : el.dataset.m!;
@@ -930,9 +1092,41 @@ async function loadExerciseList() {
   el.innerHTML = cards ? cards + more : `<div class="muted">Inga träffar.</div>`;
 }
 
+/** The exercise page that is on screen (0.8), so the weight block can be redrawn after the percent changes. */
+let exView: ExerciseDetail | null = null;
+const starLabel = (fav: boolean) => `${fav ? "★" : "☆"} Favorit`;
+/** Estimated max, target percent and recommended weight for this exercise. The percent is the same one as while logging a set. */
+function trainCard(ex: ExerciseDetail): string {
+  const max =
+    ex.estimatedMax === null
+      ? `<div class="muted">Ingen uppskattad max än. Den räknas från ditt bästa set på högst 10 reps i ett avslutat pass de senaste 90 dagarna.</div>`
+      : `<div>Uppskattad max: <b>ca ${kg(ex.estimatedMax)} kg</b></div>
+        <div>Förslag på vikt: <b>${ex.recommendedKg === null ? "–" : `${kg(ex.recommendedKg)} kg`}</b> <span class="muted">(avrundat till närmaste 2,5 kg)</span></div>`;
+  return `<div class="card" id="train"><b>Vikt och procent av max</b>
+    ${max}
+    <div class="pctrow"><label class="muted">Mål <input type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1"
+      data-pct="${ex.targetIsCustom ? "own" : "default"}" data-ctx="exercise" data-ex="${ex.id}" value="${ex.targetPercent}" aria-label="Mål i procent av max"> % av max</label>
+      ${ex.targetIsCustom ? `<button class="linkbtn" data-act="pct-reset" data-ctx="exercise" data-ex="${ex.id}">Använd standard</button>` : ""}</div>
+    <div class="muted">${ex.targetIsCustom ? "Din egen procent för den här övningen." : "Standardprocenten från din profil."}</div></div>`;
+}
+function renderTrainCard() {
+  const el = document.getElementById("train");
+  if (el && exView) el.replaceWith(htmlToElement(trainCard(exView)));
+}
+actions["fav-ex"] = async (el) => {
+  if (!exView) return;
+  const on = !exView.favorite;
+  await api("PUT", `/api/exercises/${exView.id}/favorite`, { favorite: on });
+  exView.favorite = on;
+  el.textContent = starLabel(on);
+  el.classList.toggle("p", on);
+  el.setAttribute("aria-pressed", String(on));
+};
+
 async function viewExercise(id: string, backAct: "exercises" | "back-workout") {
   clearTimer();
   const [ex] = await Promise.all([api<ExerciseDetail>("GET", `/api/exercises/${id}`), loadMeta()]);
+  exView = ex;
   const fills: Fills = {};
   for (const m of ex.secondaryMuscles) fills[m] = "l1";
   for (const m of ex.primaryMuscles) fills[m] = "l3";
@@ -943,11 +1137,13 @@ async function viewExercise(id: string, backAct: "exercises" | "back-workout") {
     : `<p class="muted">Du har inte gjort övningen i något avslutat pass än.</p>`;
   app.innerHTML = `
     <div class="topbar"><h2>${esc(ex.nameSv)}</h2><button class="linkbtn" data-act="${backAct}">Tillbaka</button></div>
+    <button class="btn ${ex.favorite ? "p" : ""}" style="margin-bottom:10px" data-act="fav-ex" aria-pressed="${ex.favorite}">${starLabel(ex.favorite)}</button>
     ${bodyDrawing(fills)}
     ${legend([["l3", "Huvudmuskel"], ["l1", "Hjälpmuskel"]])}
     <div class="card"><div><b>${ex.primaryMuscles.length > 1 ? "Huvudmuskler" : "Huvudmuskel"}:</b> ${names(ex.primaryMuscles)}</div>
       <div><b>${ex.secondaryMuscles.length === 1 ? "Hjälpmuskel" : "Hjälpmuskler"}:</b> ${names(ex.secondaryMuscles)}</div>
       <div><b>Utrustning:</b> ${esc(equipmentName(ex.equipment))}</div></div>
+    ${trainCard(ex)}
     ${history}
     <div id="err" class="error"></div>`;
   scrollTo(0, 0);
