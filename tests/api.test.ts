@@ -26,6 +26,7 @@ before(async () => {
     adminPassword: "correct-horse",
     secureCookies: false,
     clientDir: "./dist/client",
+    sourceUrl: "https://example.org/source",
   }, { fetch: fakeFetch });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -67,14 +68,14 @@ test("admin area requires the admin password", async () => {
 test("full flow: admin adds user, user logs a workout and sees the volume", async () => {
   const admin = new Client();
   await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
-  assert.equal((await admin.call("POST", "/api/admin/users", { username: "oliver", pin: "12345" })).status, 400);
-  assert.equal((await admin.call("POST", "/api/admin/users", { username: "oliver", pin: "123456" })).status, 200);
-  assert.equal((await admin.call("POST", "/api/admin/users", { username: "oliver", pin: "123456" })).status, 409);
+  assert.equal((await admin.call("POST", "/api/admin/users", { username: "testuser", pin: "12345" })).status, 400);
+  assert.equal((await admin.call("POST", "/api/admin/users", { username: "testuser", pin: "123456" })).status, 200);
+  assert.equal((await admin.call("POST", "/api/admin/users", { username: "testuser", pin: "123456" })).status, 409);
 
   const u = new Client();
   assert.equal((await u.call("GET", "/api/workouts")).status, 401);
-  assert.equal((await u.call("POST", "/api/login", { username: "oliver", pin: "000000" })).status, 401);
-  assert.equal((await u.call("POST", "/api/login", { username: "oliver", pin: "123456" })).status, 200);
+  assert.equal((await u.call("POST", "/api/login", { username: "testuser", pin: "000000" })).status, 401);
+  assert.equal((await u.call("POST", "/api/login", { username: "testuser", pin: "123456" })).status, 200);
 
   const list = (await u.call("GET", "/api/exercises?q=bench")).data as { id: number }[];
   assert.ok(list.length > 0);
@@ -105,7 +106,7 @@ test("users cannot see each other's workouts", async () => {
   await a.call("POST", "/api/login", { username: "anna", pin: "654321" });
   const w = (await a.call("POST", "/api/workouts")).data;
   const o = new Client();
-  await o.call("POST", "/api/login", { username: "oliver", pin: "123456" });
+  await o.call("POST", "/api/login", { username: "testuser", pin: "123456" });
   assert.equal((await o.call("GET", `/api/workouts/${w.id}`)).status, 404);
 });
 
@@ -117,7 +118,7 @@ test("admin can hide an exercise, rename it and add a custom one", async () => {
   await admin.call("POST", "/api/admin/exercises", { nameSv: "Egen övning", primaryMuscles: ["chest", "bogus"] });
 
   const u = new Client();
-  await u.call("POST", "/api/login", { username: "oliver", pin: "123456" });
+  await u.call("POST", "/api/login", { username: "testuser", pin: "123456" });
   const visible = (await u.call("GET", "/api/exercises?q=bench")).data as { id: number }[];
   assert.ok(!visible.some((e) => e.id === all[0].id));
   const custom = (await u.call("GET", "/api/exercises?q=Egen")).data;
@@ -441,4 +442,104 @@ test("0.6: an effort on a workout that had none uses its length and the profile 
   assert.equal((await get(u, w.id)).calories, null);
   const r = (await u.call("PATCH", `/api/workouts/${w.id}`, { effort: "normal" })).data;
   assert.equal(Math.round(r.calories), 350); // 3.5 x 100 kg x 1 h
+});
+
+test("heart rate: saved with the watch activity, shown on the finished workout, suggested on the finish page", async () => {
+  const START = Date.parse("2026-12-05T17:00:00Z") / 1000;
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "hruser", pin: "123456" });
+  await admin.call("POST", "/api/admin/users", { username: "hrother", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "hruser", pin: "123456" });
+  const o = new Client();
+  await o.call("POST", "/api/login", { username: "hrother", pin: "123456" });
+  await u.call("PUT", "/api/profile", { weightKg: 80 });
+
+  const act = (id: string, startUtc: string, extra: Record<string, unknown> = {}) => ({
+    id, type: "WeightTraining", start_date: startUtc, calories: 250, ...extra,
+  });
+  const hr = { average_heartrate: 112, max_heartrate: 141, icu_hr_zone_times: [1500, 400, 100, 0, 0, 0, 0], icu_hr_zones: [120, 140, 155, 165, 175, 185, 195] };
+  const open = async () => {
+    const w = (await u.call("POST", "/api/workouts")).data;
+    db.prepare("UPDATE workouts SET started_at = ? WHERE id = ?").run(START, w.id);
+    return w.id as number;
+  };
+  const suggest = (id: number, c: Client = u) => c.call("GET", `/api/workouts/${id}/effort-suggestion`);
+
+  // not connected: nothing is fetched
+  const id1 = await open();
+  watchCalls.length = 0;
+  assert.equal((await suggest(id1)).data.status, "not_connected");
+  assert.equal(watchCalls.length, 0);
+  await u.call("PUT", "/api/profile/intervals", { apiKey: "secretkey123", athleteId: "i123456" });
+
+  // only your own open workout
+  assert.equal((await suggest(id1, o)).data.status, "none");
+  assert.equal((await suggest(999999)).data.status, "none");
+
+  // nothing on the watch yet: no suggestion
+  watchReply = { status: 200, body: [] };
+  assert.deepEqual((await suggest(id1)).data, { status: "none" });
+
+  // one activity with zone times: 500 of 2000 seconds in zone 2 or above = 25 % = normal. Nothing is saved.
+  watchReply.body = [act("h1", "2026-12-05T17:03:00Z", hr)];
+  watchCalls.length = 0;
+  const s = (await suggest(id1)).data;
+  assert.deepEqual(s, { status: "found", suggestion: "normal", share: 0.25, hasHeart: true });
+  assert.equal(watchCalls.length, 1);
+  assert.equal(watchCalls[0].method, "GET");
+  const stillOpen = db.prepare("SELECT watch_calories, watch_avg_hr, effort, finished_at FROM workouts WHERE id = ?").get(id1)!;
+  assert.deepEqual({ ...stillOpen }, { watch_calories: null, watch_avg_hr: null, effort: null, finished_at: null });
+
+  // no suggestion when the activity has no zone times, or no heart rate at all
+  watchReply.body = [act("h2", "2026-12-05T17:03:00Z", { average_heartrate: 100 })];
+  assert.deepEqual((await suggest(id1)).data, { status: "found", suggestion: null, share: null, hasHeart: true });
+  watchReply.body = [act("h3", "2026-12-05T17:03:00Z")];
+  assert.deepEqual((await suggest(id1)).data, { status: "found", suggestion: null, share: null, hasHeart: false });
+
+  // two activities: the app does not choose, so no suggestion
+  watchReply.body = [act("h4", "2026-12-05T16:58:00Z", hr), act("h5", "2026-12-05T17:04:00Z", hr)];
+  assert.deepEqual((await suggest(id1)).data, { status: "choose" });
+
+  // problems: rejected key, Intervals.icu down. The key is never repeated.
+  watchReply = { status: 401, body: {} };
+  const rejected = (await suggest(id1)).data;
+  assert.equal(rejected.status, "error");
+  assert.ok(!JSON.stringify(rejected).includes("secretkey123"));
+  watchReply = { status: 503, body: {} };
+  assert.equal((await suggest(id1)).data.status, "error");
+
+  // finishing, then fetching: the heart rate is saved and shown with the calories
+  watchReply = { status: 200, body: [act("h1", "2026-12-05T17:03:00Z", hr)] };
+  // (open for more than 3 hours, so the app asks for the trained minutes)
+  assert.equal((await u.call("POST", `/api/workouts/${id1}/finish`, { effort: "hard", minutes: 60 })).status, 200);
+  db.prepare("UPDATE workouts SET started_at = ?, finished_at = ? WHERE id = ?").run(START, START + 3600, id1);
+  const used = (await u.call("POST", `/api/workouts/${id1}/watch`, {})).data;
+  assert.equal(used.status, "used");
+  assert.equal(used.workout.effort, "hard"); // the suggestion never changes the effort by itself
+  assert.deepEqual(used.workout.heart, {
+    avgBpm: 112,
+    maxBpm: 141,
+    zones: [1500, 400, 100, 0, 0, 0, 0].map((seconds, i) => ({ seconds, limitBpm: [120, 140, 155, 165, 175, 185, 195][i] })),
+  });
+  assert.deepEqual((await get(u, id1)).heart, used.workout.heart);
+  // a finished workout is no longer asked about
+  assert.deepEqual((await suggest(id1)).data, { status: "none" });
+
+  // fetching again from an activity without heart rate clears the old numbers, so they never belong to another activity
+  watchReply.body = [act("h3", "2026-12-05T17:03:00Z", { calories: 260 })];
+  const again = (await u.call("POST", `/api/workouts/${id1}/watch`, {})).data;
+  assert.equal(again.workout.calories, 260);
+  assert.equal(again.workout.heart, null);
+
+  // a workout without watch data has no heart rate
+  const plain = (await u.call("POST", "/api/workouts")).data;
+  assert.equal(plain.heart, null);
+});
+
+test("the public meta answer carries the source code link", async () => {
+  const meta = (await new Client().call("GET", "/api/meta")).data;
+  assert.equal(meta.sourceUrl, "https://example.org/source");
+  assert.ok(meta.muscles && meta.equipment);
 });

@@ -1,4 +1,6 @@
 import type { Db } from "./db.ts";
+import { heartToRow, parseHeart, shareAboveZone1, suggestEffort, type Heart } from "./heart.ts";
+import type { Effort } from "../shared/calories.ts";
 
 /**
  * Watch data through Intervals.icu (0.5). Read only: the app only fetches the activity list,
@@ -19,8 +21,12 @@ export interface Activity {
   start_date?: unknown;
   start_date_local?: unknown;
   calories?: unknown;
+  average_heartrate?: unknown;
+  max_heartrate?: unknown;
+  icu_hr_zone_times?: unknown;
+  icu_hr_zones?: unknown;
 }
-export interface Candidate { id: string; startedAt: number; calories: number }
+export interface Candidate { id: string; startedAt: number; calories: number; heart: Heart | null }
 
 export class IntervalsError extends Error {
   /** "rejected": wrong key or athlete ID. "unavailable": network problem or an unexpected answer. */
@@ -120,7 +126,7 @@ export function matchActivities(list: unknown, workoutStart: number): Candidate[
     if (typeof a.calories !== "number" || !Number.isFinite(a.calories) || a.calories <= 0) continue;
     const start = activityStart(a);
     if (start === null || Math.abs(start - workoutStart) > MATCH_WINDOW_SECONDS) continue;
-    out.set(String(a.id), { id: String(a.id), startedAt: start, calories: a.calories });
+    out.set(String(a.id), { id: String(a.id), startedAt: start, calories: a.calories, heart: parseHeart(a) });
   }
   return [...out.values()].sort((x, y) => x.startedAt - y.startedAt);
 }
@@ -244,14 +250,51 @@ export async function syncWatch(
   const chosen = activityId === undefined ? undefined : candidates.find((c) => c.id === activityId);
   const pick = chosen ?? (candidates.length === 1 ? candidates[0] : undefined);
   if (pick) {
-    db.prepare("UPDATE workouts SET watch_calories = ?, watch_activity_id = ?, watch_started_at = ? WHERE id = ? AND user_id = ?").run(
-      pick.calories,
-      pick.id,
-      pick.startedAt,
-      workoutId,
-      userId,
-    );
+    // The heart rate always follows the activity that was used: an activity without one clears an older one.
+    const h = heartToRow(pick.heart);
+    db.prepare(
+      `UPDATE workouts SET watch_calories = ?, watch_activity_id = ?, watch_started_at = ?,
+        watch_avg_hr = ?, watch_max_hr = ?, watch_zone_times = ?, watch_zone_limits = ? WHERE id = ? AND user_id = ?`,
+    ).run(pick.calories, pick.id, pick.startedAt, h.watch_avg_hr, h.watch_max_hr, h.watch_zone_times, h.watch_zone_limits, workoutId, userId);
     return { status: "used" };
   }
   return candidates.length === 0 ? { status: "none" } : { status: "choose", candidates };
+}
+
+// ---------- effort suggestion on the finish page (0.7) ----------
+export type SuggestionResult =
+  | { status: "found"; suggestion: Effort | null; share: number | null; hasHeart: boolean }
+  | { status: "none" }
+  | { status: "choose" }
+  | { status: "not_connected" }
+  | { status: "error"; message: string };
+
+/**
+ * Looks for the watch activity of a workout that is still open and suggests an effort level from its heart rate.
+ * Read only: nothing is saved (the workout is not finished yet). With two or more matching activities
+ * the app does not choose, so there is no suggestion. The user picks after finishing, as before.
+ */
+export async function suggestFromWatch(db: Db, userId: number, workoutId: number, fetchFn: typeof fetch): Promise<SuggestionResult> {
+  const w = db.prepare("SELECT started_at FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NULL").get(workoutId, userId) as
+    | { started_at: number }
+    | undefined;
+  if (!w) return { status: "none" };
+  const cred = db.prepare("SELECT intervals_key, intervals_athlete FROM users WHERE id = ?").get(userId) as {
+    intervals_key: string | null;
+    intervals_athlete: string | null;
+  };
+  if (!cred.intervals_key || !cred.intervals_athlete) return { status: "not_connected" };
+
+  let candidates: Candidate[];
+  try {
+    candidates = matchActivities(await fetchActivities(cred.intervals_key, cred.intervals_athlete, w.started_at, fetchFn), w.started_at);
+  } catch (e) {
+    if (e instanceof IntervalsError) return { status: "error", message: e.message };
+    throw e;
+  }
+  if (candidates.length === 0) return { status: "none" };
+  if (candidates.length > 1) return { status: "choose" };
+  const heart = candidates[0].heart;
+  const share = shareAboveZone1(heart?.zoneSeconds ?? null);
+  return { status: "found", suggestion: suggestEffort(share), share, hasHeart: heart !== null };
 }

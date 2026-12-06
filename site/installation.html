@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installation – OpenStrength</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Huvudmeny"><a href="index.html">Start</a><a href="installation.html" aria-current="page">Installation</a><a href="anvandarguide.html">Användarguide</a><a href="adminguide.html">Adminguide</a><a href="https://github.com/lyzio/OpenStrength">Källkod</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>Installation</h1>
+<p class="lead">Så kör du OpenStrength på din egen server. Följ stegen i ordning.</p>
+
+<h2 id="behov">Det här behöver du</h2>
+<ul>
+<li>En server med <strong>Podman</strong> och <strong>podman-compose</strong>.</li>
+<li>En <strong>domän</strong> som pekar på servern, och <strong>Caddy</strong> som sköter HTTPS. Caddy kan köra direkt på servern eller i en container, båda varianterna beskrivs nedan.</li>
+<li>Valfritt: <strong>Authelia</strong> framför adminytan. Det är ett extra lager utöver adminlösenordet i appen.</li>
+</ul>
+<p>I guiden heter mappen på servern <code>~/openstrength</code>. Byt till en annan mapp om du vill. Domänen i exemplen är <code>openstrength.example.com</code>, byt den mot din egen.</p>
+
+<h2 id="ladda-ner">1. Ladda ner filerna</h2>
+<p>Allt som behövs på servern ligger i mappen <code>deploy/</code> i projektet. Kommandot hämtar bara den mappen och packar upp filerna, det körs inget:</p>
+<pre><code>mkdir -p ~/openstrength &amp;&amp; curl -fsSL https://github.com/lyzio/OpenStrength/archive/refs/heads/main.tar.gz | tar -xz -C ~/openstrength --strip-components=2 OpenStrength-main/deploy
+cd ~/openstrength</code></pre>
+<p>Du får <code>openstrength-compose.yaml</code>, <code>.env.example</code> (en dold fil, visas med <code>ls -a</code>), <code>example.Caddyfile</code> och en kort <code>README.md</code>.</p>
+<div class="note">Kör inte nedladdningen igen senare om du har ändrat <code>openstrength-compose.yaml</code> eller <code>.env</code> för din server, då skrivs dina ändringar över. Använd avsnittet <a href="#uppdatera">Uppdatera</a> i stället.</div>
+
+<h2 id="losenord">2. Ange adminlösenord</h2>
+<pre><code>cp -n .env.example .env
+nano .env</code></pre>
+<p>Ändra <code>ADMIN_PASSWORD</code> (minst 8 tecken). Spara med Ctrl+O, Enter och sedan Ctrl+X. Filen <code>.env</code> ska aldrig läggas i något git-arkiv.</p>
+<p><code>SECURE_COOKIES=true</code> står redan i exempelfilen och är rätt när appen nås över HTTPS, som bakom Caddy. Sätt <code>false</code> bara om du kör vanlig http på localhost.</p>
+
+<h2 id="starta">3. Starta appen</h2>
+<pre><code>podman-compose -f openstrength-compose.yaml up -d</code></pre>
+<p>Appen lyssnar på <code>127.0.0.1:3000</code> på servern och är alltså inte nåbar utifrån än. Datan (en SQLite-fil) ligger i den namngivna volymen <code>openstrength-data</code>. Compose-filen hämtar färdiga avbilder från <code>ghcr.io/lyzio/openstrength:latest</code>. Vill du bygga själv i stället finns ett <code>build:</code>-block att avkommentera i filen (det kräver en full kopia av projektet, inte bara <code>deploy/</code>).</p>
+
+<h2 id="caddy">4. Koppla på Caddy</h2>
+<p>Välj <strong>A</strong> eller <strong>B</strong>, beroende på hur din Caddy körs.</p>
+
+<h3 id="caddy-host">A. Caddy körs direkt på servern</h3>
+<p>Öppna <code>example.Caddyfile</code> och ändra de två värden som är markerade <code>CHANGE</code>: din domän och Autheliaadressen. (Kör du inte Authelia tar du bort hela <code>forward_auth</code>-raden med dess block. Adminytan skyddas då bara av <code>ADMIN_PASSWORD</code>.)</p>
+<pre><code>nano example.Caddyfile</code></pre>
+<p>Lägg sedan blocket sist i din Caddyfile (ofta <code>/etc/caddy/Caddyfile</code>), kontrollera den och ladda om Caddy:</p>
+<pre><code>cat example.Caddyfile | sudo tee -a /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+sudo systemctl reload caddy</code></pre>
+<p>Kör den första raden bara en gång, annars läggs blocket in två gånger. Ladda bara om om kontrollen går igenom. I Authelia lägger du till domänen bland reglerna för åtkomstkontroll, så att den skyddar adminytan.</p>
+
+<h3 id="caddy-container">B. Caddy körs i en container</h3>
+<p>Då nås appen inte via <code>127.0.0.1</code>, för i Caddys container betyder den adressen containern själv. I stället ligger appen och Caddy på <strong>samma Podman-nätverk</strong> och Caddy når appen med dess containernamn.</p>
+<ol>
+<li>Skapa ett delat nätverk (en gång):
+<pre><code>podman network create proxy</code></pre></li>
+<li>Lägg appen på nätverket. Lägg till detta i <code>openstrength-compose.yaml</code> (appens tjänst heter <code>openstrength</code> och containernamnet är redan <code>openstrength</code>):
+<pre><code>services:
+  openstrength:
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true</code></pre>
+Raden <code>ports:</code> kan vara kvar eller tas bort. Caddy behöver den inte.</li>
+<li>Ge Caddy en egen compose-fil, till exempel <code>~/caddy/caddy-compose.yaml</code>:
+<pre><code>services:
+  caddy:
+    image: docker.io/library/caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - proxy
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  proxy:
+    external: true</code></pre></li>
+<li>Skriv Caddyfilen bredvid den, <code>~/caddy/Caddyfile</code>:
+<pre><code>openstrength.example.com {
+	@admin path /admin /admin/* /api/admin/*
+	forward_auth @admin authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+	}
+
+	reverse_proxy openstrength:3000
+}</code></pre>
+Här är <code>authelia</code> namnet på Autheliacontainern på samma nätverk. Ligger Authelia någon annanstans ändrar du adressen. Kör du inte Authelia tar du bort hela <code>forward_auth</code>-blocket.</li>
+<li>Starta om appen så att den ansluter till nätverket, och starta Caddy:
+<pre><code>cd ~/openstrength &amp;&amp; podman-compose -f openstrength-compose.yaml up -d
+cd ~/caddy &amp;&amp; podman-compose -f caddy-compose.yaml up -d</code></pre></li>
+</ol>
+<div class="note">Kör du Podman utan root får vanliga användare som standard inte öppna portarna 80 och 443. Då kan du sänka gränsen på servern (inställningen <code>net.ipv4.ip_unprivileged_port_start</code>) eller köra Caddy-containern som root. Har du redan en Caddy i en container behöver du bara steg 2 och <code>reverse_proxy</code>-raden.</div>
+
+<h2 id="forsta-start">5. Första start</h2>
+<p>Öppna <code>https://openstrength.example.com/admin</code> (med din domän) och logga in med <code>ADMIN_PASSWORD</code>. Lägg till en användare under <em>Användare</em>. Logga sedan in på <code>https://openstrength.example.com/</code> med det användarnamnet och PIN-koden. Mer om detta i <a href="adminguide.html">Adminguiden</a>.</p>
+
+<h2 id="uppdatera">Uppdatera</h2>
+<pre><code>cd ~/openstrength
+podman-compose -f openstrength-compose.yaml pull &amp;&amp; podman-compose -f openstrength-compose.yaml up -d</code></pre>
+<p>Din data och din <code>.env</code> ligger kvar. Webbläsaren kan visa det gamla utseendet i upp till en timme. Nya versioner kan lägga till kolumner i databasen, det sker automatiskt vid start.</p>
+
+<h2 id="sakerhetskopiera">Säkerhetskopiera</h2>
+<p>All data finns i filen <code>openstrength.sqlite</code> i volymen <code>openstrength-data</code>. <code>podman volume inspect openstrength-data</code> visar var volymen ligger. Stoppa containern innan du kopierar filen, så blir kopian hel:</p>
+<pre><code>podman-compose -f openstrength-compose.yaml stop
+# kopiera openstrength.sqlite från volymen till ett säkert ställe
+podman-compose -f openstrength-compose.yaml start</code></pre>
+<p>Alternativt kan du ta en kopia medan appen kör med <code>sqlite3</code> och kommandot <code>.backup</code>. Det är klokt att ta en kopia före en uppdatering.</p>
+
+<h2 id="proxy">Så fungerar appen bakom proxyn</h2>
+<ul>
+<li>Caddy avslutar HTTPS och talar vanlig http med appen. Inloggningskakorna är <code>HttpOnly</code> och <code>SameSite=Strict</code>, och med <code>SECURE_COOKIES=true</code> även <code>Secure</code>.</li>
+<li>Appen använder bara relativa adresser. Den behöver ingen inställning för sin webbadress och läser inga vidarebefordrade rubriker.</li>
+<li>PIN-spärren gäller per användarnamn och adminspärren är gemensam, så ingen av dem beror på klientens IP-adress. De fungerar likadant bakom proxyn.</li>
+<li>Adminytan har upp till två lager: Authelia (i Caddy, utanför appen) och <code>ADMIN_PASSWORD</code>.</li>
+</ul>
+
+<h2 id="konfiguration">Inställningar</h2>
+<p>Inställningarna görs med miljövariabler, i praktiken i filen <code>.env</code>.</p>
+<table>
+<tr><th>Variabel</th><th>Standard</th><th>Betydelse</th></tr>
+<tr><td><code>ADMIN_PASSWORD</code></td><td>(krävs)</td><td>Lösenord till adminytan, minst 8 tecken.</td></tr>
+<tr><td><code>SECURE_COOKIES</code></td><td><code>false</code> (<code>true</code> i <code>.env.example</code>)</td><td><code>true</code> när appen nås över HTTPS.</td></tr>
+<tr><td><code>SOURCE_URL</code></td><td>projektets GitHub-sida</td><td>Dit länken <em>Källkod</em> på profilsidan pekar. Ändra den bara om du kör en ändrad kopia och erbjuder dess källkod på annat håll.</td></tr>
+<tr><td><code>PORT</code></td><td><code>3000</code></td><td>Port inne i containern.</td></tr>
+<tr><td><code>DATA_DIR</code></td><td><code>/data</code> i containern</td><td>Var databasen ligger.</td></tr>
+</table>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength är fri programvara under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Källkod på GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>

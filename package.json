@@ -1,10 +1,10 @@
 {
   "name": "openstrength",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Swedish, mobile-first workout logging app",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "engines": { "node": ">=24" },
   "scripts": {
     "build": "node scripts/build-client.mjs",

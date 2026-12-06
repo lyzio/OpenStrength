@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Användarguide – OpenStrength</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Huvudmeny"><a href="index.html">Start</a><a href="installation.html">Installation</a><a href="anvandarguide.html" aria-current="page">Användarguide</a><a href="adminguide.html">Adminguide</a><a href="https://github.com/lyzio/OpenStrength">Källkod</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>Användarguide</h1>
+<p class="lead">Så använder du OpenStrength i telefonen.</p>
+
+<h2 id="logga-in">Logga in</h2>
+<p>Skriv ditt användarnamn och slå din PIN-kod med siffertangenterna (6 siffror). Det finns ingen registrering, en admin lägger till dig, se <a href="adminguide.html">Adminguiden</a>. Efter 5 felaktiga försök låses kontot i 5 minuter.</p>
+<p>Högst upp på startsidan finns <em>Profil</em>, <em>Ljust/mörkt</em> (byter tema) och <em>Logga ut</em>. Visas knappen <em>Spara som app</em> kan du installera appen från Chrome, se <a href="#installera">Installera som app</a>.</p>
+
+<h2 id="starta-pass">Starta ett pass</h2>
+<ol>
+<li>Tryck <em>Starta pass</em> på startsidan. Finns det redan ett pågående pass heter knappen <em>Fortsätt pass</em>.</li>
+<li>Tryck <em>+ Lägg till övning</em>. Sök på namn eller filtrera på muskel och tryck på övningen.</li>
+<li>Fyll i reps och kg och tryck <em>+ Set</em>. Fälten fylls i med det senaste setet i övningen, så du bara ändrar det som skiljer.</li>
+<li>Med <em>✕</em> tar du bort ett set och med <em>Ta bort</em> en hel övning. <em>Släng pass</em> kastar hela passet.</li>
+</ol>
+<p>Överst syns hur länge passet pågått, hur många kilo du lyft totalt och en uppskattning av kalorierna. Trycker du på en övnings namn ser du dess muskler och vad du gjorde senast.</p>
+
+<h2 id="avsluta">Avsluta ett pass</h2>
+<p>Tryck <em>Avsluta pass</em>. Du väljer hur tungt passet var: <em>Lätt</em>, <em>Normal</em>, <em>Tungt</em> eller <em>Mycket tungt</em>. När din vikt är känd visar varje knapp hur många kalorier det blir. Därefter:</p>
+<ul>
+<li>Har passet varit öppet längre än 3 timmar frågar appen hur länge du faktiskt tränade (minuter).</li>
+<li>Har du ingen sparad kroppsvikt ber appen om den. Är den över en månad gammal frågar appen om den stämmer. Vikten sparas på din profil när du avslutar.</li>
+<li>Är Intervals.icu kopplat fylls vikten i från Intervals.icu (senaste vikten de senaste 30 dagarna). Du kan ändra den.</li>
+</ul>
+<p>Tryck <em>Spara och avsluta</em>.</p>
+
+<h3 id="puls-forslag">Förslag på ansträngning från pulsen</h3>
+<p>Är Intervals.icu kopplat letar appen efter ditt styrkepass på klockan och kan <strong>föreslå</strong> hur tungt passet var, utifrån hur stor del av pulstiden du låg i zon 2 eller högre. Förslaget syns som en text och som en markering på knappen. Appen väljer aldrig åt dig, du bestämmer själv.</p>
+<table>
+<tr><th>Del av pulstiden i zon 2 eller högre</th><th>Förslag</th></tr>
+<tr><td>under 10 %</td><td>Lätt</td></tr>
+<tr><td>10 % till under 30 %</td><td>Normal</td></tr>
+<tr><td>30 % till under 60 %</td><td>Tungt</td></tr>
+<tr><td>60 % eller mer</td><td>Mycket tungt</td></tr>
+</table>
+<p>Gränserna är en första gissning. Styrketräning ger låga pulstal, så de kan behöva justeras efter några pass. Pulszonerna kommer från dina inställningar i Intervals.icu, inte från OpenStrength. Inget förslag visas om klockdatan inte hunnit komma fram, om aktiviteten saknar puls eller zontider, eller om flera styrkepass på klockan startade nära varandra.</p>
+
+<h2 id="passet-klart">Passet klart</h2>
+<p>Här ser du totalt lyft, kalorier och lyft per övning.</p>
+<h3 id="klockan">Klockan via Intervals.icu</h3>
+<p>Är Intervals.icu kopplat hämtar appen klockans <strong>aktiva kalorier</strong> för passet och visar dem i stället för uppskattningen. Appen försöker själv när du öppnar ett avslutat pass, och du kan trycka <em>Hämta från klockan</em> (eller <em>Hämta igen</em>). Appen använder bara aktiviteter av typen styrketräning som startade högst 10 minuter före eller efter ditt pass. Hittas två sådana visas båda, och du väljer vilken som är rätt. Hittas ingen än kan klockdatan dyka upp när klockan har synkat, och då försöker du igen.</p>
+<p>När klockans aktivitet har pulsdata visas också <strong>Puls från klockan</strong>: snittpuls, maxpuls och tid i varje pulszon (min:sek). Pass som hämtades före version 0.7 får pulsen först när du trycker <em>Hämta igen</em>.</p>
+<h3 id="andra-pass">Ändra pass</h3>
+<p>Med <em>Ändra pass</em> kan du ändra allt på ett avslutat pass:</p>
+<ul>
+<li><strong>Starttid.</strong> Sluttiden flyttas med, så passet behåller sin längd. Passet får inte hamna i framtiden. Kalorier som redan hämtats från klockan ligger kvar tills du trycker <em>Hämta igen</em>.</li>
+<li><strong>Ansträngning och minuter.</strong> Kaloriuppskattningen räknas om. Minuter är minst 1 och högst passets längd.</li>
+<li><strong>Set och övningar.</strong> Ändra reps och kg på ett set, lägg till eller ta bort set och övningar.</li>
+<li><strong>Ta bort hela passet.</strong> Det går inte att ångra.</li>
+</ul>
+<p>Muskelstatistiken följer det ändrade passet.</p>
+
+<h2 id="historik">Historik</h2>
+<p>Startsidan visar de tre senaste passen. <em>Visa alla</em> öppnar hela historiken. Tryck på ett pass för att se det.</p>
+
+<h2 id="statistik">Muskelstatistik</h2>
+<p>Knappen <em>Muskelstatistik</em> visar en kroppsbild, framifrån och bakifrån, där tränade muskler är färgade. Välj <em>7 dagar</em>, <em>30 dagar</em> eller <em>Allt</em>. Färgen visar hur mycket muskeln tränats: <em>Lite</em> (under 4 set i veckan), <em>Mellan</em> (4 till under 8) och <em>Mycket</em> (8 eller fler). För längre perioder används veckogenomsnittet. Under bilden står set, kilo och när muskeln senast tränades som huvudmuskel. Hjälpmuskler räknas som halva. Bara avslutade pass räknas.</p>
+<p>Efter 30 dagars historik visar startsidan också en <em>Muskelbalans</em>: vilka muskler som <em>behöver mer</em> och vilka som <em>får mest</em>. Det handlar om balans, inte om en gräns för för mycket träning.</p>
+
+<h2 id="ovningar">Övningar</h2>
+<p>Knappen <em>Övningar</em> visar listan. Sök på namn eller välj en muskel. På varje övnings sida ser du huvud- och hjälpmuskler på kroppsbilden, utrustning och vad du gjorde senast.</p>
+
+<h2 id="profil">Profil</h2>
+<p>Tryck <em>Profil</em> högst upp på startsidan.</p>
+<ul>
+<li><strong>Kroppsvikt.</strong> Används för att uppskatta kalorier. Varje pass sparar den vikt det avslutades med, så en ändrad vikt ändrar inte gamla pass. Är Intervals.icu kopplat finns <em>Hämta från Intervals.icu</em>, som fyller i fältet. Inget sparas förrän du trycker <em>Spara</em>.</li>
+<li><strong>Klockan via Intervals.icu.</strong> Fyll i din API-nyckel och ditt athlete-ID (ser ut som <code>i123456</code>). Båda finns i Intervals.icu under <em>Settings</em>, <em>Developer Settings</em>. Appen bara läser från Intervals.icu och skickar eller ändrar aldrig något där. Nyckeln sparas i databasen på servern och visas aldrig igen. Med <em>Ta bort nyckeln</em> kopplar du bort Intervals.icu, redan hämtade kalorier ligger kvar.</li>
+<li><strong>Källkod.</strong> Längst ned finns en länk till appens källkod.</li>
+</ul>
+
+<h2 id="installera">Installera som app</h2>
+<p>Erbjuder Chrome att installera appen visas knappen <em>Spara som app</em> på inloggningssidan och startsidan. Tryck på den och bekräfta. Visas ingen knapp: kontrollera att du använder Chrome, att sidan öppnas över HTTPS och att du inte redan installerat appen. En alternativ startskärm (launcher) kan hindra Chrome från att erbjuda installationen. Byt då till telefonens vanliga startskärm och tvinga stopp på Chrome i appinställningarna. Appen fungerar inte utan nätverk.</p>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength är fri programvara under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Källkod på GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>

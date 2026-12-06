@@ -16,7 +16,7 @@ ENV NODE_ENV=production \
     CLIENT_DIR=/app/dist/client \
     EXERCISES_FILE=/app/data/exercises.json
 WORKDIR /app
-COPY package.json ./
+COPY package.json LICENSE ./
 COPY src/server ./src/server
 COPY src/shared ./src/shared
 COPY data/exercises.json ./data/exercises.json

@@ -54,4 +54,4 @@ podman-compose -f openstrength-compose.yaml pull && podman-compose -f openstreng
 
 Your data and your `.env` are kept. The browser may show the old look for up to an hour.
 
-Full details are in the [main README](https://github.com/lyzio/OpenStrength#readme).
+More (in Swedish): the [setup guide](https://lyzio.github.io/OpenStrength/installation.html), including Caddy running in a container, the user guide and the admin guide, all on [the project site](https://lyzio.github.io/OpenStrength/). The [main README](https://github.com/lyzio/OpenStrength#readme) has the overview.

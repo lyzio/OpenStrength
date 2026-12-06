@@ -1,5 +1,6 @@
 import type { Db } from "./db.ts";
 import { kcal, type Effort } from "./calories.ts";
+import { heartFromRow, heartOut, type HeartOut, type HeartRow } from "./heart.ts";
 
 export interface SetOut { id: number; reps: number; weightKg: number }
 export interface WorkoutExerciseOut {
@@ -25,14 +26,16 @@ export interface WorkoutOut {
   caloriesSource: "watch" | "estimate" | null;
   /** Start time of the watch activity that was used (epoch seconds), or null. */
   watchStartedAt: number | null;
+  /** Heart rate from the watch activity that was used (0.7), or null when there is none. */
+  heart: HeartOut | null;
 }
 
 export const volumeOf = (sets: { reps: number; weightKg: number }[]): number =>
   sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
 
 export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOut | null {
-  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg, watch_calories, watch_started_at FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
-    | {
+  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg, watch_calories, watch_started_at, watch_avg_hr, watch_max_hr, watch_zone_times, watch_zone_limits FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
+    | ({
         id: number;
         started_at: number;
         finished_at: number | null;
@@ -41,7 +44,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
         weight_kg: number | null;
         watch_calories: number | null;
         watch_started_at: number | null;
-      }
+      } & HeartRow)
     | undefined;
   if (!w) return null;
   const wes = db
@@ -61,6 +64,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
   });
   const estimate = w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null;
   const fromWatch = w.watch_calories !== null;
+  const heart = fromWatch ? heartFromRow(w) : null;
   return {
     id: w.id,
     startedAt: w.started_at,
@@ -72,6 +76,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number): WorkoutOu
     calories: fromWatch ? w.watch_calories : estimate,
     caloriesSource: fromWatch ? "watch" : estimate !== null ? "estimate" : null,
     watchStartedAt: fromWatch ? w.watch_started_at : null,
+    heart: heart ? heartOut(heart) : null,
   };
 }
 

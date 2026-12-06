@@ -4,10 +4,18 @@ import { ASK_DURATION_AFTER_SECONDS, kcal, type Effort } from "../shared/calorie
 
 interface SetOut { id: number; reps: number; weightKg: number }
 interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number }
+interface HeartData {
+  avgBpm: number | null; maxBpm: number | null;
+  zones: { seconds: number; limitBpm: number | null }[] | null;
+}
 interface Workout {
   id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number;
   effort: Effort | null; durationSec: number | null; calories: number | null;
-  caloriesSource: "watch" | "estimate" | null; watchStartedAt: number | null;
+  caloriesSource: "watch" | "estimate" | null; watchStartedAt: number | null; heart: HeartData | null;
+}
+interface EffortSuggestion {
+  status: "found" | "none" | "choose" | "not_connected" | "error";
+  suggestion?: Effort | null; share?: number | null; hasHeart?: boolean; message?: string;
 }
 interface Profile {
   weightKg: number | null; updatedAt: number | null; needsConfirm: boolean;
@@ -27,7 +35,7 @@ interface AdminUser { id: number; username: string; active: boolean; locked: boo
 interface ExerciseDetail extends Exercise { last: { startedAt: number; sets: SetOut[] } | null }
 interface MuscleStat { muscle: string; sets: number; kg: number; level: 0 | 1 | 2 | 3; daysSince: number | null }
 interface Balance { needsMore: string[]; gettingMost: string[] }
-interface Meta { muscles: Record<string, string>; equipment: Record<string, string> }
+interface Meta { muscles: Record<string, string>; equipment: Record<string, string>; sourceUrl: string }
 
 const app = document.getElementById("app")!;
 const isAdminPage = location.pathname.startsWith("/admin");
@@ -42,6 +50,11 @@ const fmtKcal = (n: number) => `ca ${(Math.round(n / 10) * 10).toLocaleString("s
 const fmtWatchKcal = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kcal`;
 const fmtTime = (s: number) => new Date(s * 1000).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
 const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+/** Seconds as minutes:seconds, for the time spent in a heart rate zone. */
+const fmtMinSec = (secs: number) => {
+  const t = Math.round(secs);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
 const fmtClock = (secs: number) => {
   const m = Math.floor(secs / 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -141,7 +154,7 @@ let username = "";
 let loginName = localStorage.getItem("lastUser") ?? "";
 let pin = "";
 let loginErr = "";
-let meta: Meta = { muscles: {}, equipment: {} };
+let meta: Meta = { muscles: {}, equipment: {}, sourceUrl: "" };
 async function loadMeta() {
   if (!Object.keys(meta.muscles).length) meta = await api<Meta>("GET", "/api/meta");
 }
@@ -334,6 +347,8 @@ actions.finish = async () => {
 
 const EFFORTS: [Effort, string][] = [["light", "Lätt"], ["normal", "Normal"], ["hard", "Tungt"], ["veryHard", "Mycket tungt"]];
 let effort: Effort = "normal";
+/** The effort the watch's heart rate suggests (0.7). It is only marked on the buttons; the user's own choice is never replaced. */
+let suggestedEffort: Effort | null = null;
 /** When no weight was saved the weight field is optional: left empty, the workout finishes without calories as before. */
 let finishHadNoWeight = false;
 const parseDecimal = (s: string) => Number(s.trim().replace(",", "."));
@@ -346,17 +361,20 @@ async function viewFinish(w: Workout) {
   const connected = profile.intervals.connected;
   clearTimer();
   effort = "normal";
+  suggestedEffort = null;
   finishHadNoWeight = profile.weightKg === null;
   const openFor = elapsed(w);
   const askDuration = openFor > ASK_DURATION_AFTER_SECONDS;
   const openText = `${Math.floor(openFor / 3600)} tim ${Math.floor((openFor % 3600) / 60)} min`;
   const buttons = EFFORTS.map(
     ([k, label]) =>
-      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span></button>`,
+      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span><small class="sug" data-sug="${k}" hidden>Förslag från pulsen</small></button>`,
   ).join("");
   app.innerHTML = `
     <div class="topbar"><h2>Avsluta pass</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
-    <div class="card"><b>Hur tungt var passet?</b><div class="efforts">${buttons}</div></div>
+    <div class="card"><b>Hur tungt var passet?</b><div class="efforts">${buttons}</div>${
+      connected ? `<div class="muted" id="hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""
+    }</div>
     ${
       askDuration
         ? `<div class="card"><b>Hur länge tränade du?</b><div class="muted">Passet har varit öppet i ${openText}.</div>
@@ -388,13 +406,16 @@ async function viewFinish(w: Workout) {
     for (const b of app.querySelectorAll<HTMLElement>(".effort")) {
       b.classList.toggle("p", b.dataset.e === effort);
       b.setAttribute("aria-pressed", String(b.dataset.e === effort));
+      b.classList.toggle("suggested", b.dataset.e === suggestedEffort);
     }
+    for (const tag of app.querySelectorAll<HTMLElement>("[data-sug]")) tag.hidden = tag.dataset.sug !== suggestedEffort;
   };
   let weightTouched = false;
   document.getElementById("weight")?.addEventListener("input", () => (weightTouched = true));
   for (const id of ["minutes", "weight"]) document.getElementById(id)?.addEventListener("input", () => updateEffortButtons());
   updateEffortButtons();
   scrollTo(0, 0);
+  if (connected) void loadSuggestion(w.id); // runs next to the weight lookup below, not after it
   if (connected) {
     // The latest weight from Intervals.icu fills the field unless the user has already typed. It is saved when the workout is finished.
     const note = document.getElementById("weight-note")!;
@@ -414,6 +435,33 @@ async function viewFinish(w: Workout) {
     }
     if (document.getElementById("weight-note") === note) note.textContent = text;
   }
+}
+/** Asks for an effort suggestion from the watch's heart rate. Read only. A late answer is dropped if the user has left the page. */
+async function loadSuggestion(workoutId: number) {
+  const note = document.getElementById("hr-note");
+  if (!note) return;
+  let text: string;
+  let suggestion: Effort | null = null;
+  try {
+    const r = await api<EffortSuggestion>("GET", `/api/workouts/${workoutId}/effort-suggestion`);
+    if (r.status === "found" && r.suggestion) {
+      suggestion = r.suggestion;
+      const label = EFFORTS.find(([k]) => k === r.suggestion)![1];
+      text = `Förslag från pulsen: ${label}. ${Math.floor((r.share ?? 0) * 100)} % av pulstiden låg i zon 2 eller högre. Du väljer själv.`;
+    } else if (r.status === "found") {
+      text = r.hasHeart
+        ? "Klockan har pulsdata men inga zontider, så inget förslag. Du väljer själv."
+        : "Aktiviteten på klockan saknar pulsdata, så inget förslag. Du väljer själv.";
+    } else if (r.status === "choose") text = "Flera styrkepass på klockan startade nära det här passet, så inget förslag.";
+    else if (r.status === "error") text = `${r.message ?? "Kunde inte hämta pulsdata."} Inget förslag.`;
+    else text = "Ingen pulsdata från klockan än, så inget förslag. Du väljer själv.";
+  } catch {
+    text = "Kunde inte hämta pulsdata, så inget förslag.";
+  }
+  if (document.getElementById("hr-note") !== note) return; // the user has left the page
+  note.textContent = text;
+  suggestedEffort = suggestion;
+  updateEffortButtons();
 }
 actions.effort = (el) => {
   effort = el.dataset.e as Effort;
@@ -482,9 +530,32 @@ function renderSummary(st: SummaryState) {
       `<span class="muted">Inga övningar</span>`
     }</div>
     ${watch}
+    ${heartCard(w.heart)}
     <button class="btn block" style="margin-bottom:8px" data-act="edit-workout">Ändra pass</button>
     <div id="err" class="error" role="alert"></div>
     <button class="btn p block" data-act="home">Klar</button>`;
+}
+
+/** Heart rate from the watch: average, max and time in each zone. Nothing is shown when the activity had none. */
+function heartCard(h: HeartData | null): string {
+  if (!h) return "";
+  const line = (label: string, value: string) => `<div class="row" style="padding:3px 0"><span>${label}</span><b>${value}</b></div>`;
+  const total = h.zones?.reduce((sum, z) => sum + z.seconds, 0) ?? 0;
+  const zones = h.zones
+    ? `<div class="muted" style="margin:8px 0 2px">Tid i pulszoner (min:sek)</div>` +
+      h.zones
+        .map((z, i) => {
+          const limit = z.limitBpm === null ? "" : ` <span class="muted">upp till ${Math.round(z.limitBpm)}</span>`;
+          const pct = total > 0 ? Math.round((z.seconds / total) * 100) : 0;
+          return `<div class="row" style="padding:3px 0"><span>Zon ${i + 1}${limit}</span><b>${fmtMinSec(z.seconds)}</b></div>
+            <div class="zbar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+        })
+        .join("")
+    : "";
+  return `<div class="card"><b>Puls från klockan</b>
+    ${h.avgBpm !== null ? line("Snittpuls", `${Math.round(h.avgBpm)} slag/min`) : ""}
+    ${h.maxBpm !== null ? line("Maxpuls", `${Math.round(h.maxBpm)} slag/min`) : ""}
+    ${zones}</div>`;
 }
 
 /** Asks the server for the watch's calories. A late answer is dropped if the user has left the page. */
@@ -654,7 +725,7 @@ let profileBack: () => void | Promise<void> = () => viewHome();
 let profileReturn: () => void | Promise<void> = () => viewHome();
 type Saved = "" | "weight" | "intervals" | "removed";
 async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") {
-  const p = await api<Profile>("GET", "/api/profile");
+  const [p] = await Promise.all([api<Profile>("GET", "/api/profile"), loadMeta()]);
   clearTimer();
   profileReturn = back;
   const iv = p.intervals;
@@ -670,7 +741,7 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
       ${saved === "weight" ? status("Sparat.") : ""}</div>
     <p class="muted">Kroppsvikten används för att uppskatta kalorier.</p>
     <div class="card"><b>Klockan via Intervals.icu</b>
-      <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier för dina styrkepass från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
+      <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier och puls för dina styrkepass från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
       ${iv.connected ? `<div class="muted" style="margin-bottom:8px">Ansluten med athlete-ID ${esc(iv.athleteId)}. Nyckeln visas inte.</div>` : ""}
       <label class="muted" for="iv-key">API-nyckel</label>
       <input id="iv-key" type="password" autocomplete="off" autocapitalize="none" placeholder="${iv.connected ? "Sparad. Lämna tomt för att behålla." : ""}">
@@ -680,6 +751,7 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
       <button class="btn p block" data-act="save-intervals">Spara</button>
       ${iv.connected ? `<button class="linkbtn danger" data-act="remove-intervals">Ta bort nyckeln</button>` : ""}
       ${saved === "intervals" ? status("Sparat.") : saved === "removed" ? status("Nyckeln är borttagen.") : ""}</div>
+    <p class="muted srcline">OpenStrength är fri programvara (AGPL-3.0-or-later). <a href="${esc(meta.sourceUrl)}" target="_blank" rel="noopener">Källkod</a></p>
     <div id="err" class="error" role="alert"></div>`;
   scrollTo(0, 0);
 }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start – OpenStrength</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Huvudmeny"><a href="index.html" aria-current="page">Start</a><a href="installation.html">Installation</a><a href="anvandarguide.html">Användarguide</a><a href="adminguide.html">Adminguide</a><a href="https://github.com/lyzio/OpenStrength">Källkod</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>OpenStrength</h1>
+<p class="lead">En svensk, mobilanpassad webbapp för att logga styrketräning. Du kör den själv på din egen server.</p>
+
+<div class="cards">
+<div class="card"><h3><a href="installation.html">Installation</a></h3><p>Så kör du OpenStrength på din egen server med Podman och Caddy, med Caddy direkt på servern eller i en container.</p></div>
+<div class="card"><h3><a href="anvandarguide.html">Användarguide</a></h3><p>Så loggar du pass, ser statistik, kopplar klockan via Intervals.icu och ändrar ett avslutat pass.</p></div>
+<div class="card"><h3><a href="adminguide.html">Adminguide</a></h3><p>Så lägger du till användare, byter PIN och hanterar övningslistan.</p></div>
+</div>
+
+<h2>Det här kan appen</h2>
+<ul>
+<li>Logga pass med övningar och set (reps och kg) och se hur många kilo du lyft totalt.</li>
+<li>Muskelstatistik på en kroppsbild, med en balanshint på startsidan.</li>
+<li>Ungefärliga kalorier utifrån hur tungt passet var, din vikt och tiden.</li>
+<li>Valfritt: kalorier och puls från klockan via Intervals.icu (appen bara läser).</li>
+<li>Ändra ett avslutat pass i efterhand.</li>
+<li>Ljust och mörkt tema, och du kan installera appen från Chrome.</li>
+</ul>
+
+<h2>Fri programvara</h2>
+<p>OpenStrength släpps under licensen AGPL-3.0-or-later. Du får använda, ändra och dela den. Om du kör en ändrad version åt andra ska de kunna få tillgång till källkoden till just den versionen. Appen visar därför en länk, <em>Källkod</em>, på profilsidan. Kör du en ändrad kopia anger du var din källkod finns med inställningen <code>SOURCE_URL</code> (se <a href="installation.html#konfiguration">Installation</a>). Läs licenstexten för de exakta villkoren.</p>
+<p>Källkoden finns på <a href="https://github.com/lyzio/OpenStrength">GitHub</a>.</p>
+
+<h2>Övningsdata</h2>
+<p>Övningslistan kommer från <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a> (public domain). De svenska namnen är en grov översättning ord för ord. Som admin kan du rätta dem, se <a href="adminguide.html">Adminguiden</a>.</p>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength är fri programvara under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Källkod på GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>
