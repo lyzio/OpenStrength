@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adminguide – OpenStrength</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Huvudmeny"><a href="index.html">Start</a><a href="installation.html">Installation</a><a href="anvandarguide.html">Användarguide</a><a href="adminguide.html" aria-current="page">Adminguide</a><a href="https://github.com/lyzio/OpenStrength">Källkod</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>Adminguide</h1>
+<p class="lead">Adminytan är gjord för dator. Där lägger du till användare och sköter övningslistan.</p>
+
+<h2 id="logga-in">Logga in</h2>
+<p>Öppna <code>/admin</code> på appens adress, till exempel <code>https://openstrength.example.com/admin</code>, och skriv adminlösenordet (<code>ADMIN_PASSWORD</code> i <code>.env</code>). Efter 5 felaktiga försök spärras adminloggningen i 5 minuter, för alla gemensamt. Har du Authelia framför adminytan loggar du in där först.</p>
+<p>Uppe till höger finns <em>Ljust/mörkt</em> och <em>Logga ut</em>. Flikarna <em>Övningar</em> och <em>Användare</em> byter vy.</p>
+
+<h2 id="anvandare">Användare</h2>
+<p>Det finns ingen registrering. Varje användare läggs till av en admin.</p>
+<ul>
+<li><strong>Ny användare.</strong> Skriv ett användarnamn (2 till 32 tecken: bokstäver, siffror, <code>_</code>, <code>.</code> och <code>-</code>) och en PIN på exakt 6 siffror, och tryck <em>Lägg till</em>. Ge användaren PIN-koden. Det finns inget sätt att se den senare.</li>
+<li><strong>Ny PIN.</strong> Tryck <em>Ny PIN</em> och skriv en ny kod på 6 siffror. Det nollställer också ett eventuellt lås.</li>
+<li><strong>Lås upp.</strong> Efter 5 felaktiga PIN-försök låses kontot i 5 minuter och status blir <em>Låst</em>. Knappen <em>Lås upp</em> låser upp det direkt.</li>
+<li><strong>Stäng av / Aktivera.</strong> Ett avstängt konto kan inte logga in, och användarens inloggningar avslutas direkt. Passen finns kvar, och kontot kan aktiveras igen.</li>
+</ul>
+<p>Användaren sparar själv sin kroppsvikt och sin koppling till Intervals.icu på sin profilsida. Admin ser eller ändrar inte det.</p>
+
+<h2 id="ovningar">Övningar</h2>
+<p>Övningslistan hämtades från free-exercise-db (ca 870 övningar) när appen startade första gången. De svenska namnen är en grov översättning ord för ord, så en del behöver rättas. Originalnamnet sparas alltid.</p>
+<ul>
+<li><strong>Sök.</strong> Skriv i sökrutan för att hitta en övning, på svenskt namn eller originalnamn. Listan visar högst de 300 första träffarna.</li>
+<li><strong>Redigera.</strong> Ändra det svenska namnet och kryssa i primära (huvud) och sekundära (hjälp) muskler. Musklerna styr muskelstatistiken och bilden på övningens sida. Tryck <em>Spara</em>.</li>
+<li><strong>Dölj / Visa.</strong> En dold övning dyker inte upp när man lägger till övningar i ett pass. Den finns kvar i gamla pass.</li>
+<li><strong>+ Ny övning.</strong> Skriv ett svenskt namn, valfritt originalnamn och välj muskler. Egna övningar märks <em>Egen</em>.</li>
+</ul>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength är fri programvara under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Källkod på GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>
