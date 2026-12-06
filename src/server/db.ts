@@ -93,6 +93,11 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["workouts", "watch_calories", "REAL"],
   ["workouts", "watch_activity_id", "TEXT"],
   ["workouts", "watch_started_at", "INTEGER"],
+  // 0.7: heart rate from the same watch activity. Zone times and limits are JSON lists.
+  ["workouts", "watch_avg_hr", "REAL"],
+  ["workouts", "watch_max_hr", "REAL"],
+  ["workouts", "watch_zone_times", "TEXT"],
+  ["workouts", "watch_zone_limits", "TEXT"],
 ];
 
 function migrate(db: Db): void {

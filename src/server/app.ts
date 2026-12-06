@@ -145,7 +145,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     if (!row) throw new HttpError(404, "Övningen finns inte.");
     return { ...exerciseOut(row), last: wk.lastPerformed(db, c.userId!, id) };
   });
-  add("GET", "/api/meta", "public", () => ({ muscles: MUSCLES_SV, equipment: EQUIPMENT_SV }));
+  add("GET", "/api/meta", "public", () => ({ muscles: MUSCLES_SV, equipment: EQUIPMENT_SV, sourceUrl: config.sourceUrl }));
 
   // ---------- statistics ----------
   add("GET", "/api/stats", "user", (c) => {
@@ -284,6 +284,8 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const result = await iv.syncWatch(db, c.userId!, id, pick, fetchFn);
     return { ...result, workout: wk.getWorkout(db, c.userId!, id) };
   });
+  // 0.7: effort suggestion from the watch's heart rate, for the finish page. Read only: nothing is saved here.
+  add("GET", "/api/workouts/:id/effort-suggestion", "user", (c) => iv.suggestFromWatch(db, c.userId!, Number(c.params[0]), fetchFn));
   add("DELETE", "/api/workouts/:id", "user", (c) => {
     const r = db.prepare("DELETE FROM workouts WHERE id = ? AND user_id = ?").run(Number(c.params[0]), c.userId!);
     if (r.changes === 0) throw new HttpError(404, "Passet finns inte.");
