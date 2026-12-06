@@ -68,14 +68,14 @@ test("admin area requires the admin password", async () => {
 test("full flow: admin adds user, user logs a workout and sees the volume", async () => {
   const admin = new Client();
   await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
-  assert.equal((await admin.call("POST", "/api/admin/users", { username: "oliver", pin: "12345" })).status, 400);
-  assert.equal((await admin.call("POST", "/api/admin/users", { username: "oliver", pin: "123456" })).status, 200);
-  assert.equal((await admin.call("POST", "/api/admin/users", { username: "oliver", pin: "123456" })).status, 409);
+  assert.equal((await admin.call("POST", "/api/admin/users", { username: "testuser", pin: "12345" })).status, 400);
+  assert.equal((await admin.call("POST", "/api/admin/users", { username: "testuser", pin: "123456" })).status, 200);
+  assert.equal((await admin.call("POST", "/api/admin/users", { username: "testuser", pin: "123456" })).status, 409);
 
   const u = new Client();
   assert.equal((await u.call("GET", "/api/workouts")).status, 401);
-  assert.equal((await u.call("POST", "/api/login", { username: "oliver", pin: "000000" })).status, 401);
-  assert.equal((await u.call("POST", "/api/login", { username: "oliver", pin: "123456" })).status, 200);
+  assert.equal((await u.call("POST", "/api/login", { username: "testuser", pin: "000000" })).status, 401);
+  assert.equal((await u.call("POST", "/api/login", { username: "testuser", pin: "123456" })).status, 200);
 
   const list = (await u.call("GET", "/api/exercises?q=bench")).data as { id: number }[];
   assert.ok(list.length > 0);
@@ -106,7 +106,7 @@ test("users cannot see each other's workouts", async () => {
   await a.call("POST", "/api/login", { username: "anna", pin: "654321" });
   const w = (await a.call("POST", "/api/workouts")).data;
   const o = new Client();
-  await o.call("POST", "/api/login", { username: "oliver", pin: "123456" });
+  await o.call("POST", "/api/login", { username: "testuser", pin: "123456" });
   assert.equal((await o.call("GET", `/api/workouts/${w.id}`)).status, 404);
 });
 
@@ -118,7 +118,7 @@ test("admin can hide an exercise, rename it and add a custom one", async () => {
   await admin.call("POST", "/api/admin/exercises", { nameSv: "Egen övning", primaryMuscles: ["chest", "bogus"] });
 
   const u = new Client();
-  await u.call("POST", "/api/login", { username: "oliver", pin: "123456" });
+  await u.call("POST", "/api/login", { username: "testuser", pin: "123456" });
   const visible = (await u.call("GET", "/api/exercises?q=bench")).data as { id: number }[];
   assert.ok(!visible.some((e) => e.id === all[0].id));
   const custom = (await u.call("GET", "/api/exercises?q=Egen")).data;
