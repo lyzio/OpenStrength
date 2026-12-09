@@ -1,6 +1,6 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.8.1.
+A Swedish, mobile-first web app for logging strength workouts. Version 0.9. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
