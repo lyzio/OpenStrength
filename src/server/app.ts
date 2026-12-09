@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import type { Config } from "./config.ts";
@@ -493,7 +494,11 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
 
   // ---------- static files ----------
   const clientRoot = resolve(config.clientDir);
-  const serveStatic = (urlPath: string, res: ServerResponse) => {
+  // 0.8.1: the browser may keep a file, but must ask the server before using it. The file's version tag (ETag) lets the
+  // server answer "unchanged" without sending the file again. After an update the phone therefore gets the new code at once.
+  const sameTag = (header: string | undefined, etag: string) =>
+    header !== undefined && header.split(",").some((t) => t.trim().replace(/^W\//, "") === etag);
+  const serveStatic = (urlPath: string, req: IncomingMessage, res: ServerResponse) => {
     let rel = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
     let file = join(clientRoot, rel);
     if (!file.startsWith(clientRoot) || !existsSync(file) || !statSync(file).isFile()) {
@@ -503,12 +508,18 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       res.writeHead(404).end("Klienten är inte byggd (kör npm run build).");
       return;
     }
-    const isIndex = file.endsWith("index.html");
+    const body = readFileSync(file);
+    const etag = `"${createHash("sha256").update(body).digest("base64url").slice(0, 27)}"`;
+    if (sameTag(req.headers["if-none-match"], etag)) {
+      res.writeHead(304, { "Cache-Control": "no-cache", ETag: etag }).end();
+      return;
+    }
     res.writeHead(200, {
       "Content-Type": MIME[extname(file)] ?? "application/octet-stream",
-      "Cache-Control": isIndex ? "no-cache" : "public, max-age=3600",
+      "Cache-Control": "no-cache",
+      ETag: etag,
     });
-    res.end(readFileSync(file));
+    res.end(body);
   };
 
   const readBody = (req: IncomingMessage): Promise<Record<string, unknown>> =>
@@ -550,7 +561,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     try {
       if (!url.pathname.startsWith("/api/")) {
         if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "Metoden tillåts inte.");
-        serveStatic(url.pathname, res);
+        serveStatic(url.pathname, req, res);
         return;
       }
       const route = routes.find((r) => r.method === req.method && r.re.test(url.pathname));
