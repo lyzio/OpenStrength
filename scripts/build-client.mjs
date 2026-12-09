@@ -15,4 +15,5 @@ cpSync("src/client/manifest.webmanifest", "dist/client/manifest.webmanifest");
 cpSync("src/client/icon.svg", "dist/client/icon.svg");
 cpSync("src/client/sw.js", "dist/client/sw.js");
 for (const f of ["icon-192.png", "icon-512.png", "icon-maskable-512.png"]) cpSync(`src/client/${f}`, `dist/client/${f}`);
+cpSync("src/client/fonts", "dist/client/fonts", { recursive: true });
 console.log("client built");
