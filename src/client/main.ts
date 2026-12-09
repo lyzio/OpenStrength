@@ -1,6 +1,7 @@
 // OpenStrength client: small hand-written single-page app (no framework).
 import { bodyDrawing, legend, type Fills } from "./body.ts";
 import { ASK_DURATION_AFTER_SECONDS, kcal, type Effort } from "../shared/calories.ts";
+import { usedZones } from "../shared/zones.ts";
 import { MAX_TARGET_PERCENT, MIN_TARGET_PERCENT, percentOfMax, suggestFromRepsLeft } from "../shared/strength.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
@@ -674,11 +675,12 @@ function heartCard(h: HeartData | null): string {
   const total = h.zones?.reduce((sum, z) => sum + z.seconds, 0) ?? 0;
   const zones = h.zones
     ? `<div class="muted" style="margin:8px 0 2px">Tid i pulszoner (min:sek)</div>` +
-      h.zones
-        .map((z, i) => {
+      // Only used zones are shown (0.8.1); they keep their own numbers.
+      usedZones(h.zones)
+        .map(({ zone: z, number }) => {
           const limit = z.limitBpm === null ? "" : ` <span class="muted">upp till ${Math.round(z.limitBpm)}</span>`;
           const pct = total > 0 ? Math.round((z.seconds / total) * 100) : 0;
-          return `<div class="row" style="padding:3px 0"><span>Zon ${i + 1}${limit}</span><b>${fmtMinSec(z.seconds)}</b></div>
+          return `<div class="row" style="padding:3px 0"><span>Zon ${number}${limit}</span><b>${fmtMinSec(z.seconds)}</b></div>
             <div class="zbar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
         })
         .join("")

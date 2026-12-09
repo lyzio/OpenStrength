@@ -1,6 +1,6 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.8.
+A Swedish, mobile-first web app for logging strength workouts. Version 0.8.1.
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
@@ -8,7 +8,7 @@ A Swedish, mobile-first web app for logging strength workouts. Version 0.8.
 - Muscle statistics on a body drawing (sets, kg and days since last trained; 7 days, 30 days, all time) and a balance hint on the home screen.
 - Rough calorie estimates (effort level × body weight × time). Body weight is saved on a profile page.
 - Optional watch data through [Intervals.icu](https://intervals.icu): with a personal API key and athlete ID (saved per user on the profile page, stored in the database, read only), a finished workout can use the active calories of a matching weight training activity instead of the estimate, and the finish page can fill in your latest weight.
-- Heart rate from the same watch activity (average, max and time in each zone) is shown on the finished workout. The finish page can suggest an effort level from the time spent in zone 2 or above; it is only a suggestion and is never applied by itself.
+- Heart rate from the same watch activity (average, max and time in each used zone) is shown on the finished workout. The finish page can suggest an effort level from the time spent in zone 2 or above; it is only a suggestion and is never applied by itself.
 - A finished workout can be changed afterwards: start time (the finish time moves with it), sets, exercises, effort, trained minutes, or the whole workout removed. The profile page can fill in your weight from Intervals.icu.
 - Favorite exercises (a star) and the most used exercises of the last 90 days at the top of the exercise picker.
 - While logging a set: what you did last time, an estimated max (NASM formula, best set of 10 reps or fewer in the last 90 days), and a recommended weight at a target percent of that max (default 75 %, changeable per exercise). It is an estimate, never a tested one-rep max.
