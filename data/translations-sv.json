@@ -2411,5 +2411,385 @@
       "Andas ut, pressa upp och spänn bröstet en sekund.",
       "Upprepa."
     ]
+  },
+  "Dips_-_Triceps_Version": {
+    "name_en": "Dips - Triceps Version",
+    "name_sv": "Dips för triceps",
+    "instructions_sv": [
+      "Håll dig uppe på nästan raka armar mellan stängerna.",
+      "Andas in och sänk långsamt med upprätt överkropp och armbågarna nära kroppen.",
+      "Vänd vid 90 grader i armbågarna.",
+      "Andas ut och pressa upp med triceps.",
+      "Upprepa."
+    ]
+  },
+  "Donkey_Calf_Raises": {
+    "name_en": "Donkey Calf Raises",
+    "name_sv": "Åsnevadpress",
+    "instructions_sv": [
+      "Placera ländrygg och höft under dynan, händerna på handtagen och framfötterna på plattan.",
+      "Sträck knäna utan att låsa dem.",
+      "Andas ut och gå upp på tå så högt du kan.",
+      "Håll en sekund.",
+      "Andas in och sänk hälarna till full stretch.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll knäna stilla hela tiden."
+  },
+  "Double_Kettlebell_Alternating_Hang_Clean": {
+    "name_en": "Double Kettlebell Alternating Hang Clean",
+    "name_sv": "Växelvis hängande frivändning med två kettlebells",
+    "instructions_sv": [
+      "Ställ två kettlebells mellan fötterna, skjut bak höften och titta framåt.",
+      "Frivänd ena till axeln och håll kvar den andra.",
+      "Sänk den övre samtidigt som du driver upp den undre i en mjuk rörelse.",
+      "Upprepa."
+    ]
+  },
+  "Double_Kettlebell_Jerk": {
+    "name_en": "Double Kettlebell Jerk",
+    "name_sv": "Jerk med två kettlebells",
+    "instructions_sv": [
+      "Frivänd två kettlebells till axlarna med handflatorna framåt.",
+      "Böj knäna lätt med upprätt överkropp.",
+      "Vänd direkt, hoppa till och driv vikterna upp till raka armar.",
+      "Landa med ena foten fram och den andra bak.",
+      "Res dig och samla fötterna med vikterna uppe.",
+      "Sänk och upprepa."
+    ]
+  },
+  "Double_Kettlebell_Push_Press": {
+    "name_en": "Double Kettlebell Push Press",
+    "name_sv": "Push press med två kettlebells",
+    "instructions_sv": [
+      "Frivänd två kettlebells till axlarna.",
+      "Gör en kort knäböj och vänd snabbt.",
+      "Använd benkraften för att driva vikterna upp till raka armar.",
+      "Sänk till axlarna och upprepa."
+    ]
+  },
+  "Double_Kettlebell_Snatch": {
+    "name_en": "Double Kettlebell Snatch",
+    "name_sv": "Ryck med två kettlebells",
+    "instructions_sv": [
+      "Ställ två kettlebells framför dig, böj knäna och sätt dig bakåt.",
+      "Sving dem kraftfullt bakåt mellan benen.",
+      "Driv höften framåt och för upp dem till raka armar i en enda rörelse.",
+      "Upprepa."
+    ]
+  },
+  "Double_Kettlebell_Windmill": {
+    "name_en": "Double Kettlebell Windmill",
+    "name_sv": "Windmill med två kettlebells",
+    "instructions_sv": [
+      "Ställ en kettlebell framför främre foten och frivänd och pressa upp en annan med motsatt arm.",
+      "Vrid fötterna 45 grader bort från den övre armen och skjut ut höften.",
+      "Luta dig långsamt ner och ta upp den undre vikten, med blicken på den övre.",
+      "Håll en sekund.",
+      "Res dig och upprepa."
+    ],
+    "warning_sv": "Håll den övre armen låst hela tiden."
+  },
+  "Double_Leg_Butt_Kick": {
+    "name_en": "Double Leg Butt Kick",
+    "name_sv": "Jämfota rumpsparkshopp",
+    "instructions_sv": [
+      "Stå med lätt böjda knän.",
+      "Gör en snabb, kort knäböj och hoppa så högt du kan.",
+      "Försök nudda rumpan med hälarna i luften.",
+      "Landa mjukt med lätt böjda knän."
+    ]
+  },
+  "Downward_Facing_Balance": {
+    "name_en": "Downward Facing Balance",
+    "name_sv": "Balans på pilatesboll",
+    "instructions_sv": [
+      "Ligg på mage på bollen.",
+      "Vandra fram med händerna och lyft benen.",
+      "Sträck ut armar och ben och håll balansen."
+    ]
+  },
+  "Drag_Curl": {
+    "name_en": "Drag Curl",
+    "name_sv": "Drag curl",
+    "instructions_sv": [
+      "Håll en skivstång med underhandsgrepp och armbågarna nära kroppen.",
+      "Andas ut och curla upp medan armbågarna går bakåt och stången följer kroppen.",
+      "Sänk långsamt samma väg.",
+      "Upprepa."
+    ],
+    "warning_sv": "Lyft inte axlarna."
+  },
+  "Drop_Push": {
+    "name_en": "Drop Push",
+    "name_sv": "Drop push-up",
+    "instructions_sv": [
+      "Ställ två låga lådor 60–90 cm isär och stå i armhävningsläge med en hand på varje.",
+      "Tryck ifrån och släpp ner händerna till axelbrett på golvet.",
+      "Dämpa landningen med armarna."
+    ]
+  },
+  "Dumbbell_Alternate_Bicep_Curl": {
+    "name_en": "Dumbbell Alternate Bicep Curl",
+    "name_sv": "Alternerande hantelcurl",
+    "instructions_sv": [
+      "Stå rak med en hantel i varje hand, handflatorna mot låren.",
+      "Andas ut, curla höger hantel och vrid handflatan framåt och upp.",
+      "Håll en sekund.",
+      "Andas in, sänk och vrid tillbaka.",
+      "Gör samma sak med vänster, det är en repetition.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Bench_Press": {
+    "name_en": "Dumbbell Bench Press",
+    "name_sv": "Hantelpress",
+    "instructions_sv": [
+      "Ligg på en plan bänk och för upp hantlarna en i taget med hjälp av låren.",
+      "Håll dem vid bröstets sidor med 90 grader i armbågarna och handflatorna framåt.",
+      "Andas ut och pressa upp.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Bench_Press_with_Neutral_Grip": {
+    "name_en": "Dumbbell Bench Press with Neutral Grip",
+    "name_sv": "Hantelpress med neutralt grepp",
+    "instructions_sv": [
+      "Ligg på en plan bänk med fötterna i golvet och skulderbladen ihop.",
+      "Håll hantlarna rakt upp med handflatorna mot varandra.",
+      "Sänk tills hantlarna når bröstets sidor.",
+      "Gör en paus och pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Clean": {
+    "name_en": "Dumbbell Clean",
+    "name_sv": "Frivändning med hantlar",
+    "instructions_sv": [
+      "Stå axelbrett, fäll och sätt dig tills hantlarna når golvet.",
+      "Hoppa explosivt uppåt och håll armarna raka tills du är helt utsträckt.",
+      "Gå ner i knäböj igen och ta emot hantlarna vid axlarna.",
+      "Res dig upp."
+    ]
+  },
+  "Dumbbell_Floor_Press": {
+    "name_en": "Dumbbell Floor Press",
+    "name_sv": "Golvpress med hantlar",
+    "instructions_sv": [
+      "Ligg på golvet med hantlarna på raka armar.",
+      "Sänk tills överarmarna nuddar golvet.",
+      "Gör en paus.",
+      "Pressa upp och för ihop vikterna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armbågarna nära kroppen ger mer triceps, utåt mer bröst."
+  },
+  "Dumbbell_Flyes": {
+    "name_en": "Dumbbell Flyes",
+    "name_sv": "Hantelflyes",
+    "instructions_sv": [
+      "Ligg på en plan bänk och håll hantlarna rakt upp, handflatorna mot varandra, armarna nästan raka.",
+      "Andas in och för armarna ut i en vid båge tills det sträcker i bröstet.",
+      "Andas ut och för ihop dem samma väg.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armbågarna lätt böjda för att skona bicepssenan."
+  },
+  "Dumbbell_Incline_Row": {
+    "name_en": "Dumbbell Incline Row",
+    "name_sv": "Hantelrodd på lutande bänk",
+    "instructions_sv": [
+      "Ligg med bröstet mot en lutande bänk och en hantel i varje hand, raka armar.",
+      "Dra ihop skulderbladen och ro hantlarna mot sidorna.",
+      "Gör en paus.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Incline_Shoulder_Raise": {
+    "name_en": "Dumbbell Incline Shoulder Raise",
+    "name_sv": "Axelframskjut på lutande bänk med hantlar",
+    "instructions_sv": [
+      "Luta dig bak på en lutande bänk och håll hantlarna ovanför axlarna på raka armar.",
+      "Andas ut och lyft genom att skjuta fram axlarna från bänken.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Lunges": {
+    "name_en": "Dumbbell Lunges",
+    "name_sv": "Utfall med hantlar",
+    "instructions_sv": [
+      "Stå rak med en hantel i varje hand.",
+      "Andas in, kliv fram cirka 60 cm med höger ben och sänk dig med upprätt överkropp.",
+      "Andas ut och tryck dig tillbaka med hälen.",
+      "Gör alla repetitioner och byt ben."
+    ],
+    "warning_sv": "Låt inte knät gå framför tårna."
+  },
+  "Dumbbell_Lying_One-Arm_Rear_Lateral_Raise": {
+    "name_en": "Dumbbell Lying One-Arm Rear Lateral Raise",
+    "name_sv": "Liggande enarms bakre axellyft",
+    "instructions_sv": [
+      "Ligg på mage på en bänk med cirka 15 graders lutning, en hantel i ena handen och den andra om bänkbenet.",
+      "Andas ut och lyft armen ut åt sidan till axelhöjd, lätt böjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Dumbbell_Lying_Pronation": {
+    "name_en": "Dumbbell Lying Pronation",
+    "name_sv": "Liggande utåtrotation med hantel",
+    "instructions_sv": [
+      "Ligg på mage på en plan bänk med överarmen ut från kroppen i axelhöjd och armbågen i 90 grader, underarmen hängande.",
+      "Andas ut och rotera upp underarmen tills den är parallell med golvet.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Dumbbell_Lying_Rear_Lateral_Raise": {
+    "name_en": "Dumbbell Lying Rear Lateral Raise",
+    "name_sv": "Liggande bakre axellyft med hantlar",
+    "instructions_sv": [
+      "Ligg på mage på en bänk med cirka 15 graders lutning, handflatorna mot kroppen.",
+      "Andas ut och lyft armarna ut åt sidorna till axelhöjd, lätt böjda.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Lying_Supination": {
+    "name_en": "Dumbbell Lying Supination",
+    "name_sv": "Sidliggande utåtrotation med hantel",
+    "instructions_sv": [
+      "Ligg på sidan på en bänk med övre överarmen mot kroppen och armbågen i 90 grader framför dig.",
+      "Andas ut och rotera upp underarmen mot taket.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Dumbbell_One-Arm_Shoulder_Press": {
+    "name_en": "Dumbbell One-Arm Shoulder Press",
+    "name_sv": "Enarms hantelpress för axlar",
+    "instructions_sv": [
+      "Sitt med ryggstöd eller stå och för hanteln till axelhöjd med handflatan framåt.",
+      "Andas ut och pressa upp till rak arm.",
+      "Gör en kort paus.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Dumbbell_One-Arm_Triceps_Extension": {
+    "name_en": "Dumbbell One-Arm Triceps Extension",
+    "name_sv": "Enarms tricepsextension med hantel",
+    "instructions_sv": [
+      "Håll hanteln på rak arm ovanför huvudet med lillfingret mot taket.",
+      "Andas in och sänk bakom huvudet med stilla överarm tills triceps sträcks.",
+      "Andas ut och sträck armen.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara underarmen ska röra sig."
+  },
+  "Dumbbell_One-Arm_Upright_Row": {
+    "name_en": "Dumbbell One-Arm Upright Row",
+    "name_sv": "Enarms upright row med hantel",
+    "instructions_sv": [
+      "Stå rak med hanteln vilande mot låret, handflatan mot kroppen.",
+      "Andas ut och dra upp den nära kroppen, med armbågen först, till nästan hakhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Dumbbell_Prone_Incline_Curl": {
+    "name_en": "Dumbbell Prone Incline Curl",
+    "name_sv": "Hantelcurl liggande på mage",
+    "instructions_sv": [
+      "Ligg på mage på en lutande bänk med armarna hängande och handflatorna framåt.",
+      "Andas ut och curla upp med stilla överarmar.",
+      "Sänk till raka armar.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Raise": {
+    "name_en": "Dumbbell Raise",
+    "name_sv": "Upright row med hantlar",
+    "instructions_sv": [
+      "Stå rak med hantlarna vid låren, handflatorna bakåt.",
+      "Andas ut och dra upp dem vid sidorna, med armbågarna först, till nästan hakhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Rear_Lunge": {
+    "name_en": "Dumbbell Rear Lunge",
+    "name_sv": "Bakåtutfall med hantlar",
+    "instructions_sv": [
+      "Stå rak med en hantel i varje hand.",
+      "Andas in, ta ett steg bakåt cirka 60 cm och sänk dig med upprätt överkropp.",
+      "Andas ut och tryck dig tillbaka.",
+      "Byt ben och upprepa."
+    ],
+    "warning_sv": "Låt inte främre knät gå framför tårna."
+  },
+  "Dumbbell_Scaption": {
+    "name_en": "Dumbbell Scaption",
+    "name_sv": "Scaption med hantlar",
+    "instructions_sv": [
+      "Håll lätta hantlar vid sidorna med tummarna uppåt.",
+      "Lyft raka armar framåt, cirka 30 grader ut åt sidan, till parallellt med golvet.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Seated_Box_Jump": {
+    "name_en": "Dumbbell Seated Box Jump",
+    "name_sv": "Sittande lådhopp med hantel",
+    "instructions_sv": [
+      "Ställ en låda en bit från en bänk, sitt vänd mot den med en hantel mot bröstet.",
+      "Sätt fötterna stadigt, luta dig fram och hoppa upp på lådan.",
+      "Landa mjukt på båda fötterna.",
+      "Kliv ner och sätt dig igen."
+    ]
+  },
+  "Dumbbell_Seated_One-Leg_Calf_Raise": {
+    "name_en": "Dumbbell Seated One-Leg Calf Raise",
+    "name_sv": "Sittande enbens vadpress med hantel",
+    "instructions_sv": [
+      "Sitt på en bänk med vänster framfot på en platta och en hantel på låret strax ovanför knät.",
+      "Andas ut och gå upp på tå så högt du kan.",
+      "Håll en sekund.",
+      "Sänk till full stretch.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Dumbbell_Shoulder_Press": {
+    "name_en": "Dumbbell Shoulder Press",
+    "name_sv": "Sittande axelpress med hantlar",
+    "instructions_sv": [
+      "Sitt med ryggstöd och för upp hantlarna till axelhöjd med hjälp av låren, handflatorna framåt.",
+      "Andas ut och pressa upp tills hantlarna möts.",
+      "Gör en kort paus.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Dumbbell_Shrug": {
+    "name_en": "Dumbbell Shrug",
+    "name_sv": "Shrugs med hantlar",
+    "instructions_sv": [
+      "Stå rak med en hantel i varje hand längs sidorna.",
+      "Andas ut och dra upp axlarna så högt du kan.",
+      "Håll en sekund och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armarna hålls raka, bara axlarna rör sig."
   }
 }
