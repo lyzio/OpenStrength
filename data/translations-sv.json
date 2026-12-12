@@ -1641,5 +1641,371 @@
       "Håll 10–20 sekunder.",
       "Stå längre bort för mer stretch."
     ]
+  },
+  "Calf_Stretch_Hands_Against_Wall": {
+    "name_en": "Calf Stretch Hands Against Wall",
+    "name_sv": "Vadstretch med händer mot vägg",
+    "instructions_sv": [
+      "Stå en bit från en vägg med ena foten framför den andra.",
+      "Luta dig fram och stöd händerna mot väggen med häl, höft och huvud i en linje.",
+      "Håll hälen i golvet.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Calves-SMR": {
+    "name_en": "Calves-SMR",
+    "name_sv": "Foam rolling vader",
+    "instructions_sv": [
+      "Sitt på golvet med en foam roller under ena underbenet, andra benet ovanpå eller i golvet.",
+      "Stöd på händerna och lyft höften.",
+      "Rulla från under knät till ovanför ankeln.",
+      "Stanna 10–30 sekunder på ömma punkter.",
+      "Byt ben."
+    ]
+  },
+  "Car_Deadlift": {
+    "name_en": "Car Deadlift",
+    "name_sv": "Billyft (marklyft)",
+    "instructions_sv": [
+      "Ställ dig höftbrett mellan handtagen, längre bak om du är stark i marklyft.",
+      "Fäll och greppa, andas in och sänk höften.",
+      "Håll bröstet uppe och ryggen svankad.",
+      "Tryck ifrån med hälarna, dra ihop skulderbladen och för fram höften.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Car_Drivers": {
+    "name_en": "Car Drivers",
+    "name_sv": "Rattvridningar med viktskiva",
+    "instructions_sv": [
+      "Håll en viktskiva som en ratt med raka armar framför dig.",
+      "Vrid skivan så långt åt ena sidan du kan.",
+      "Vrid tillbaka hela vägen åt andra sidan.",
+      "Upprepa."
+    ]
+  },
+  "Carioca_Quick_Step": {
+    "name_en": "Carioca Quick Step",
+    "name_sv": "Carioca quick step",
+    "instructions_sv": [
+      "Stå med fötterna lite isär och armarna i atletisk position.",
+      "Kliv snabbt med höger fot bakom den andra och dra upp knät rakt.",
+      "Ta hjälp av armarna.",
+      "Fortsätt röra dig i sidled med blicken framåt och fötterna raka."
+    ]
+  },
+  "Cat_Stretch": {
+    "name_en": "Cat Stretch",
+    "name_sv": "Kattstretch",
+    "instructions_sv": [
+      "Stå på händer och knän.",
+      "Dra in magen, runda hela ryggen och låt huvudet hänga.",
+      "Håll i 15 sekunder."
+    ]
+  },
+  "Catch_and_Overhead_Throw": {
+    "name_en": "Catch and Overhead Throw",
+    "name_sv": "Fånga och kasta över huvudet",
+    "instructions_sv": [
+      "Stå vänd mot en vägg eller partner med bollen bakom huvudet i båda händer.",
+      "Kasta kraftfullt framåt och följ med i rörelsen.",
+      "Ta emot returen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Mot vägg: stå nära nog att få returen och sikta lite högre."
+  },
+  "Chain_Handle_Extension": {
+    "name_en": "Chain Handle Extension",
+    "name_sv": "Tricepsextension med kedjor",
+    "instructions_sv": [
+      "Fäst mitten av kedjorna i två kabelhandtag och ligg på en plan bänk med armbågarna mot taket.",
+      "Sträck armarna med stilla överarmar och handflatorna mot fötterna.",
+      "Gör en paus.",
+      "Återgå.",
+      "Upprepa."
+    ]
+  },
+  "Chain_Press": {
+    "name_en": "Chain Press",
+    "name_sv": "Kedjepress",
+    "instructions_sv": [
+      "Fäst kedjorna i kabelhandtag och ligg på en plan bänk som vid hantelpress.",
+      "Sänk tills armbågarna är i 90 grader och en del av kedjan vilar på golvet.",
+      "Pressa upp till raka armar.",
+      "Upprepa."
+    ]
+  },
+  "Chair_Leg_Extended_Stretch": {
+    "name_en": "Chair Leg Extended Stretch",
+    "name_sv": "Benstretch på stol",
+    "instructions_sv": [
+      "Sitt upprätt och håll i stolens sidor.",
+      "Lyft ena benet rakt med vinklad fot.",
+      "För det långsamt utåt så långt du kan, tillbaka till mitten och ner.",
+      "Byt ben."
+    ]
+  },
+  "Chair_Lower_Back_Stretch": {
+    "name_en": "Chair Lower Back Stretch",
+    "name_sv": "Ländryggsstretch på stol",
+    "instructions_sv": [
+      "Sitt upprätt på en stol.",
+      "Böj åt ena sidan med armen över huvudet, håll i stolen med andra handen.",
+      "Håll i 10 sekunder och byt sida."
+    ]
+  },
+  "Chair_Squat": {
+    "name_en": "Chair Squat",
+    "name_sv": "Knäböj i multipress",
+    "instructions_sv": [
+      "Ställ stången efter din längd och lägg den på övre ryggen.",
+      "Lossa den och flytta fötterna cirka 45 cm framför stången, axelbrett med tårna lätt utåt.",
+      "Sänk långsamt tills knävinkeln är under 90 grader.",
+      "Andas ut och tryck upp med hälarna.",
+      "Upprepa."
+    ]
+  },
+  "Chair_Upper_Body_Stretch": {
+    "name_en": "Chair Upper Body Stretch",
+    "name_sv": "Överkroppsstretch på stol",
+    "instructions_sv": [
+      "Sitt på stolskanten och greppa ryggstödet.",
+      "Sträck armarna och för överkroppen framåt med rak rygg tills det sträcker.",
+      "Håll 20–30 sekunder."
+    ]
+  },
+  "Chest_And_Front_Of_Shoulder_Stretch": {
+    "name_en": "Chest And Front Of Shoulder Stretch",
+    "name_sv": "Stretch för bröst och främre axlar",
+    "instructions_sv": [
+      "Stå med benen ihop och håll en pinne lite bredare än axelbrett, handflatorna nedåt.",
+      "Lyft den försiktigt upp och bakom huvudet."
+    ]
+  },
+  "Chest_Push_from_3_point_stance": {
+    "name_en": "Chest Push from 3 point stance",
+    "name_sv": "Bröststöt från tre stödpunkter",
+    "instructions_sv": [
+      "Sitt i huk med plan rygg och ena handen i marken, medicinbollen framför dig.",
+      "Ta första steget och dra bollen till bröstet.",
+      "Ta andra steget och stöt bollen framåt så hårt du kan."
+    ]
+  },
+  "Chest_Push_multiple_response": {
+    "name_en": "Chest Push (multiple response)",
+    "name_sv": "Upprepade bröststötar på knä",
+    "instructions_sv": [
+      "Stå på knä mot en vägg eller partner med bollen mot bröstet.",
+      "Driv höften framåt och stöt bollen så hårt du kan.",
+      "Fall framåt och ta emot dig med händerna.",
+      "Res dig direkt och upprepa."
+    ]
+  },
+  "Chest_Push_single_response": {
+    "name_en": "Chest Push (single response)",
+    "name_sv": "Bröststöt på knä",
+    "instructions_sv": [
+      "Stå på knä med medicinbollen mot bröstet.",
+      "Driv höften framåt och stöt bollen så långt du kan.",
+      "Fall framåt och ta emot dig med händerna."
+    ]
+  },
+  "Chest_Push_with_Run_Release": {
+    "name_en": "Chest Push with Run Release",
+    "name_sv": "Bröststöt med löpning",
+    "instructions_sv": [
+      "Stå atletiskt med bollen vid benen.",
+      "Ta ett steg och dra bollen till bröstet.",
+      "Ta nästa steg, stöt bollen framåt och spurta direkt cirka 10 meter."
+    ]
+  },
+  "Chest_Stretch_on_Stability_Ball": {
+    "name_en": "Chest Stretch on Stability Ball",
+    "name_sv": "Bröststretch på pilatesboll",
+    "instructions_sv": [
+      "Stå på alla fyra bredvid bollen och lägg armbågen på den, ut åt sidan.",
+      "Sänk överkroppen mot golvet.",
+      "Håll 20–30 sekunder och byt arm."
+    ]
+  },
+  "Childs_Pose": {
+    "name_en": "Child's Pose",
+    "name_sv": "Barnets position",
+    "instructions_sv": [
+      "Stå på alla fyra och vandra fram med händerna.",
+      "Sätt dig bak mot hälarna och låt armarna följa med.",
+      "Lägg händerna vid fötterna, vila pannan i golvet och andas in i ryggen."
+    ],
+    "warning_sv": "Undvik ställningen om du har knäproblem."
+  },
+  "Chin-Up": {
+    "name_en": "Chin-Up",
+    "name_sv": "Chins, underhandsgrepp",
+    "instructions_sv": [
+      "Greppa räckstången smalare än axelbrett med handflatorna mot dig.",
+      "Häng med raka armar, svanka lätt och skjut fram bröstet.",
+      "Andas ut och dra dig upp tills huvudet är i höjd med stången, armbågarna nära kroppen.",
+      "Håll en sekund.",
+      "Andas in och sänk till raka armar.",
+      "Upprepa."
+    ]
+  },
+  "Chin_To_Chest_Stretch": {
+    "name_en": "Chin To Chest Stretch",
+    "name_sv": "Nackstretch haka mot bröst",
+    "instructions_sv": [
+      "Sitt på golvet med händerna knäppta bakom huvudet och armbågarna framåt.",
+      "Dra långsamt huvudet mot bröstet.",
+      "Håll 20–30 sekunder."
+    ]
+  },
+  "Circus_Bell": {
+    "name_en": "Circus Bell",
+    "name_sv": "Cirkushantel",
+    "instructions_sv": [
+      "Ha den stora hanteln mellan fötterna och greppa handtaget med båda händerna.",
+      "Frivänd den till axeln, ena vikten bakom axeln, och släpp med den extra handen.",
+      "Gör en kort knäböj och driv upp vikten med en arm, lätt lutad bort från den.",
+      "Sänk kontrollerat."
+    ],
+    "warning_sv": "Kör helst på tjock gummimatta."
+  },
+  "Clean": {
+    "name_en": "Clean",
+    "name_sv": "Frivändning (clean)",
+    "instructions_sv": [
+      "Stå med stången nära skenbenen och greppa strax utanför benen.",
+      "Sänk höften med rak rygg, bröstet upp och axlarna strax framför stången.",
+      "Tryck ifrån med hälarna med raka armar tills stången passerat knäna.",
+      "Sträck höft, knän och vrister explosivt som i ett hopp.",
+      "Dra upp axlarna och vig dig snabbt under stången.",
+      "Ta emot den på axlarna i frontböj.",
+      "Res dig upp."
+    ]
+  },
+  "Clean_Deadlift": {
+    "name_en": "Clean Deadlift",
+    "name_sv": "Frivändningsmarklyft",
+    "instructions_sv": [
+      "Stå med fötterna under höften, lätt utåt, och stången nära skenbenen.",
+      "Greppa axelbrett och gå ner med sträckt rygg och axlarna framför stången.",
+      "Tryck ifrån med hälarna med samma ryggvinkel och knäna utåt.",
+      "Efter knäna för du fram höften tills du står rakt."
+    ]
+  },
+  "Clean_Pull": {
+    "name_en": "Clean Pull",
+    "name_sv": "Frivändningsdrag",
+    "instructions_sv": [
+      "Stå med stången nära skenbenen och greppa strax utanför benen.",
+      "Håll rak rygg och bröstet uppe.",
+      "Tryck ifrån med hälarna med raka armar tills stången passerat knäna.",
+      "Sträck höft, knän och vrister explosivt och kort.",
+      "Sänk tillbaka."
+    ]
+  },
+  "Clean_Shrug": {
+    "name_en": "Clean Shrug",
+    "name_sv": "Frivändningsshrugs",
+    "instructions_sv": [
+      "Håll stången i mitten av låren, axelbrett med överhandsgrepp.",
+      "Stå rakt, lätt framåtlutad.",
+      "Dra axlarna mot öronen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Lasta inte så tungt att rörelsen blir långsam."
+  },
+  "Clean_and_Jerk": {
+    "name_en": "Clean and Jerk",
+    "name_sv": "Stöt (clean and jerk)",
+    "instructions_sv": [
+      "Greppa stången strax utanför benen med rak rygg och bröstet uppe.",
+      "Dra upp förbi knäna och sträck sedan höft, knän och vrister explosivt.",
+      "Vig dig under stången och ta emot den på axlarna i frontböj.",
+      "Res dig.",
+      "Gör en kort, rak knäböj och driv stången uppåt.",
+      "Hoppa isär fötterna fram och bak och ta emot på raka armar.",
+      "Samla fötterna."
+    ]
+  },
+  "Clean_and_Press": {
+    "name_en": "Clean and Press",
+    "name_sv": "Frivändning och press",
+    "instructions_sv": [
+      "Stå axelbrett och greppa stången något bredare, med plan rygg och stången nära skenbenen.",
+      "Dra upp med benen och håll stången nära kroppen.",
+      "Sträck höft, knän och vrister explosivt och dra upp axlarna.",
+      "Vig dig under och ta emot stången på axlarna.",
+      "Res dig.",
+      "Andas ut och pressa upp utan att flytta fötterna.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Clean_from_Blocks": {
+    "name_en": "Clean from Blocks",
+    "name_sv": "Frivändning från block",
+    "instructions_sv": [
+      "Lägg stången på block och greppa strax utanför benen med rak rygg.",
+      "Tryck ifrån med hälarna med raka armar.",
+      "Sträck ut helt, dra upp axlarna och vig dig under stången.",
+      "Ta emot den på axlarna i frontböj.",
+      "Res dig.",
+      "Lägg tillbaka stången på blocken."
+    ]
+  },
+  "Clock_Push-Up": {
+    "name_en": "Clock Push-Up",
+    "name_sv": "Klockarmhävning",
+    "instructions_sv": [
+      "Stå i armhävningsläge med händerna axelbrett och rak kropp.",
+      "Sänk bröstet mot golvet.",
+      "Tryck explosivt ifrån så att du lättar och förflyttar dig cirka 30–45 cm åt sidan och vrider cirka 30 grader.",
+      "Fortsätt tills du gått ett helt varv."
+    ]
+  },
+  "Close-Grip_Barbell_Bench_Press": {
+    "name_en": "Close-Grip Barbell Bench Press",
+    "name_sv": "Smal bänkpress",
+    "instructions_sv": [
+      "Ligg på en plan bänk och greppa ungefär axelbrett.",
+      "Andas in och sänk långsamt till mitten av bröstet med armbågarna nära kroppen.",
+      "Håll en sekund.",
+      "Andas ut och pressa upp med triceps.",
+      "Upprepa och lägg tillbaka stången."
+    ]
+  },
+  "Close-Grip_Dumbbell_Press": {
+    "name_en": "Close-Grip Dumbbell Press",
+    "name_sv": "Smal hantelpress",
+    "instructions_sv": [
+      "Ligg tvärs över en bänk med bara axlarna på och fötterna i golvet.",
+      "Håll en hantel med båda händerna rakt över bröstet.",
+      "Sänk den mot bröstet.",
+      "Sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Se till att hanteln sitter säkert."
+  },
+  "Close-Grip_EZ-Bar_Curl_with_Band": {
+    "name_en": "Close-Grip EZ-Bar Curl with Band",
+    "name_sv": "Smal EZ-curl med gummiband",
+    "instructions_sv": [
+      "Fäst band i stångens ändar och stå på mitten av bandet.",
+      "Ta ett smalt underhandsgrepp med armbågarna nära kroppen.",
+      "Andas ut och curla upp till axelhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Close-Grip_EZ-Bar_Press": {
+    "name_en": "Close-Grip EZ-Bar Press",
+    "name_sv": "Smal press med EZ-stång",
+    "instructions_sv": [
+      "Ligg på en plan bänk och håll EZ-stången smalt med raka armar och armbågarna inåt.",
+      "Andas in och sänk till nedre bröstet.",
+      "Andas ut och pressa upp med triceps.",
+      "Upprepa."
+    ]
   }
 }
