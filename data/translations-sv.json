@@ -5793,5 +5793,385 @@
       "Släpp den framåt och fånga handtaget med båda händerna.",
       "Sänk och upprepa."
     ]
+  },
+  "Otis-Up": {
+    "name_en": "Otis-Up",
+    "name_sv": "Otis-up",
+    "instructions_sv": [
+      "Ligg på rygg med förankrade fötter, böjda knän och en vikt mot bröstet.",
+      "Res överkroppen från golvet.",
+      "Pressa samtidigt upp vikten över huvudet.",
+      "För tillbaka vikten till bröstet och sänk nästan till golvet.",
+      "Upprepa."
+    ]
+  },
+  "Overhead_Cable_Curl": {
+    "name_en": "Overhead Cable Curl",
+    "name_sv": "Curl i höga trissor med raka armar åt sidorna",
+    "instructions_sv": [
+      "Ställ lika vikt och trissorna ovanför axelhöjd.",
+      "Stå mitt emellan och greppa handtagen underifrån med armarna parallella med golvet.",
+      "Andas ut och curla tills underarmar och biceps möts.",
+      "Andas in och sträck ut.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Overhead_Lat": {
+    "name_en": "Overhead Lat",
+    "name_sv": "Latsstretch med partner",
+    "instructions_sv": [
+      "Sitt upprätt med en partner bakom, ena armen rakt upp och böjd mot ryggen.",
+      "Försök föra överarmen mot sidan i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern trycka försiktigt på triceps.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Overhead_Slam": {
+    "name_en": "Overhead Slam",
+    "name_sv": "Overhead slam",
+    "instructions_sv": [
+      "Stå axelbrett med en medicinboll i båda händerna.",
+      "Lyft den över huvudet och sträck ut hela kroppen.",
+      "Kasta den i golvet framför dig så hårt du kan.",
+      "Fånga studsen och upprepa."
+    ]
+  },
+  "Overhead_Squat": {
+    "name_en": "Overhead Squat",
+    "name_sv": "Overhead squat",
+    "instructions_sv": [
+      "Greppa stången brett och få upp den på raka armar strax bakom huvudet.",
+      "Stå bredare än axelbrett med skulderbladen ihop.",
+      "Andas in och sänk tills låren är parallella med golvet.",
+      "Andas ut och res dig.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll ryggen rak och armarna sträckta över huvudet hela tiden."
+  },
+  "Overhead_Stretch": {
+    "name_en": "Overhead Stretch",
+    "name_sv": "Stretch över huvudet",
+    "instructions_sv": [
+      "Stå rakt, fläta fingrarna och vänd handflatorna mot taket.",
+      "Sträck armarna uppåt med axlarna nere.",
+      "Dra svanskotan nedåt och håll bålen stabil."
+    ]
+  },
+  "Overhead_Triceps": {
+    "name_en": "Overhead Triceps",
+    "name_sv": "Tricepsstretch med partner",
+    "instructions_sv": [
+      "Sitt upprätt med en partner bakom, ena armen rakt upp och böjd mot ryggen.",
+      "Försök sträcka armen i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern trycka försiktigt på handleden.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Pallof_Press": {
+    "name_en": "Pallof Press",
+    "name_sv": "Pallof press",
+    "instructions_sv": [
+      "Stå med sidan mot en trissa i axelhöjd och håll handtaget med båda händerna mot bröstet.",
+      "Stå höftbrett med lätt böjda knän, en armlängd från trissan.",
+      "Spänn bålen och pressa ut armarna.",
+      "Håll några sekunder och för tillbaka.",
+      "Gör lika på andra sidan."
+    ]
+  },
+  "Pallof_Press_With_Rotation": {
+    "name_en": "Pallof Press With Rotation",
+    "name_sv": "Pallof press med rotation",
+    "instructions_sv": [
+      "Stå med sidan mot en trissa i axelhöjd och dra in handtaget till bröstet med båda händerna.",
+      "Pressa ut armarna med spänd bål.",
+      "Rotera överkroppen ett kvarts varv bort från trissan med stilla höft.",
+      "Återgå och för händerna till bröstet.",
+      "Upprepa tills du inte orkar mer och byt sida."
+    ]
+  },
+  "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench": {
+    "name_en": "Palms-Down Dumbbell Wrist Curl Over A Bench",
+    "name_sv": "Handledscurl med hantlar över bänk, handflatorna ned",
+    "instructions_sv": [
+      "Stå på knä vid en bänk och vila underarmarna på den med överhandsgrepp, handlederna utanför kanten.",
+      "Andas ut och lyft handlederna.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Underarmarna ska ligga stilla."
+  },
+  "Palms-Down_Wrist_Curl_Over_A_Bench": {
+    "name_en": "Palms-Down Wrist Curl Over A Bench",
+    "name_sv": "Handledscurl med skivstång över bänk, handflatorna ned",
+    "instructions_sv": [
+      "Stå på knä vid en bänk och vila underarmarna på den med överhandsgrepp, handlederna utanför kanten.",
+      "Andas ut och lyft handlederna.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Underarmarna ska ligga stilla."
+  },
+  "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench": {
+    "name_en": "Palms-Up Barbell Wrist Curl Over A Bench",
+    "name_sv": "Handledscurl med skivstång över bänk, handflatorna upp",
+    "instructions_sv": [
+      "Stå på knä vid en bänk och vila underarmarna på den med underhandsgrepp, handlederna utanför kanten.",
+      "Andas ut och curla upp handlederna.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Underarmarna ska ligga stilla."
+  },
+  "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench": {
+    "name_en": "Palms-Up Dumbbell Wrist Curl Over A Bench",
+    "name_sv": "Handledscurl med hantlar över bänk, handflatorna upp",
+    "instructions_sv": [
+      "Stå på knä vid en bänk och vila underarmarna på den med underhandsgrepp, handlederna utanför kanten.",
+      "Andas ut och curla upp handlederna.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Underarmarna ska ligga stilla."
+  },
+  "Parallel_Bar_Dip": {
+    "name_en": "Parallel Bar Dip",
+    "name_sv": "Dips i räcke",
+    "instructions_sv": [
+      "Stå mellan två stänger, ta ett litet hopp upp till raka armar.",
+      "Böj armbågarna och sänk tills de passerar 90 grader.",
+      "Pressa upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte och håll god hållning."
+  },
+  "Pelvic_Tilt_Into_Bridge": {
+    "name_en": "Pelvic Tilt Into Bridge",
+    "name_sv": "Bäckentippning till brygga",
+    "instructions_sv": [
+      "Ligg på rygg med hälarna under knäna.",
+      "Lyft bara svanskotan så att ländryggen sträcks.",
+      "Dra in magen.",
+      "Lyft hela ryggen utom nacken till en brygga."
+    ]
+  },
+  "Peroneals-SMR": {
+    "name_en": "Peroneals-SMR",
+    "name_sv": "Foam rolling utsida underben",
+    "instructions_sv": [
+      "Ligg på sidan på underarmen med utsidan av underbenet på en foam roller.",
+      "Lyft höften.",
+      "Rulla från under knät till ovanför ankeln.",
+      "Stanna 10–30 sekunder på ömma punkter.",
+      "Byt ben."
+    ]
+  },
+  "Peroneals_Stretch": {
+    "name_en": "Peroneals Stretch",
+    "name_sv": "Stretch för utsida underben",
+    "instructions_sv": [
+      "Sitt med ett band runt ena foten och benet rakt, hälen ovanför golvet.",
+      "Dra så att fotens insida vinklas mot dig.",
+      "Håll 10–20 sekunder och byt ben."
+    ]
+  },
+  "Physioball_Hip_Bridge": {
+    "name_en": "Physioball Hip Bridge",
+    "name_sv": "Höftlyft på pilatesboll",
+    "instructions_sv": [
+      "Ligg med övre ryggen på bollen och fötterna i golvet, minst höftbrett.",
+      "Lyft höften med säte och baksida lår.",
+      "Gör en paus och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Pin_Presses": {
+    "name_en": "Pin Presses",
+    "name_sv": "Pin press",
+    "instructions_sv": [
+      "Ställ bänken i en ställning och pinnarna där rörelsen ska börja, med stången på dem.",
+      "Ligg med svankad rygg, skulderbladen ihop och fötterna under dig.",
+      "Pressa explosivt upp till raka armar med armbågarna nära kroppen.",
+      "Sänk tillbaka till pinnarna.",
+      "Gör en paus och upprepa."
+    ],
+    "warning_sv": "Håll stång, handled och armbåge i linje."
+  },
+  "Piriformis-SMR": {
+    "name_en": "Piriformis-SMR",
+    "name_sv": "Foam rolling piriformis",
+    "instructions_sv": [
+      "Sitt på en foam roller och lägg ena ankeln över andra knät.",
+      "Flytta vikten mot det korsade benets sida och rulla över sätet.",
+      "Dra gärna knät mot bröstet.",
+      "Håll 10–30 sekunder och byt sida."
+    ]
+  },
+  "Plate_Pinch": {
+    "name_en": "Plate Pinch",
+    "name_sv": "Plate pinch",
+    "instructions_sv": [
+      "Lägg ihop två viktskivor med de släta sidorna utåt.",
+      "Nyp ihop dem med fingrarna på ena sidan och tummen på andra.",
+      "Håll så länge du kan.",
+      "Byt hand och upprepa."
+    ],
+    "warning_sv": "Se upp så att skivorna inte faller på fötterna."
+  },
+  "Plate_Twist": {
+    "name_en": "Plate Twist",
+    "name_sv": "Plate twist",
+    "instructions_sv": [
+      "Sitt på golvet, lätt bakåtlutad, med en viktskiva framför magen.",
+      "Korsa anklarna och lyft benen med lätt böjda knän.",
+      "Andas ut och nudda golvet med skivan på vänster sida.",
+      "Andas in, tillbaka och gör samma åt höger.",
+      "Upprepa."
+    ],
+    "warning_sv": "Rör dig långsamt. Ryck kan skada ryggen."
+  },
+  "Platform_Hamstring_Slides": {
+    "name_en": "Platform Hamstring Slides",
+    "name_sv": "Baksida lår-glid på golv",
+    "instructions_sv": [
+      "Ligg på rygg på ett slätt golv med en handduk under ena hälen.",
+      "Böj knät och dra hälen mot dig längs golvet, andra benet rakt.",
+      "Glid tillbaka.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Plie_Dumbbell_Squat": {
+    "name_en": "Plie Dumbbell Squat",
+    "name_sv": "Plié-knäböj med hantel",
+    "instructions_sv": [
+      "Håll en hantel i ena änden med båda händerna.",
+      "Stå brett med tårna utåt.",
+      "Andas in och sänk tills låren är parallella med golvet.",
+      "Andas ut och tryck upp med hälarna.",
+      "Upprepa."
+    ]
+  },
+  "Plyo_Kettlebell_Pushups": {
+    "name_en": "Plyo Kettlebell Pushups",
+    "name_sv": "Plyometrisk armhävning med kettlebell",
+    "instructions_sv": [
+      "Stå i armhävningsläge med en hand på golvet och en på en kettlebell.",
+      "Sänk dig så lågt du kan med rak rygg.",
+      "Tryck explosivt över till andra sidan och byt hand på kettlebellen.",
+      "Upprepa fram och tillbaka."
+    ]
+  },
+  "Plyo_Push-up": {
+    "name_en": "Plyo Push-up",
+    "name_sv": "Plyometrisk armhävning",
+    "instructions_sv": [
+      "Stå i armhävningsläge med händerna axelbrett.",
+      "Sänk bröstet mot golvet.",
+      "Tryck ifrån så snabbt att händerna lämnar golvet.",
+      "Upprepa, gärna med handklapp för högre svårighet."
+    ]
+  },
+  "Posterior_Tibialis_Stretch": {
+    "name_en": "Posterior Tibialis Stretch",
+    "name_sv": "Stretch för insida underben",
+    "instructions_sv": [
+      "Sitt med ett band runt ena foten och benet rakt, hälen ovanför golvet.",
+      "Dra så att fotens utsida vinklas mot dig.",
+      "Håll 10–20 sekunder och byt ben."
+    ]
+  },
+  "Power_Clean": {
+    "name_en": "Power Clean",
+    "name_sv": "Power clean",
+    "instructions_sv": [
+      "Stå lite bredare än axelbrett och greppa utanför knäna, med stången nära skenbenen.",
+      "Håll bröstet upp och ryggen plan eller lätt svankad.",
+      "Lyft med höft och knän utan att rumpan går upp före axlarna.",
+      "Efter knäna för du höften framåt.",
+      "Sträck explosivt upp på tå och dra upp axlarna.",
+      "Dra dig under stången, för armbågarna runt och ta emot den på axlarna i kvartsböj.",
+      "Res dig och sänk kontrollerat."
+    ],
+    "warning_sv": "Håll stången nära kroppen och armarna raka så länge du kan."
+  },
+  "Power_Clean_from_Blocks": {
+    "name_en": "Power Clean from Blocks",
+    "name_sv": "Power clean från block",
+    "instructions_sv": [
+      "Lägg stången på lådor och greppa strax utanför benen med rak rygg.",
+      "Tryck ifrån med hälarna med raka armar.",
+      "Vid mitten av låren sträcker du explosivt höft, knän och vrister.",
+      "Dra upp axlarna och dig under stången.",
+      "Ta emot den på axlarna.",
+      "Res dig och lägg tillbaka på lådorna."
+    ]
+  },
+  "Power_Jerk": {
+    "name_en": "Power Jerk",
+    "name_sv": "Power jerk",
+    "instructions_sv": [
+      "Stå med stången på främre axlarna och fötterna under höften.",
+      "Gör en kort, rak knäböj.",
+      "Vänd explosivt och driv stången uppåt, och flytta huvudet ur vägen.",
+      "Sätt ner fötterna lite bredare med böjda knän och ta emot på raka armar.",
+      "Res dig."
+    ]
+  },
+  "Power_Partials": {
+    "name_en": "Power Partials",
+    "name_sv": "Power partials",
+    "instructions_sv": [
+      "Stå axelbrett med en hantel i varje hand, handflatorna mot kroppen.",
+      "Andas ut och lyft raka armar ut åt sidorna till axelhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll lillfingret lite högre så att axlarna jobbar."
+  },
+  "Power_Snatch": {
+    "name_en": "Power Snatch",
+    "name_sv": "Power snatch",
+    "instructions_sv": [
+      "Greppa brett med stången nära skenbenen, fötterna under höften, bröstet upp.",
+      "Dra upp med hälarna i golvet och samma ryggvinkel till förbi knäna.",
+      "Sträck explosivt höft, knän och vrister och dra upp axlarna.",
+      "Dra dig under stången och ta emot den på raka armar i halv knäböj.",
+      "Res dig."
+    ]
+  },
+  "Power_Snatch_from_Blocks": {
+    "name_en": "Power Snatch from Blocks",
+    "name_sv": "Power snatch från block",
+    "instructions_sv": [
+      "Lägg stången på block och greppa brett med bröstet upp och armbågarna utåt.",
+      "Lyft genom att trycka med hälarna.",
+      "Sträck explosivt höft, knän och vrister och dra upp axlarna.",
+      "Dra dig under stången och ta emot den på raka armar ovanför djup knäböj.",
+      "Res dig.",
+      "Lägg försiktigt tillbaka."
+    ]
+  },
+  "Power_Stairs": {
+    "name_en": "Power Stairs",
+    "name_sv": "Power stairs",
+    "instructions_sv": [
+      "Stå brett vid redskapet, till exempel ett däck eller en låda, och greppa det med båda händerna.",
+      "Tryck ifrån med hälarna och res dig med huvud och bröst högt.",
+      "Luta dig bakåt och sving upp det på trappsteget, ta gärna hjälp av benen.",
+      "Gör 3–5 steg och fortsätt med tyngre vikt."
+    ]
+  },
+  "Preacher_Curl": {
+    "name_en": "Preacher Curl",
+    "name_sv": "Preacher curl",
+    "instructions_sv": [
+      "Sitt vid en preacherbänk och greppa EZ-stången i det inre greppet.",
+      "Lägg överarmarna mot dynan med stången i axelhöjd.",
+      "Andas in och sänk till raka armar.",
+      "Andas ut och curla upp.",
+      "Håll en sekund.",
+      "Upprepa."
+    ]
   }
 }
