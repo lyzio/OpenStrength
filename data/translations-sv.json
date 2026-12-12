@@ -2791,5 +2791,440 @@
       "Upprepa."
     ],
     "warning_sv": "Armarna hålls raka, bara axlarna rör sig."
+  },
+  "Dumbbell_Side_Bend": {
+    "name_en": "Dumbbell Side Bend",
+    "name_sv": "Sidoböj med hantel",
+    "instructions_sv": [
+      "Stå axelbrett med en hantel i vänster hand och höger hand i midjan.",
+      "Andas in och böj i midjan åt höger så långt du kan.",
+      "Håll en sekund och res dig medan du andas ut.",
+      "Böj sedan åt vänster.",
+      "Upprepa och byt hand."
+    ],
+    "warning_sv": "Håll ryggen rak och resten av kroppen stilla."
+  },
+  "Dumbbell_Squat": {
+    "name_en": "Dumbbell Squat",
+    "name_sv": "Knäböj med hantlar",
+    "instructions_sv": [
+      "Stå axelbrett med tårna lätt utåt och en hantel i varje hand.",
+      "Håll blicken framåt och ryggen rak.",
+      "Sänk dig tills låren är parallella med golvet.",
+      "Andas ut och res dig med tryck från hälarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna ska inte gå förbi tårna."
+  },
+  "Dumbbell_Squat_To_A_Bench": {
+    "name_en": "Dumbbell Squat To A Bench",
+    "name_sv": "Knäböj till bänk med hantlar",
+    "instructions_sv": [
+      "Stå axelbrett med en bänk bakom dig och en hantel i varje hand.",
+      "Håll blicken framåt och ryggen rak.",
+      "Andas in och sänk dig tills du nuddar bänken.",
+      "Andas ut och res dig med tryck från hälarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna ska inte gå förbi tårna."
+  },
+  "Dumbbell_Step_Ups": {
+    "name_en": "Dumbbell Step Ups",
+    "name_sv": "Step up med hantlar",
+    "instructions_sv": [
+      "Stå framför en upphöjning med en hantel i varje hand.",
+      "Sätt upp höger fot.",
+      "Andas ut och kliv upp med tryck från hälen, sätt upp även vänster fot.",
+      "Andas in och kliv ner med vänster först.",
+      "Gör alla repetitioner och byt ben."
+    ]
+  },
+  "Dumbbell_Tricep_Extension_-Pronated_Grip": {
+    "name_en": "Dumbbell Tricep Extension -Pronated Grip",
+    "name_sv": "Tricepsextension med hantlar, pronerat grepp",
+    "instructions_sv": [
+      "Ligg på en plan bänk med hantlarna rakt ovanför axlarna, handflatorna framåt.",
+      "Andas in och sänk långsamt mot öronen.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och armbågarna inåt."
+  },
+  "Dynamic_Back_Stretch": {
+    "name_en": "Dynamic Back Stretch",
+    "name_sv": "Dynamisk ryggstretch",
+    "instructions_sv": [
+      "Stå axelbrett.",
+      "Sving raka armar framåt och uppåt 5–10 gånger.",
+      "Öka rörelsen varje gång tills armarna är över huvudet."
+    ]
+  },
+  "Dynamic_Chest_Stretch": {
+    "name_en": "Dynamic Chest Stretch",
+    "name_sv": "Dynamisk bröststretch",
+    "instructions_sv": [
+      "Stå med händerna ihop och armarna sträckta framåt.",
+      "För raka armar snabbt bakåt så långt du kan och in igen, som en överdriven klapp.",
+      "Gör 5–10 gånger med ökande fart."
+    ]
+  },
+  "EZ-Bar_Curl": {
+    "name_en": "EZ-Bar Curl",
+    "name_sv": "EZ-stångscurl",
+    "instructions_sv": [
+      "Stå rak och håll EZ-stången i det yttre greppet med armbågarna nära kroppen.",
+      "Andas ut och curla upp med stilla överarmar.",
+      "Håll kort och krama åt biceps.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "EZ-Bar_Skullcrusher": {
+    "name_en": "EZ-Bar Skullcrusher",
+    "name_sv": "Skull crusher med EZ-stång",
+    "instructions_sv": [
+      "Ligg på en bänk och håll EZ-stången smalt med raka armar och armbågarna inåt.",
+      "Andas in och sänk till strax ovanför pannan.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla."
+  },
+  "Elbow_Circles": {
+    "name_en": "Elbow Circles",
+    "name_sv": "Armbågscirklar",
+    "instructions_sv": [
+      "Sitt eller stå med händerna på axlarna och armbågarna utåt i axelhöjd.",
+      "Rita långsamt cirklar med armbågarna.",
+      "Andas ut i början av cirkeln och in i slutet."
+    ]
+  },
+  "Elbow_to_Knee": {
+    "name_en": "Elbow to Knee",
+    "name_sv": "Armbåge mot knä",
+    "instructions_sv": [
+      "Ligg på rygg med vänster knä böjt, höger ben korsat över och händerna bakom huvudet.",
+      "Cruncha och vrid så att vänster armbåge går mot höger knä.",
+      "Återgå och upprepa.",
+      "Byt sida."
+    ]
+  },
+  "Elbows_Back": {
+    "name_en": "Elbows Back",
+    "name_sv": "Armbågar bakåt",
+    "instructions_sv": [
+      "Stå rak med händerna på ländryggen, fingrarna nedåt.",
+      "För försiktigt armbågarna bakåt mot varandra."
+    ]
+  },
+  "Elevated_Back_Lunge": {
+    "name_en": "Elevated Back Lunge",
+    "name_sv": "Bakåtutfall från upphöjning",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen och ställ dig med båda fötterna på en låg platta.",
+      "Kliv bakåt med ena benet och sänk dig tills knät nuddar golvet.",
+      "Gör en paus och res dig hela vägen.",
+      "Byt ben och upprepa."
+    ]
+  },
+  "Elevated_Cable_Rows": {
+    "name_en": "Elevated Cable Rows",
+    "name_sv": "Upphöjd kabelrodd",
+    "instructions_sv": [
+      "Lägg en 10–15 cm hög platta på sätet i kabelrodden.",
+      "Sitt med lätt böjda knän och greppa V-handtaget.",
+      "Sitt upprätt med lätt svank och bröstet fram.",
+      "Andas ut och dra mot magen med armarna nära kroppen.",
+      "Håll en sekund.",
+      "Andas in och återgå långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Elliptical_Trainer": {
+    "name_en": "Elliptical Trainer",
+    "name_sv": "Crosstrainer",
+    "instructions_sv": [
+      "Kliv upp och välj manuellt läge eller ett program.",
+      "Ange gärna ålder och vikt för att få kaloriberäkning.",
+      "Justera lutningen för att ändra intensiteten.",
+      "Följ pulsen via handtagen."
+    ]
+  },
+  "Exercise_Ball_Crunch": {
+    "name_en": "Exercise Ball Crunch",
+    "name_sv": "Crunch på pilatesboll",
+    "instructions_sv": [
+      "Ligg med ländryggen mot bollen och fötterna i golvet.",
+      "Ha armarna längs sidorna eller i kors över bröstet.",
+      "Andas ut och rulla upp överkroppen, med ländryggen kvar mot bollen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll nacken stilla."
+  },
+  "Exercise_Ball_Pull-In": {
+    "name_en": "Exercise Ball Pull-In",
+    "name_sv": "Indrag på pilatesboll",
+    "instructions_sv": [
+      "Stå i armhävningsläge med underbenen på bollen.",
+      "Andas ut och dra knäna mot bröstet så att bollen rullar framåt.",
+      "Spänn magen en sekund.",
+      "Andas in och sträck ut igen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll ryggen rak och överkroppen stilla."
+  },
+  "Extended_Range_One-Arm_Kettlebell_Floor_Press": {
+    "name_en": "Extended Range One-Arm Kettlebell Floor Press",
+    "name_sv": "Enarms golvpress med kettlebell, förlängd rörelse",
+    "instructions_sv": [
+      "Ligg på golvet med en kettlebell i ena handen.",
+      "Böj benet på samma sida och för knät över kroppens mitt.",
+      "Pressa upp vikten och för armen in över kroppen.",
+      "Sänk tillbaka."
+    ]
+  },
+  "External_Rotation": {
+    "name_en": "External Rotation",
+    "name_sv": "Utåtrotation",
+    "instructions_sv": [
+      "Ligg på sidan på en bänk med en hantel, överarmen mot kroppen och armbågen i 90 grader framför dig.",
+      "Andas ut och rotera upp underarmen mot taket.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "External_Rotation_with_Band": {
+    "name_en": "External Rotation with Band",
+    "name_sv": "Utåtrotation med gummiband",
+    "instructions_sv": [
+      "Fäst bandet i armbågshöjd och stå med vänster sida mot fästet.",
+      "Greppa med höger hand, armbågen mot sidan i 90 grader och handen framför magen.",
+      "Rotera armen utåt med stilla armbåge.",
+      "Gör en paus och återgå."
+    ],
+    "warning_sv": "Håll gärna en handduk mellan armbåge och sida."
+  },
+  "External_Rotation_with_Cable": {
+    "name_en": "External Rotation with Cable",
+    "name_sv": "Utåtrotation i kabel",
+    "instructions_sv": [
+      "Ställ kabeln i armbågshöjd och stå med vänster sida mot den.",
+      "Greppa med höger hand, armbågen mot sidan i 90 grader och handen framför magen.",
+      "Rotera armen utåt med stilla armbåge.",
+      "Återgå och upprepa."
+    ],
+    "warning_sv": "Håll gärna en handduk mellan armbåge och sida."
+  },
+  "Face_Pull": {
+    "name_en": "Face Pull",
+    "name_sv": "Face pull",
+    "instructions_sv": [
+      "Stå vänd mot en hög trissa med rep eller två handtag.",
+      "Dra mot ansiktet och för samtidigt isär händerna.",
+      "Återgå och upprepa."
+    ],
+    "warning_sv": "Håll överarmarna parallella med marken."
+  },
+  "Farmers_Walk": {
+    "name_en": "Farmer's Walk",
+    "name_sv": "Farmers walk",
+    "instructions_sv": [
+      "Ställ dig mellan redskapen eller två tunga hantlar.",
+      "Lyft med tryck från hälarna, rak rygg och huvudet uppe.",
+      "Gå med korta, snabba steg 15–30 meter så fort du kan."
+    ],
+    "warning_sv": "Glöm inte att andas."
+  },
+  "Fast_Skipping": {
+    "name_en": "Fast Skipping",
+    "name_sv": "Snabb hoppsa",
+    "instructions_sv": [
+      "Stå med ena foten lite framför.",
+      "Gör hoppsasteg, två isättningar på varje fot växelvis.",
+      "Håll dig nära marken och rör dig så snabbt du kan."
+    ]
+  },
+  "Finger_Curls": {
+    "name_en": "Finger Curls",
+    "name_sv": "Fingercurl",
+    "instructions_sv": [
+      "Håll en skivstång axelbrett med handflatorna uppåt och underarmarna vilande.",
+      "Öppna fingrarna och låt stången rulla ner till yttersta leden.",
+      "Andas ut, slut händerna och curla upp så högt du kan.",
+      "Håll kort och upprepa."
+    ]
+  },
+  "Flat_Bench_Cable_Flyes": {
+    "name_en": "Flat Bench Cable Flyes",
+    "name_sv": "Kabelflyes på plan bänk",
+    "instructions_sv": [
+      "Ställ en bänk mellan två låga trissor så att bröstet är i linje med dem.",
+      "Ligg med armarna ut åt sidorna, lätt böjda, handflatorna uppåt.",
+      "Andas ut och för händerna ihop i en båge ovanför bröstet.",
+      "Håll en sekund.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Flat_Bench_Leg_Pull-In": {
+    "name_en": "Flat Bench Leg Pull-In",
+    "name_sv": "Knäindrag på plan bänk",
+    "instructions_sv": [
+      "Ligg på en bänk eller matta med händerna under sätet eller om bänken, benen raka.",
+      "Andas ut och dra knäna mot bröstet.",
+      "Håll en sekund.",
+      "Andas in och sträck ut långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Flat_Bench_Lying_Leg_Raise": {
+    "name_en": "Flat Bench Lying Leg Raise",
+    "name_sv": "Liggande benlyft på plan bänk",
+    "instructions_sv": [
+      "Ligg på en bänk med händerna under sätet eller om bänken, benen raka utanför.",
+      "Andas ut och lyft benen till 90 grader mot golvet.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Flexor_Incline_Dumbbell_Curls": {
+    "name_en": "Flexor Incline Dumbbell Curls",
+    "name_sv": "Lutande hantelcurl med raka handleder",
+    "instructions_sv": [
+      "Sitt på en 45 graders lutande bänk med armarna hängande och handflatorna framåt.",
+      "Håll hantlarna nära yttre änden och handlederna bakåtböjda.",
+      "Andas ut och curla upp båda samtidigt.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte."
+  },
+  "Floor_Glute-Ham_Raise": {
+    "name_en": "Floor Glute-Ham Raise",
+    "name_sv": "Glute ham raise på golv",
+    "instructions_sv": [
+      "Stå på knä med en partner som håller i fötterna, eller haka fast dem under något stabilt.",
+      "Sänk dig långsamt framåt genom att sträcka i knäna, utan att böja höften.",
+      "Ta emot dig med händerna.",
+      "Skjut lätt ifrån och dra dig upp."
+    ],
+    "warning_sv": "Övningen är mycket tung. Det är normalt att behöva ta hjälp av armarna."
+  },
+  "Floor_Press": {
+    "name_en": "Floor Press",
+    "name_sv": "Golvpress",
+    "instructions_sv": [
+      "Ligg på golvet i en ställning med skulderbladen ihop och lyft ur stången.",
+      "Sänk mot nedre bröstet och försök dra isär stången.",
+      "Låt överarmarna nudda golvet och gör en paus.",
+      "Pressa upp så snabbt du kan.",
+      "Upprepa."
+    ],
+    "warning_sv": "Studsa inte vikten mot golvet."
+  },
+  "Floor_Press_with_Chains": {
+    "name_en": "Floor Press with Chains",
+    "name_sv": "Golvpress med kedjor",
+    "instructions_sv": [
+      "Häng kedjorna på stångens ändar och ligg på golvet i en ställning.",
+      "Lyft ur med skulderbladen ihop.",
+      "Sänk mot nedre bröstet tills överarmarna nuddar golvet.",
+      "Gör en paus.",
+      "Pressa upp så snabbt du kan.",
+      "Upprepa."
+    ],
+    "warning_sv": "Studsa inte vikten mot golvet."
+  },
+  "Flutter_Kicks": {
+    "name_en": "Flutter Kicks",
+    "name_sv": "Flutter kicks",
+    "instructions_sv": [
+      "Ligg på mage på en bänk med höften vid kanten och håll i framkanten.",
+      "Lyft raka ben i höjd med höften.",
+      "Sparka växelvis upp och ner som i crawl.",
+      "Andas normalt och rör dig kontrollerat."
+    ]
+  },
+  "Foot-SMR": {
+    "name_en": "Foot-SMR",
+    "name_sv": "Foam rolling fotsula",
+    "instructions_sv": [
+      "Sitt utan skor med hålfoten på en fotrulle eller ett kort rör.",
+      "Tryck till och rulla över hålfoten.",
+      "Håll 10–30 sekunder och byt fot."
+    ]
+  },
+  "Forward_Drag_with_Press": {
+    "name_en": "Forward Drag with Press",
+    "name_sv": "Släddrag framåt med press",
+    "instructions_sv": [
+      "Fäst två handtag i släden och stå vänd från den.",
+      "Ta ett steg framåt, lutad framåt och driv med benen.",
+      "Stanna och pressa händerna framåt.",
+      "Gå tillbaka till presspositionen och fortsätt."
+    ]
+  },
+  "Frankenstein_Squat": {
+    "name_en": "Frankenstein Squat",
+    "name_sv": "Frankensteinböj",
+    "instructions_sv": [
+      "Lägg stången framtill på axlarna, skjut fram axlarna och sträck armarna framåt utan att hålla i.",
+      "Sätt dig ner mellan benen med upprätt överkropp.",
+      "Gå så djupt att baksida lår möter vaderna.",
+      "Res dig genom hälarnas framkant.",
+      "Upprepa."
+    ],
+    "warning_sv": "Skjut fram skulderbladen men runda inte ryggen."
+  },
+  "Freehand_Jump_Squat": {
+    "name_en": "Freehand Jump Squat",
+    "name_sv": "Jump squat utan vikt",
+    "instructions_sv": [
+      "Stå axelbrett med armarna i kors över bröstet.",
+      "Andas in och sätt dig tills låren är parallella eller lägre.",
+      "Andas ut och hoppa så högt du kan.",
+      "Landa och gå direkt ner igen.",
+      "Upprepa."
+    ]
+  },
+  "Frog_Hops": {
+    "name_en": "Frog Hops",
+    "name_sv": "Grodhopp",
+    "instructions_sv": [
+      "Stå med händerna bakom huvudet och sätt dig ner med upprätt överkropp.",
+      "Hoppa framåt någon meter, inte onödigt högt.",
+      "Dämpa landningen och hoppa direkt igen.",
+      "Upprepa 5–10 gånger."
+    ]
+  },
+  "Frog_Sit-Ups": {
+    "name_en": "Frog Sit-Ups",
+    "name_sv": "Grodsitups",
+    "instructions_sv": [
+      "Ligg på rygg med fotsulorna mot varandra och knäna utåt.",
+      "Dra fötterna så nära du kan.",
+      "Lägg armarna i kors mot axlarna.",
+      "Andas ut, pressa ländryggen i golvet och res överkroppen en bit.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Front_Barbell_Squat": {
+    "name_en": "Front Barbell Squat",
+    "name_sv": "Frontböj med skivstång",
+    "instructions_sv": [
+      "Vila stången på främre axlarna med armarna i kors och armbågarna högt, lyft ur.",
+      "Stå axelbrett med tårna lätt utåt.",
+      "Andas in och sänk dig tills knävinkeln är strax under 90 grader.",
+      "Andas ut och res dig med tryck från mitten av foten.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna ska inte gå förbi tårna."
   }
 }
