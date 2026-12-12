@@ -1248,5 +1248,398 @@
       "Upprepa."
     ],
     "warning_sv": "Studsa aldrig på lådan."
+  },
+  "Brachialis-SMR": {
+    "name_en": "Brachialis-SMR",
+    "name_sv": "Foam rolling brachialis",
+    "instructions_sv": [
+      "Ligg på sidan med utsidan av biceps mot en foam roller.",
+      "Lyft höften och vila vikten på armen och fötterna.",
+      "Håll 10–30 sekunder och byt sida."
+    ]
+  },
+  "Bradford_Rocky_Presses": {
+    "name_en": "Bradford/Rocky Presses",
+    "name_sv": "Bradfordpress",
+    "instructions_sv": [
+      "Sitt på en militärpressbänk och greppa stången bredare än axelbrett, i axelhöjd.",
+      "Pressa upp till raka armar.",
+      "Andas in och sänk bakom huvudet.",
+      "Andas ut och pressa upp.",
+      "Sänk till utgångsläget, det är en repetition.",
+      "Upprepa."
+    ]
+  },
+  "Butt-Ups": {
+    "name_en": "Butt-Ups",
+    "name_sv": "Butt ups",
+    "instructions_sv": [
+      "Stå i armhävningsläge på underarmarna med lätt rundad rygg.",
+      "Andas ut, spänn magen och lyft rumpan mot taket.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Låt inte ryggen svanka nedåt."
+  },
+  "Butt_Lift_Bridge": {
+    "name_en": "Butt Lift (Bridge)",
+    "name_sv": "Höftlyft (brygga)",
+    "instructions_sv": [
+      "Ligg på rygg med böjda knän, fötterna axelbrett och armarna längs sidorna.",
+      "Andas ut och lyft höften med tryck från hälarna och rak rygg.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Butterfly": {
+    "name_en": "Butterfly",
+    "name_sv": "Pec deck (butterfly)",
+    "instructions_sv": [
+      "Sitt med ryggen mot dynan och greppa handtagen, överarmarna parallella med golvet.",
+      "Andas ut och för ihop handtagen.",
+      "Håll en sekund.",
+      "Andas in och återgå tills det sträcker i bröstet.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Chest_Press": {
+    "name_en": "Cable Chest Press",
+    "name_sv": "Bröstpress i kabel",
+    "instructions_sv": [
+      "Sitt och greppa handtagen med huvud och bröst högt, armbågarna i 90 grader och överarmarna 45 grader ut från kroppen.",
+      "Pressa handtagen ihop framför dig med skulderbladen bak.",
+      "Gör en paus.",
+      "Återgå med spänning kvar i kablarna.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Crossover": {
+    "name_en": "Cable Crossover",
+    "name_sv": "Cable crossover",
+    "instructions_sv": [
+      "Ställ trissorna högt, ta ett handtag i varje hand och kliv fram med lätt framåtlutning.",
+      "Andas in och för armarna ut i en vid båge tills det sträcker i bröstet.",
+      "Andas ut och för ihop dem samma väg.",
+      "Håll en sekund och upprepa."
+    ],
+    "warning_sv": "Håll armbågarna lätt böjda för att skona bicepssenan. Bara axellederna ska röra sig."
+  },
+  "Cable_Crunch": {
+    "name_en": "Cable Crunch",
+    "name_sv": "Kabelcrunch",
+    "instructions_sv": [
+      "Stå på knä under en hög trissa och håll repet vid ansiktet.",
+      "Fäll lätt i höften.",
+      "Andas ut och cruncha så att armbågarna går mot låren, med stilla höft.",
+      "Håll en sekund.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ],
+    "warning_sv": "Välj inte så tung vikt att ländryggen tar över."
+  },
+  "Cable_Deadlifts": {
+    "name_en": "Cable Deadlifts",
+    "name_sv": "Marklyft i kabel",
+    "instructions_sv": [
+      "Ställ kablarna längst ner och stå mitt emellan.",
+      "Gå ner i knäböj och greppa handtagen.",
+      "Tryck ifrån med hälarna och res dig med huvud och bröst högt.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Hammer_Curls_-_Rope_Attachment": {
+    "name_en": "Cable Hammer Curls - Rope Attachment",
+    "name_sv": "Hammercurl med rep i kabel",
+    "instructions_sv": [
+      "Fäst repet i nedre trissan och stå cirka 30 cm från maskinen.",
+      "Greppa med handflatorna mot varandra och armbågarna intill kroppen.",
+      "Andas ut och curla upp helt.",
+      "Håll en sekund.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Cable_Hip_Adduction": {
+    "name_en": "Cable Hip Adduction",
+    "name_sv": "Höftadduktion i kabel",
+    "instructions_sv": [
+      "Fäst ankelremmen på benet närmast trissan och kliv ut så att du står brett.",
+      "Stå på det andra benet och håll i maskinen.",
+      "Andas ut och för det fästa benet framför det andra.",
+      "Andas in och återgå.",
+      "Gör alla repetitioner och byt ben."
+    ]
+  },
+  "Cable_Incline_Pushdown": {
+    "name_en": "Cable Incline Pushdown",
+    "name_sv": "Latspushdown på lutande bänk",
+    "instructions_sv": [
+      "Ligg på en lutande bänk vänd bort från den höga trissan och greppa stången axelbrett med överhandsgrepp.",
+      "Börja med stången strax ovanför låren och raka armar.",
+      "Andas in och för armarna i en halvcirkel till över huvudet.",
+      "Andas ut och dra tillbaka med ryggen.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Incline_Triceps_Extension": {
+    "name_en": "Cable Incline Triceps Extension",
+    "name_sv": "Tricepsextension i kabel på lutande bänk",
+    "instructions_sv": [
+      "Ligg på en lutande bänk vänd bort från den höga trissan och greppa stången smalt med överhandsgrepp.",
+      "Håll armbågarna intill sidorna.",
+      "Andas ut och sträck armarna med stilla överarmar.",
+      "Håll en sekund och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Internal_Rotation": {
+    "name_en": "Cable Internal Rotation",
+    "name_sv": "Inåtrotation i kabel",
+    "instructions_sv": [
+      "Sitt med sidan mot en låg trissa och greppa handtaget med närmaste handen, armbågen mot sidan i 90 grader.",
+      "Dra handen mot magen genom att rotera i axeln.",
+      "Återgå långsamt.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Cable_Iron_Cross": {
+    "name_en": "Cable Iron Cross",
+    "name_sv": "Järnkorset i kabel",
+    "instructions_sv": [
+      "Ställ trissorna högt och stå mitt emellan med armarna rakt ut som ett T.",
+      "Dra raka armar ner till sidorna.",
+      "Gör en paus.",
+      "Återgå.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Judo_Flip": {
+    "name_en": "Cable Judo Flip",
+    "name_sv": "Judokast i kabel",
+    "instructions_sv": [
+      "Stå brett med sidan mot en låg trissa och greppa repet med båda händerna.",
+      "Vrid bort och dra repet över axeln som i ett judokast.",
+      "Flytta vikten mellan fötterna och cruncha framåt.",
+      "Återgå och upprepa tills du inte orkar mer.",
+      "Byt sida."
+    ]
+  },
+  "Cable_Lying_Triceps_Extension": {
+    "name_en": "Cable Lying Triceps Extension",
+    "name_sv": "Liggande tricepsextension i kabel",
+    "instructions_sv": [
+      "Ligg på en plan bänk och håll den låga trissans stång smalt, med raka armar lodrätt över kroppen.",
+      "Andas in och böj armbågarna tills stången lätt nuddar pannan.",
+      "Andas ut och sträck armarna.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och armbågarna inåt."
+  },
+  "Cable_One_Arm_Tricep_Extension": {
+    "name_en": "Cable One Arm Tricep Extension",
+    "name_sv": "Enarms triceps pushdown i kabel",
+    "instructions_sv": [
+      "Greppa handtaget i övre trissan med underhandsgrepp och lås överarmen mot sidan.",
+      "Andas ut och för handtaget nedåt tills armen är rak.",
+      "Håll en sekund.",
+      "Återgå långsamt.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara underarmen ska röra sig."
+  },
+  "Cable_Preacher_Curl": {
+    "name_en": "Cable Preacher Curl",
+    "name_sv": "Preacher curl i kabel",
+    "instructions_sv": [
+      "Ställ en preacherbänk cirka 60 cm framför en låg trissa med rak stång.",
+      "Sitt med överarmarna mot dynan och greppa stången med raka armar.",
+      "Andas ut och curla upp mot axlarna.",
+      "Håll en sekund.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Rear_Delt_Fly": {
+    "name_en": "Cable Rear Delt Fly",
+    "name_sv": "Omvända flyes i kabel",
+    "instructions_sv": [
+      "Ställ trissorna ovanför huvudet och ta vänster handtag i höger hand och tvärtom, så att kablarna korsas.",
+      "För armarna bakåt och utåt med raka armar.",
+      "Gör en paus.",
+      "Återgå.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Reverse_Crunch": {
+    "name_en": "Cable Reverse Crunch",
+    "name_sv": "Omvänd crunch i kabel",
+    "instructions_sv": [
+      "Fäst ankelremmar i en låg trissa och ligg på rygg med fötterna mot den och knäna i 90 grader.",
+      "Händerna bakom huvudet.",
+      "Dra knäna mot bröstet och lyft höften.",
+      "Gör en paus och sänk kontrollerat.",
+      "Upprepa tills du inte orkar mer."
+    ]
+  },
+  "Cable_Rope_Overhead_Triceps_Extension": {
+    "name_en": "Cable Rope Overhead Triceps Extension",
+    "name_sv": "Tricepsextension över huvudet med rep",
+    "instructions_sv": [
+      "Fäst repet i nedre trissan och håll det med raka armar ovanför huvudet, handflatorna mot varandra.",
+      "Andas in och sänk bakom huvudet tills triceps sträcks.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armbågarna nära huvudet och överarmarna stilla."
+  },
+  "Cable_Rope_Rear-Delt_Rows": {
+    "name_en": "Cable Rope Rear-Delt Rows",
+    "name_sv": "Rodd för bakre axlar med rep",
+    "instructions_sv": [
+      "Sitt i en kabelrodd och greppa repet med överhandsgrepp, raka armar och armbågarna utåt.",
+      "Andas ut och dra mot övre bröstet tills armbågarna är strax bakom ryggen.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna parallella med golvet."
+  },
+  "Cable_Russian_Twists": {
+    "name_en": "Cable Russian Twists",
+    "name_sv": "Russian twist i kabel",
+    "instructions_sv": [
+      "Ligg på en pilatesboll med sidan mot en trissa i mellanläge och håll handtaget med raka armar över bröstet.",
+      "Lyft höften och spänn magen.",
+      "Rotera överkroppen ett kvarts varv bort från trissan.",
+      "Gör en paus och återgå.",
+      "Upprepa tills du inte orkar mer och byt sida."
+    ]
+  },
+  "Cable_Seated_Crunch": {
+    "name_en": "Cable Seated Crunch",
+    "name_sv": "Sittande kabelcrunch",
+    "instructions_sv": [
+      "Sitt på en bänk med ryggen mot en hög trissa och håll repet över axlarna.",
+      "Andas ut och böj i midjan så att armbågarna går mot höften.",
+      "Andas in och återgå långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Seated_Lateral_Raise": {
+    "name_en": "Cable Seated Lateral Raise",
+    "name_sv": "Sittande sidolyft i kabel",
+    "instructions_sv": [
+      "Sitt på bänkkanten mellan två låga trissor, fäll överkroppen mot låren med plan rygg.",
+      "Ta handtagen korsvis under knäna, armarna lätt böjda.",
+      "Andas ut och lyft armarna åt sidorna till axelhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Shoulder_Press": {
+    "name_en": "Cable Shoulder Press",
+    "name_sv": "Axelpress i kabel",
+    "instructions_sv": [
+      "Ställ kablarna längst ner och stå mitt emellan.",
+      "Håll handtagen i axelhöjd med handflatorna framåt.",
+      "Pressa rakt upp med huvud och bröst högt.",
+      "Gör en paus och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Cable_Shrugs": {
+    "name_en": "Cable Shrugs",
+    "name_sv": "Shrugs i kabel",
+    "instructions_sv": [
+      "Greppa stången i nedre trissan axelbrett eller något bredare och stå rakt nära maskinen.",
+      "Andas ut och dra upp axlarna så högt du kan.",
+      "Håll en sekund och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armarna hålls raka, bara axlarna rör sig."
+  },
+  "Cable_Wrist_Curl": {
+    "name_en": "Cable Wrist Curl",
+    "name_sv": "Handledscurl i kabel",
+    "instructions_sv": [
+      "Sitt på en bänk framför en låg trissa och greppa stången med underhandsgrepp.",
+      "Vila underarmarna på låren med handlederna utanför knäna.",
+      "Andas ut och curla upp handlederna.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Calf-Machine_Shoulder_Shrug": {
+    "name_en": "Calf-Machine Shoulder Shrug",
+    "name_sv": "Shrugs i vadmaskin",
+    "instructions_sv": [
+      "Ställ dig i vadmaskinen med dynorna över axlarna och armarna längs sidorna.",
+      "Andas ut och dra axlarna mot öronen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Calf_Press": {
+    "name_en": "Calf Press",
+    "name_sv": "Vadpress i maskin",
+    "instructions_sv": [
+      "Ställ in sätet så att benen bara är lätt böjda och sätt främre delen av fötterna på plattan.",
+      "Sträck knäna så att vikten lyfter något.",
+      "Pressa ner med framfötterna så långt du kan.",
+      "Gör en kort paus och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Calf_Press_On_The_Leg_Press_Machine": {
+    "name_en": "Calf Press On The Leg Press Machine",
+    "name_sv": "Vadpress i benpress",
+    "instructions_sv": [
+      "Sätt dig i benpressen och pressa upp plattan utan att låsa knäna.",
+      "Flytta ner fötterna så att bara framfötterna är på plattan.",
+      "Andas ut och sträck vristerna så långt du kan.",
+      "Håll en sekund.",
+      "Andas in och sänk hälarna till full stretch.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll knäna stilla. Låt gärna säkerhetsspärrarna sitta kvar om maskinen tillåter."
+  },
+  "Calf_Raise_On_A_Dumbbell": {
+    "name_en": "Calf Raise On A Dumbbell",
+    "name_sv": "Vadpress på hantel",
+    "instructions_sv": [
+      "Håll i något stadigt och stå med ena foten på handtaget till en hantel.",
+      "Rulla foten lätt framåt för stretch.",
+      "Andas ut och gå upp på tå så att hanteln rullar något bakåt.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Calf_Raises_-_With_Bands": {
+    "name_en": "Calf Raises - With Bands",
+    "name_sv": "Vadpress med gummiband",
+    "instructions_sv": [
+      "Stå på bandet med framfötterna och håll handtagen vid axlarna, handflatorna framåt.",
+      "Andas ut och gå upp på tå.",
+      "Håll en sekund.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Calf_Stretch_Elbows_Against_Wall": {
+    "name_en": "Calf Stretch Elbows Against Wall",
+    "name_sv": "Vadstretch mot vägg",
+    "instructions_sv": [
+      "Stå en bit från en vägg och luta dig mot den på underarmarna.",
+      "Försök hålla hälarna i golvet.",
+      "Håll 10–20 sekunder.",
+      "Stå längre bort för mer stretch."
+    ]
   }
 }
