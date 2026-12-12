@@ -114,6 +114,23 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["users", "target_percent", "REAL NOT NULL DEFAULT 75"],
   ["users", "rir_enabled", "INTEGER NOT NULL DEFAULT 1"],
   ["sets", "reps_left", "INTEGER"],
+  // 0.10: the warm-up, its own watch activity, the start of the strength part, and the time setting for finding watch data.
+  // warmup_state: NULL = no warm-up, 'ask' = not answered yet, 'yes' = there is one.
+  ["workouts", "warmup_state", "TEXT"],
+  ["workouts", "warmup_type", "TEXT"],
+  ["workouts", "warmup_length_sec", "INTEGER"],
+  ["workouts", "warmup_started_at", "INTEGER"],
+  ["workouts", "warmup_effort", "TEXT"],
+  ["workouts", "strength_started_at", "INTEGER"],
+  ["workouts", "warmup_watch_calories", "REAL"],
+  ["workouts", "warmup_watch_activity_id", "TEXT"],
+  ["workouts", "warmup_watch_started_at", "INTEGER"],
+  ["workouts", "warmup_watch_length_sec", "INTEGER"],
+  ["workouts", "warmup_watch_avg_hr", "REAL"],
+  ["workouts", "warmup_watch_max_hr", "REAL"],
+  ["workouts", "warmup_watch_zone_times", "TEXT"],
+  ["workouts", "warmup_watch_zone_limits", "TEXT"],
+  ["users", "watch_window_min", "INTEGER NOT NULL DEFAULT 10"],
 ];
 
 function migrate(db: Db): void {

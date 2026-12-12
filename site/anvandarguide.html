@@ -31,6 +31,11 @@
 </ol>
 <p>Överst syns hur länge passet pågått, hur många kilo du lyft totalt och en uppskattning av kalorierna. Trycker du på en övnings namn ser du dess muskler och vad du gjorde senast.</p>
 
+<h3 id="uppvarmning">Uppvärmning</h3>
+<p>När du startar ett pass väljer du typ av uppvärmning (cykel, löpning, gång, trappmaskin, crosstrainer, roddmaskin eller skidmaskin), hur många minuter och starttid, eller trycker <em>Hoppa över</em>. Starttiden är ifylld och kan ändras.</p>
+<p>Efter en uppvärmning trycker du <em>Starta styrkan</em> när du börjar lyfta. Hoppar du över börjar styrkan direkt. På <em>Avsluta pass</em> och <em>Passet klart</em> finns då en flik för uppvärmningen och en för styrkan, med egen nivå, egna kalorier och egen puls. Överst visas kalorierna sammanlagt.</p>
+<p>Utan klockdata uppskattas uppvärmningens kalorier från typ, nivå, längd och kroppsvikt. Med klockdata visas klockans kalorier, puls och längd. Om klockans aktivitet har en annan typ än den du valde, eller om flera passar, frågar appen vilken som är rätt.</p>
+
 <h3 id="vikt-forslag">Förslag på vikt och procent av max</h3>
 <p>Under varje övning visar appen vad du gjorde förra gången, din <strong>uppskattade max</strong> och ett <strong>förslag på vikt</strong>. Har du aldrig gjort övningen syns inget.</p>
 <ul>
@@ -76,12 +81,13 @@
 <h2 id="passet-klart">Passet klart</h2>
 <p>Här ser du totalt lyft, kalorier och lyft per övning.</p>
 <h3 id="klockan">Klockan via Intervals.icu</h3>
-<p>Är Intervals.icu kopplat hämtar appen klockans <strong>aktiva kalorier</strong> för passet och visar dem i stället för uppskattningen. Appen försöker själv när du öppnar ett avslutat pass, och du kan trycka <em>Hämta från klockan</em> (eller <em>Hämta igen</em>). Appen använder bara aktiviteter av typen styrketräning som startade högst 10 minuter före eller efter ditt pass. Hittas två sådana visas båda, och du väljer vilken som är rätt. Hittas ingen än kan klockdatan dyka upp när klockan har synkat, och då försöker du igen.</p>
+<p>Är Intervals.icu kopplat hämtar appen klockans <strong>aktiva kalorier</strong> för passet och visar dem i stället för uppskattningen. Appen försöker själv när du öppnar ett avslutat pass, och du kan trycka <em>Hämta från klockan</em> (eller <em>Hämta igen</em>). För styrkan använder appen bara aktiviteter av typen styrketräning. Aktiviteten ska ha startat nära starttiden: högst 10 minuter före eller efter, eller det antal minuter (1 till 60) du valt under <em>Klockdata</em> på profilsidan. Hittas två sådana visas båda, och du väljer vilken som är rätt. Hittas ingen än kan klockdatan dyka upp när klockan har synkat, och då försöker du igen.</p>
 <p>När klockans aktivitet har pulsdata visas också <strong>Puls från klockan</strong>: snittpuls, maxpuls och tid i varje pulszon du varit i (min:sek). Zoner utan någon tid visas inte. Pass som hämtades före version 0.7 får pulsen först när du trycker <em>Hämta igen</em>.</p>
 <h3 id="andra-pass">Ändra pass</h3>
 <p>Med <em>Ändra pass</em> kan du ändra allt på ett avslutat pass:</p>
 <ul>
 <li><strong>Starttid.</strong> Sluttiden flyttas med, så passet behåller sin längd. Passet får inte hamna i framtiden. Kalorier som redan hämtats från klockan ligger kvar tills du trycker <em>Hämta igen</em>.</li>
+<li><strong>Uppvärmning.</strong> Lägg till, ändra eller ta bort uppvärmningen, dess nivå och styrkans starttid.</li>
 <li><strong>Ansträngning och minuter.</strong> Kaloriuppskattningen räknas om. Minuter är minst 1 och högst passets längd.</li>
 <li><strong>Set och övningar.</strong> Ändra reps och kg på ett set, lägg till eller ta bort set och övningar.</li>
 <li><strong>Ta bort hela passet.</strong> Det går inte att ångra.</li>
