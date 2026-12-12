@@ -4121,5 +4121,437 @@
       "Upprepa."
     ],
     "warning_sv": "Lyft med benen, inte armarna. Knäna ska inte gå förbi tårna."
+  },
+  "Jerk_Balance": {
+    "name_en": "Jerk Balance",
+    "name_sv": "Jerkbalans",
+    "instructions_sv": [
+      "Håll stången på axlarna i jerkläge med fötterna lätt isär fram och bak.",
+      "Gör en kort knäböj med lodrät överkropp.",
+      "Driv upp vikten med fart från benen, inte armarna.",
+      "Låt bakre foten stå kvar och använd den för att driva kroppen framåt till full utfallsposition.",
+      "Res dig med vikten uppe."
+    ]
+  },
+  "Jerk_Dip_Squat": {
+    "name_en": "Jerk Dip Squat",
+    "name_sv": "Jerk dip squat",
+    "instructions_sv": [
+      "Håll stången på axlarna mot halsen, med fötterna under höften och lätt utåt.",
+      "Gör en kort knäböj med lodrät överkropp, knäna framåt och höften kvar.",
+      "Tryck upp kraftfullt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Gör inte knäböjen för djup."
+  },
+  "Jogging_Treadmill": {
+    "name_en": "Jogging, Treadmill",
+    "name_sv": "Jogging på löpband",
+    "instructions_sv": [
+      "Kliv upp och välj manuellt läge eller ett program.",
+      "Ange gärna ålder och vikt för kaloriberäkning.",
+      "Justera lutningen för att ändra intensiteten.",
+      "Jogga med god hållning."
+    ],
+    "warning_sv": "Håll i handtagen bara vid behov, till exempel när du kliver av."
+  },
+  "Keg_Load": {
+    "name_en": "Keg Load",
+    "name_sv": "Tunnlastning",
+    "instructions_sv": [
+      "Ställ tunnorna 10–15 meter från lastplattformen.",
+      "Greppa närmaste handtaget, tippa tunnan och ta tag i motsatta bottenkanten.",
+      "Lyft den högt mot bröstet.",
+      "Gå snabbt till plattformen och driv upp den med höft, knän och vrister.",
+      "Gå tillbaka och hämta nästa."
+    ]
+  },
+  "Kettlebell_Arnold_Press": {
+    "name_en": "Kettlebell Arnold Press",
+    "name_sv": "Arnoldpress med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln med handflatan inåt.",
+      "Pressa upp och vrid samtidigt handflatan framåt.",
+      "Sänk tillbaka med handflatan inåt.",
+      "Upprepa."
+    ]
+  },
+  "Kettlebell_Dead_Clean": {
+    "name_en": "Kettlebell Dead Clean",
+    "name_sv": "Frivändning från golv med kettlebell",
+    "instructions_sv": [
+      "Ha en kettlebell mellan fötterna, skjut bak höften och titta framåt.",
+      "Frivänd den till axeln med kraft från ben och höft och vrid handleden.",
+      "Sänk med rak rygg och rumpan bak.",
+      "Upprepa."
+    ]
+  },
+  "Kettlebell_Figure_8": {
+    "name_en": "Kettlebell Figure 8",
+    "name_sv": "Figur 8 med kettlebell",
+    "instructions_sv": [
+      "Stå bredare än axelbrett, skjut bak höften och håll ryggen plan.",
+      "Ta en kettlebell och räck den till andra handen mellan benen, mottagande hand bakifrån.",
+      "Fortsätt fram och tillbaka."
+    ]
+  },
+  "Kettlebell_Halo": {
+    "name_en": "Kettlebell Halo",
+    "name_sv": "Kettlebell halo",
+    "instructions_sv": [
+      "Stå höftbrett och håll en kettlebell upp och ner i hornen nära bröstet.",
+      "Spänn mage och säte.",
+      "För den runt huvudet, förbi ena örat, bakom nacken och tillbaka fram.",
+      "Gör alla varv och byt sedan riktning."
+    ],
+    "warning_sv": "Håll huvud, höft och ländrygg stilla. Svankar du, välj lättare vikt."
+  },
+  "Kettlebell_Halo_With_Overhead_Extension": {
+    "name_en": "Kettlebell Halo with Overhead Extension",
+    "name_sv": "Kettlebell halo med tricepspress",
+    "instructions_sv": [
+      "Håll en kettlebell upp och ner i hornen framför bröstet med spänd mage.",
+      "För den runt till bakom huvudet och stanna.",
+      "Sträck armarna så att den pressas upp.",
+      "Sänk kontrollerat bakom huvudet.",
+      "Fullfölj cirkeln fram till bröstet.",
+      "Byt riktning varje repetition."
+    ],
+    "warning_sv": "Håll ländryggen stilla. Svankar du, välj lättare vikt eller gör övningarna var för sig."
+  },
+  "Kettlebell_Hang_Clean": {
+    "name_en": "Kettlebell Hang Clean",
+    "name_sv": "Hängande frivändning med kettlebell",
+    "instructions_sv": [
+      "Ha en kettlebell mellan fötterna, skjut bak höften och titta framåt.",
+      "Frivänd den till axeln och vrid handleden.",
+      "Sänk den till hängande läge mellan benen med spänd baksida lår.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll huvudet uppe."
+  },
+  "Kettlebell_One-Legged_Deadlift": {
+    "name_en": "Kettlebell One-Legged Deadlift",
+    "name_sv": "Enbens marklyft med kettlebell",
+    "instructions_sv": [
+      "Håll en kettlebell i ena handen och stå på benet på samma sida.",
+      "Fäll i höften med lätt böjt knä och sträck andra benet bakåt.",
+      "Sänk tills överkroppen är parallell med golvet.",
+      "Res dig.",
+      "Upprepa och byt sida."
+    ]
+  },
+  "Kettlebell_Overhead_Triceps_Extension": {
+    "name_en": "Kettlebell Overhead Triceps Extension",
+    "name_sv": "Tricepsextension över huvudet med kettlebell",
+    "instructions_sv": [
+      "Stå höftbrett och håll en kettlebell i hornen på raka armar ovanför huvudet.",
+      "Böj armbågarna och sänk bakom huvudet så långt axlarna tillåter.",
+      "Sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och svanka inte."
+  },
+  "Kettlebell_Pass_Between_The_Legs": {
+    "name_en": "Kettlebell Pass Between The Legs",
+    "name_sv": "Kettlebellväxling mellan benen",
+    "instructions_sv": [
+      "Stå bekvämt, skjut bak höften och håll ryggen plan.",
+      "Ta en kettlebell och räck den till andra handen mellan benen i en W-rörelse.",
+      "Fortsätt fram och tillbaka."
+    ]
+  },
+  "Kettlebell_Pirate_Ships": {
+    "name_en": "Kettlebell Pirate Ships",
+    "name_sv": "Pirate ships med kettlebell",
+    "instructions_sv": [
+      "Stå brett och håll en kettlebell med båda händerna på raka armar.",
+      "Vrid åt ena sidan och sving upp den till huvudhöjd.",
+      "Gör en kort paus.",
+      "Låt den falla och sving upp den på andra sidan.",
+      "Upprepa."
+    ]
+  },
+  "Kettlebell_Pistol_Squat": {
+    "name_en": "Kettlebell Pistol Squat",
+    "name_sv": "Pistol squat med kettlebell",
+    "instructions_sv": [
+      "Håll en kettlebell i hornen och lyft ena foten från golvet.",
+      "Sätt dig bakåt och ner på ett ben med vikten framför dig.",
+      "Håll en sekund.",
+      "Tryck upp genom hälen med huvud och bröst högt.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Kettlebell_Seated_Press": {
+    "name_en": "Kettlebell Seated Press",
+    "name_sv": "Sittande kettlebellpress på golv",
+    "instructions_sv": [
+      "Sitt på golvet med benen isär.",
+      "Frivänd en kettlebell till axeln.",
+      "Pressa upp till rak arm.",
+      "Sänk tillbaka.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Kettlebell_Seesaw_Press": {
+    "name_en": "Kettlebell Seesaw Press",
+    "name_sv": "Seesaw press med kettlebells",
+    "instructions_sv": [
+      "Frivänd två kettlebells till axlarna.",
+      "Pressa upp ena.",
+      "Sänk den och pressa direkt upp den andra.",
+      "Gör lika många repetitioner på båda sidor."
+    ]
+  },
+  "Kettlebell_Sumo_High_Pull": {
+    "name_en": "Kettlebell Sumo High Pull",
+    "name_sv": "Sumo high pull med kettlebell",
+    "instructions_sv": [
+      "Stå brett med en kettlebell mellan fötterna och greppa den med båda händerna.",
+      "Skjut bak höften med böjda knän, bröst och huvud uppe.",
+      "Sträck höft och knän och dra samtidigt vikten till axlarna med höga armbågar.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Kettlebell_Thruster": {
+    "name_en": "Kettlebell Thruster",
+    "name_sv": "Kettlebell thruster",
+    "instructions_sv": [
+      "Frivänd två kettlebells till axlarna.",
+      "Sätt dig så djupt du kan med rak rygg.",
+      "Tryck upp genom hälarna och pressa samtidigt vikterna till raka armar.",
+      "Sänk till axlarna.",
+      "Upprepa."
+    ]
+  },
+  "Kettlebell_Turkish_Get-Up_Lunge_style": {
+    "name_en": "Kettlebell Turkish Get-Up (Lunge style)",
+    "name_sv": "Turkisk get-up med utfall",
+    "instructions_sv": [
+      "Ligg på rygg och pressa upp en kettlebell på rak arm, med knät böjt på samma sida.",
+      "Rulla över mot andra sidan och ta stöd med fria armen.",
+      "Kom upp till sittande och sedan till ett knä.",
+      "Res dig långsamt med blicken på vikten.",
+      "Gör allt baklänges och upprepa."
+    ],
+    "warning_sv": "Håll armen låst hela tiden."
+  },
+  "Kettlebell_Turkish_Get-Up_Squat_style": {
+    "name_en": "Kettlebell Turkish Get-Up (Squat style)",
+    "name_sv": "Turkisk get-up till knäböj",
+    "instructions_sv": [
+      "Ligg på rygg och pressa upp en kettlebell på rak arm, med knät böjt på samma sida.",
+      "Rulla över mot andra sidan och ta stöd med fria armen.",
+      "Kom upp till sittande och sedan upp på fötterna.",
+      "Res dig långsamt med blicken på vikten.",
+      "Gör allt baklänges och upprepa."
+    ],
+    "warning_sv": "Håll armen låst hela tiden."
+  },
+  "Kettlebell_Windmill": {
+    "name_en": "Kettlebell Windmill",
+    "name_sv": "Kettlebell windmill",
+    "instructions_sv": [
+      "Ställ en kettlebell framför främre foten och frivänd och pressa upp den med motsatt arm.",
+      "Vrid fötterna 45 grader bort från den armen och skjut ut höften.",
+      "Luta dig långsamt ner tills fria handen når golvet, med blicken på vikten.",
+      "Håll en sekund och res dig.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armen låst hela tiden."
+  },
+  "Kipping_Muscle_Up": {
+    "name_en": "Kipping Muscle Up",
+    "name_sv": "Kipping muscle up",
+    "instructions_sv": [
+      "Greppa ringarna med falskt grepp, handlovarna ovanpå.",
+      "Sving benen lätt bakåt, sedan kraftigt framåt och upp medan du drar.",
+      "Dra ringarna till armhålorna och rulla fram axlarna så att armbågarna går bakåt.",
+      "Pressa upp till raka armar.",
+      "Sänk dig försiktigt."
+    ]
+  },
+  "Knee_Across_The_Body": {
+    "name_en": "Knee Across The Body",
+    "name_sv": "Knä över kroppen (ländryggsstretch)",
+    "instructions_sv": [
+      "Ligg på rygg med höger ben rakt.",
+      "För vänster böjda ben över kroppen och håll knät nedåt med höger hand.",
+      "Lägg vänster arm åt sidan och vrid huvudet åt vänster.",
+      "Låt svanskotan sjunka och bröstet vridas åt andra hållet.",
+      "Byt sida."
+    ]
+  },
+  "Knee_Circles": {
+    "name_en": "Knee Circles",
+    "name_sv": "Knäcirklar",
+    "instructions_sv": [
+      "Stå med benen ihop och händerna i midjan.",
+      "För knäna i cirklar och andas normalt.",
+      "Upprepa."
+    ]
+  },
+  "Knee_Hip_Raise_On_Parallel_Bars": {
+    "name_en": "Knee/Hip Raise On Parallel Bars",
+    "name_sv": "Knä- och höftlyft i dipsställning",
+    "instructions_sv": [
+      "Vila underarmarna på dynorna och pressa ländryggen mot ryggstödet, benen raka.",
+      "Andas ut och lyft benen till parallellt med golvet.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte och ta inte fart."
+  },
+  "Knee_Tuck_Jump": {
+    "name_en": "Knee Tuck Jump",
+    "name_sv": "Tuck jump",
+    "instructions_sv": [
+      "Stå med lätt böjda knän och händerna framför bröstet, handflatorna nedåt.",
+      "Gör en snabb kvartsböj och hoppa explosivt.",
+      "Dra knäna upp mot handflatorna.",
+      "Sträck benen och landa mjukt med böjda knän."
+    ]
+  },
+  "Kneeling_Arm_Drill": {
+    "name_en": "Kneeling Arm Drill",
+    "name_sv": "Armpendling på knä (löpdrill)",
+    "instructions_sv": [
+      "Stå på höger knä med vänster fot framför och tryck ner främre hälen.",
+      "Pendla armarna som långa pendlar.",
+      "Böj armbågarna och öka från jogg till löpning och sprint.",
+      "Accelerera händerna framåt när de passerat höften.",
+      "Byt knä."
+    ]
+  },
+  "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists": {
+    "name_en": "Kneeling Cable Crunch With Alternating Oblique Twists",
+    "name_sv": "Kabelcrunch på knä med vridning",
+    "instructions_sv": [
+      "Stå på knä en bit från en hög trissa och håll repet vid öronen.",
+      "Cruncha tills armbågarna når knäna och res dig långsamt.",
+      "Gå sedan halvvägs ner och vrid ena armbågen mot motsatt knä.",
+      "Växla sida.",
+      "Fortsätt tills du inte orkar mer."
+    ]
+  },
+  "Kneeling_Cable_Triceps_Extension": {
+    "name_en": "Kneeling Cable Triceps Extension",
+    "name_sv": "Tricepsextension i kabel på knä",
+    "instructions_sv": [
+      "Ställ en bänk på tvären framför en hög trissa och knäböj vänd bort, med huvud och överarmar på bänken.",
+      "Håll stången med cirka 15 cm mellan händerna, armbågarna böjda.",
+      "Andas ut och sträck armarna.",
+      "Håll en sekund.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Kneeling_Forearm_Stretch": {
+    "name_en": "Kneeling Forearm Stretch",
+    "name_sv": "Underarmsstretch på knä",
+    "instructions_sv": [
+      "Stå på knä med handflatorna i golvet och fingrarna mot knäna.",
+      "Luta dig långsamt bakåt tills det sträcker.",
+      "Håll 20–30 sekunder."
+    ]
+  },
+  "Kneeling_High_Pulley_Row": {
+    "name_en": "Kneeling High Pulley Row",
+    "name_sv": "Rodd i hög trissa på knä",
+    "instructions_sv": [
+      "Stå på knä en bit från en hög trissa och håll repet med raka armar.",
+      "Dra mot övre bröstet med armbågarna utåt och axlarna bak.",
+      "Gör en kort paus.",
+      "Återgå långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Kneeling_Hip_Flexor": {
+    "name_en": "Kneeling Hip Flexor",
+    "name_sv": "Höftböjarstretch på knä",
+    "instructions_sv": [
+      "Stå på vänster knä med höger fot framför.",
+      "För vikten framåt tills det sträcker i höften.",
+      "Håll 15 sekunder och byt sida."
+    ]
+  },
+  "Kneeling_Jump_Squat": {
+    "name_en": "Kneeling Jump Squat",
+    "name_sv": "Jump squat från knästående",
+    "instructions_sv": [
+      "Stå på knä med en skivstång på övre ryggen, eller utan vikt, gärna i en ställning.",
+      "Sätt dig bak tills sätet når fötterna.",
+      "Explodera upp med höften och landa på fötterna.",
+      "Res dig genom hälarna."
+    ]
+  },
+  "Kneeling_Single-Arm_High_Pulley_Row": {
+    "name_en": "Kneeling Single-Arm High Pulley Row",
+    "name_sv": "Enarms latsdrag på knä",
+    "instructions_sv": [
+      "Stå på knä framför en hög trissa och greppa handtaget med en hand, handflatan framåt.",
+      "Dra ner mot kroppen och för in skulderbladet.",
+      "Vrid handflatan mot dig under rörelsen.",
+      "Gör en kort paus och återgå.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Kneeling_Squat": {
+    "name_en": "Kneeling Squat",
+    "name_sv": "Knäböj på knä",
+    "instructions_sv": [
+      "Ställ stången i rätt höjd i en ställning, gärna med en matta under knäna.",
+      "Lägg stången på övre ryggen med skulderbladen ihop och lyft ur.",
+      "Sätt dig bakåt tills sätet når vaderna.",
+      "Res överkroppen till upprätt.",
+      "Upprepa."
+    ]
+  },
+  "Landmine_180s": {
+    "name_en": "Landmine 180's",
+    "name_sv": "Landmine 180",
+    "instructions_sv": [
+      "Fäst ena stångänden i ett landmine-fäste eller hörn och lyft andra till axelhöjd på raka armar.",
+      "Stå brett.",
+      "Rotera bål och höft och sving vikten ner åt ena sidan.",
+      "Sving över till andra sidan.",
+      "Fortsätt växla."
+    ],
+    "warning_sv": "Håll armarna raka."
+  },
+  "Landmine_Linear_Jammer": {
+    "name_en": "Landmine Linear Jammer",
+    "name_sv": "Landmine jammer",
+    "instructions_sv": [
+      "Fäst stången i ett landmine-fäste med handtag och ta upp den till axlarna.",
+      "Stå atletiskt och sätt dig bakåt i knäböj.",
+      "Sträck explosivt höft, knän och vrister och pressa ut armarna.",
+      "Gå tillbaka och upprepa."
+    ]
+  },
+  "Lateral_Bound": {
+    "name_en": "Lateral Bound",
+    "name_sv": "Sidohopp",
+    "instructions_sv": [
+      "Gå ner i halv knäböj med sidan mot hoppriktningen.",
+      "Flytta vikten till yttre benet.",
+      "Skjut ifrån och hoppa så långt åt sidan du kan.",
+      "Studsa direkt tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Lateral_Box_Jump": {
+    "name_en": "Lateral Box Jump",
+    "name_sv": "Lådhopp i sidled",
+    "instructions_sv": [
+      "Stå bredvid en låg låda.",
+      "Gör en snabb kvartsböj och hoppa upp i sidled med höga knän.",
+      "Landa mitt på lådan och dämpa med benen.",
+      "Hoppa försiktigt ner på andra sidan.",
+      "Fortsätt fram och tillbaka."
+    ]
   }
 }
