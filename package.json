@@ -1,6 +1,6 @@
 {
   "name": "openstrength",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Swedish, mobile-first workout logging app",
   "private": true,
   "type": "module",

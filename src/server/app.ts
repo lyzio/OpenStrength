@@ -12,6 +12,7 @@ import { muscleBalance, muscleStats } from "./stats.ts";
 import * as tr from "./training.ts";
 import { MAX_REPS_LEFT, MAX_TARGET_PERCENT, MIN_TARGET_PERCENT } from "../shared/strength.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
+import { isWarmupType, MAX_WARMUP_MINUTES, MAX_WINDOW_MINUTES, MIN_WINDOW_MINUTES } from "../shared/warmup.ts";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 
@@ -210,6 +211,8 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     // 0.8: the default target percent of the estimated max, and whether the reps-left question is asked after each set.
     targetPercent: tr.defaultPercent(db, userId),
     rirEnabled: (db.prepare("SELECT rir_enabled FROM users WHERE id = ?").get(userId) as { rir_enabled: number }).rir_enabled === 1,
+    // 0.10: minutes before and after a start time in which watch data is looked for.
+    watchWindowMin: (db.prepare("SELECT watch_window_min FROM users WHERE id = ?").get(userId) as { watch_window_min: number }).watch_window_min,
   });
   add("GET", "/api/profile", "user", (c) => profileOut(c.userId!));
   add("PUT", "/api/profile", "user", (c) => {
@@ -222,6 +225,11 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     if (c.body.rirEnabled !== undefined && typeof c.body.rirEnabled !== "boolean") throw new HttpError(400, "Ogiltigt värde: reps kvar");
     if (percent !== null) db.prepare("UPDATE users SET target_percent = ? WHERE id = ?").run(percent, c.userId!);
     if (typeof c.body.rirEnabled === "boolean") db.prepare("UPDATE users SET rir_enabled = ? WHERE id = ?").run(c.body.rirEnabled ? 1 : 0, c.userId!);
+    return profileOut(c.userId!);
+  });
+  add("PUT", "/api/profile/watch-window", "user", (c) => {
+    const minutes = int(c.body.minutes, MIN_WINDOW_MINUTES, MAX_WINDOW_MINUTES, "minuter (1 till 60)");
+    db.prepare("UPDATE users SET watch_window_min = ? WHERE id = ?").run(minutes, c.userId!);
     return profileOut(c.userId!);
   });
   add("PUT", "/api/profile/intervals", "user", (c) => {
@@ -258,9 +266,9 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   add("POST", "/api/workouts/:id/finish", "user", (c) => {
     const id = Number(c.params[0]);
     const now = nowSec();
-    const open = db.prepare("SELECT started_at FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NULL").get(id, c.userId!) as
-      | { started_at: number }
-      | undefined;
+    const open = db
+      .prepare("SELECT started_at, strength_started_at, warmup_state FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NULL")
+      .get(id, c.userId!) as { started_at: number; strength_started_at: number | null; warmup_state: string | null } | undefined;
     if (!open) throw new HttpError(404, "Passet finns inte eller är redan avslutat.");
 
     // Without an effort (an app page loaded before the update) the workout gets no calories.
@@ -269,23 +277,27 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     if (c.body.effort !== undefined) {
       if (!cal.isEffort(c.body.effort)) throw new HttpError(400, "Ogiltigt värde: ansträngning");
       effort = c.body.effort;
-      const openFor = now - open.started_at;
+      // The trained time is the strength part; a warm-up has its own length.
+      const openFor = now - (open.strength_started_at ?? open.started_at);
       duration = openFor;
       if (openFor > cal.ASK_DURATION_AFTER_SECONDS) {
         if (c.body.minutes === undefined) throw new HttpError(400, "Ange hur länge du tränade.");
         duration = int(c.body.minutes, 1, Math.ceil(openFor / 60), "minuter") * 60;
       }
     }
+    let warmupEffort: cal.Effort | null = null;
+    if (open.warmup_state === "yes" && effort) {
+      const given = c.body.warmupEffort ?? "normal";
+      if (!cal.isEffort(given)) throw new HttpError(400, "Ogiltigt värde: ansträngning för uppvärmningen");
+      warmupEffort = given;
+    }
     // All values are checked before anything is saved.
     if (c.body.weightKg !== undefined) cal.saveWeight(db, c.userId!, bodyWeight(c.body.weightKg), now);
     const weight = cal.getProfile(db, c.userId!, now).weightKg;
-    db.prepare("UPDATE workouts SET finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ? WHERE id = ?").run(
-      now,
-      effort,
-      duration,
-      effort ? weight : null,
-      id,
-    );
+    // An unanswered warm-up question counts as skipped.
+    db.prepare(
+      "UPDATE workouts SET finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ?, warmup_effort = ?, warmup_state = NULLIF(warmup_state, 'ask') WHERE id = ?",
+    ).run(now, effort, duration, effort ? weight : null, warmupEffort, id);
     return wk.getWorkout(db, c.userId!, id);
   });
   // 0.6: change a finished workout: start time (the finish time moves with it), effort and trained minutes.
@@ -294,9 +306,21 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const id = Number(c.params[0]);
     const now = nowSec();
     const w = db
-      .prepare("SELECT started_at, finished_at, effort, duration_sec, weight_kg FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NOT NULL")
+      .prepare(
+        "SELECT started_at, finished_at, effort, duration_sec, weight_kg, strength_started_at, warmup_state, warmup_started_at, warmup_effort FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NOT NULL",
+      )
       .get(id, c.userId!) as
-      | { started_at: number; finished_at: number; effort: cal.Effort | null; duration_sec: number | null; weight_kg: number | null }
+      | {
+          started_at: number;
+          finished_at: number;
+          effort: cal.Effort | null;
+          duration_sec: number | null;
+          weight_kg: number | null;
+          strength_started_at: number | null;
+          warmup_state: string | null;
+          warmup_started_at: number | null;
+          warmup_effort: cal.Effort | null;
+        }
       | undefined;
     if (!w) throw new HttpError(404, "Passet finns inte eller är inte avslutat.");
 
@@ -308,7 +332,15 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       finishedAt = w.finished_at + (startedAt - w.started_at); // the workout keeps its length
       if (finishedAt > now) throw new HttpError(400, "Passet kan inte ligga i framtiden.");
     }
-    const length = finishedAt - startedAt;
+    // Moving the workout moves the warm-up and the strength start with it.
+    const moved = startedAt - w.started_at;
+    let strengthAt = w.strength_started_at === null ? null : w.strength_started_at + moved;
+    const warmupAt = w.warmup_started_at === null ? null : w.warmup_started_at + moved;
+    const oldLength = w.finished_at - (w.strength_started_at ?? w.started_at);
+    if (c.body.strengthStartedAt !== undefined) {
+      strengthAt = int(c.body.strengthStartedAt, finishedAt - 86_400, finishedAt, "styrkans starttid");
+    }
+    const length = finishedAt - (strengthAt ?? startedAt);
 
     let effort = w.effort;
     let duration = w.duration_sec;
@@ -317,6 +349,10 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       effort = c.body.effort;
     }
     if (c.body.minutes !== undefined) duration = int(c.body.minutes, 1, Math.max(1, Math.ceil(length / 60)), "minuter") * 60;
+    // A new strength start: minutes that were the whole strength part follow it, and are never longer than it.
+    else if (c.body.strengthStartedAt !== undefined && duration !== null) {
+      duration = duration === oldLength ? length : Math.min(duration, length);
+    }
     // An effort on a workout that had none uses the whole length of the workout, unless minutes are given.
     if (effort && duration === null) duration = length;
 
@@ -324,14 +360,70 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     let weight = w.weight_kg;
     if (effort && weight === null) weight = cal.getProfile(db, c.userId!, now).weightKg;
 
-    db.prepare("UPDATE workouts SET started_at = ?, finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ? WHERE id = ?").run(
+    let warmupEffort = w.warmup_effort;
+    if (c.body.warmupEffort !== undefined) {
+      if (!cal.isEffort(c.body.warmupEffort)) throw new HttpError(400, "Ogiltigt värde: ansträngning för uppvärmningen");
+      warmupEffort = c.body.warmupEffort;
+    }
+    if (w.warmup_state === "yes" && effort && warmupEffort === null) warmupEffort = "normal";
+    if (warmupEffort && weight === null) weight = cal.getProfile(db, c.userId!, now).weightKg;
+
+    db.prepare(
+      "UPDATE workouts SET started_at = ?, finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ?, strength_started_at = ?, warmup_started_at = ?, warmup_effort = ? WHERE id = ?",
+    ).run(startedAt, finishedAt, effort, effort ? duration : null, effort || warmupEffort ? weight : null, strengthAt, warmupAt, warmupEffort, id);
+    return wk.getWorkout(db, c.userId!, id);
+  });
+  // 0.10: the warm-up. Saved on an ongoing or a finished workout; removing it on an unanswered workout means "skip".
+  const ownedWorkout = (userId: number, id: number) => {
+    const w = db.prepare("SELECT started_at, finished_at, effort, warmup_state FROM workouts WHERE id = ? AND user_id = ?").get(id, userId) as
+      | { started_at: number; finished_at: number | null; effort: cal.Effort | null; warmup_state: string | null }
+      | undefined;
+    if (!w) throw new HttpError(404, "Passet finns inte.");
+    return w;
+  };
+  add("PUT", "/api/workouts/:id/warmup", "user", (c) => {
+    const id = Number(c.params[0]);
+    const now = nowSec();
+    const w = ownedWorkout(c.userId!, id);
+    if (!isWarmupType(c.body.type)) throw new HttpError(400, "Välj typ av uppvärmning.");
+    const minutes = int(c.body.minutes, 1, MAX_WARMUP_MINUTES, "uppvärmningens längd i minuter");
+    // At most a day before the workout, and never in the future (one minute of leeway for the phone's clock).
+    const startedAt = int(c.body.startedAt, w.started_at - 86_400, now + 60, "uppvärmningens starttid");
+    db.prepare("UPDATE workouts SET warmup_state = 'yes', warmup_type = ?, warmup_length_sec = ?, warmup_started_at = ? WHERE id = ?").run(
+      c.body.type,
+      minutes * 60,
       startedAt,
-      finishedAt,
-      effort,
-      effort ? duration : null,
-      effort ? weight : null,
       id,
     );
+    // A warm-up added to a finished workout: the strength part is where the workout started, and it gets calories like the rest.
+    if (w.finished_at !== null) {
+      db.prepare("UPDATE workouts SET strength_started_at = COALESCE(strength_started_at, started_at) WHERE id = ?").run(id);
+      if (w.effort) {
+        db.prepare("UPDATE workouts SET warmup_effort = COALESCE(warmup_effort, 'normal'), weight_kg = COALESCE(weight_kg, ?) WHERE id = ?").run(
+          cal.getProfile(db, c.userId!, now).weightKg,
+          id,
+        );
+      }
+    }
+    return wk.getWorkout(db, c.userId!, id);
+  });
+  add("DELETE", "/api/workouts/:id/warmup", "user", (c) => {
+    const id = Number(c.params[0]);
+    const w = ownedWorkout(c.userId!, id);
+    // A pressed "Starta styrkan" is kept. Without one, strength starts where the workout started.
+    db.prepare(
+      `UPDATE workouts SET warmup_state = NULL, warmup_type = NULL, warmup_length_sec = NULL, warmup_started_at = NULL, warmup_effort = NULL,
+        warmup_watch_calories = NULL, warmup_watch_activity_id = NULL, warmup_watch_started_at = NULL, warmup_watch_length_sec = NULL,
+        warmup_watch_avg_hr = NULL, warmup_watch_max_hr = NULL, warmup_watch_zone_times = NULL, warmup_watch_zone_limits = NULL
+        WHERE id = ?`,
+    ).run(id);
+    return wk.getWorkout(db, c.userId!, id);
+  });
+  add("POST", "/api/workouts/:id/strength-start", "user", (c) => {
+    const id = Number(c.params[0]);
+    const w = ownedWorkout(c.userId!, id);
+    if (w.finished_at !== null) throw new HttpError(400, "Passet är redan avslutat.");
+    db.prepare("UPDATE workouts SET strength_started_at = COALESCE(strength_started_at, ?) WHERE id = ?").run(nowSec(), id);
     return wk.getWorkout(db, c.userId!, id);
   });
   // Fetches the watch's calories for a finished workout. "Nothing found yet" is a normal answer.
@@ -341,11 +433,14 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     if (!w || !w.finishedAt) throw new HttpError(404, "Passet finns inte eller är inte avslutat.");
     const pick = c.body.activityId;
     if (pick !== undefined && (typeof pick !== "string" || pick.length > 64)) throw new HttpError(400, "Ogiltigt värde: aktivitet");
-    const result = await iv.syncWatch(db, c.userId!, id, pick, fetchFn);
+    const part = c.body.part === "warmup" ? "warmup" : "strength";
+    const result = await iv.syncWatch(db, c.userId!, id, pick, fetchFn, part);
     return { ...result, workout: wk.getWorkout(db, c.userId!, id) };
   });
   // 0.7: effort suggestion from the watch's heart rate, for the finish page. Read only: nothing is saved here.
-  add("GET", "/api/workouts/:id/effort-suggestion", "user", (c) => iv.suggestFromWatch(db, c.userId!, Number(c.params[0]), fetchFn));
+  add("GET", "/api/workouts/:id/effort-suggestion", "user", (c) =>
+    iv.suggestFromWatch(db, c.userId!, Number(c.params[0]), fetchFn, c.query.get("part") === "warmup" ? "warmup" : "strength"),
+  );
   add("DELETE", "/api/workouts/:id", "user", (c) => {
     const r = db.prepare("DELETE FROM workouts WHERE id = ? AND user_id = ?").run(Number(c.params[0]), c.userId!);
     if (r.changes === 0) throw new HttpError(404, "Passet finns inte.");

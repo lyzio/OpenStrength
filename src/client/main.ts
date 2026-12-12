@@ -2,6 +2,9 @@
 import { bodyDrawing, legend, type Fills } from "./body.ts";
 import { ASK_DURATION_AFTER_SECONDS, kcal, type Effort } from "../shared/calories.ts";
 import { usedZones } from "../shared/zones.ts";
+import {
+  MAX_WARMUP_MINUTES, MAX_WINDOW_MINUTES, MIN_WINDOW_MINUTES, WARMUP_ACTIVITY_TYPES, WARMUP_LABELS, WARMUP_TYPES, warmupKcal, type WarmupType,
+} from "../shared/warmup.ts";
 import { MAX_TARGET_PERCENT, MIN_TARGET_PERCENT, percentOfMax, suggestFromRepsLeft } from "../shared/strength.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
@@ -13,7 +16,14 @@ interface HeartData {
   avgBpm: number | null; maxBpm: number | null;
   zones: { seconds: number; limitBpm: number | null }[] | null;
 }
+interface Warmup {
+  type: WarmupType; startedAt: number; lengthSec: number; enteredSec: number; effort: Effort | null; calories: number | null;
+  caloriesSource: "watch" | "estimate" | null; watchStartedAt: number | null; heart: HeartData | null;
+}
+/** 0.10: the two parts of a workout that has a warm-up. */
+type Part = "warmup" | "strength";
 interface Workout {
+  warmupState: "ask" | "yes" | null; warmup: Warmup | null; strengthStartedAt: number | null;
   id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number;
   effort: Effort | null; durationSec: number | null; calories: number | null;
   caloriesSource: "watch" | "estimate" | null; watchStartedAt: number | null; heart: HeartData | null;
@@ -27,8 +37,9 @@ interface Profile {
   intervals: { connected: boolean; athleteId: string | null };
   /** 0.8: the default target percent of the estimated max, and whether the reps-left question is asked after each set. */
   targetPercent: number; rirEnabled: boolean;
+  watchWindowMin: number;
 }
-interface WatchCandidate { id: string; startedAt: number; calories: number }
+interface WatchCandidate { id: string; startedAt: number; calories: number; type: string; lengthSec: number | null }
 interface WatchAnswer {
   status: "used" | "none" | "choose" | "not_connected" | "error";
   candidates?: WatchCandidate[]; message?: string; workout: Workout;
@@ -121,7 +132,8 @@ actions.theme = () => toggleTheme();
 
 let timer: number | undefined;
 /** The finished-workout page that is on screen, so a late answer from Intervals.icu never draws over another page. */
-interface SummaryState { w: Workout; connected: boolean; busy: boolean; note: string; candidates: WatchCandidate[] | null }
+interface PartState { busy: boolean; note: string; candidates: WatchCandidate[] | null }
+interface SummaryState { w: Workout; connected: boolean; parts: Record<Part, PartState> }
 let summary: SummaryState | null = null;
 function clearTimer() {
   if (timer) clearInterval(timer);
@@ -281,6 +293,8 @@ const calorieBox = (value: string | null, source = "") =>
     ? `<button class="card stat" data-act="profile-from-workout"><span class="muted">Kalorier</span><span class="stat-value link">Lägg till vikt</span></button>`
     : `<div class="card stat"><span class="muted">Kalorier${source ? ` · ${source}` : ""}</span><span class="stat-value" id="kcal">${value}</span></div>`;
 const elapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - w.startedAt);
+/** Time since lifting began: the whole workout, or since "Starta styrkan" when there was a warm-up. */
+const strengthElapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - (w.strengthStartedAt ?? w.startedAt));
 
 let current: Workout | null = null;
 /** The finished workout that is being changed (0.6). The exercise picker uses it to know where to return. */
@@ -333,13 +347,144 @@ app.addEventListener("input", (ev) => {
   if (form?.dataset.we) updateTyped(Number(form.dataset.we));
 });
 
+/** Which tab is shown on "Avsluta pass" and "Passet klart" when there is a warm-up. */
+let tab: Part = "warmup";
+const TAB_LABELS: [Part, string][] = [["warmup", "Uppvärmning"], ["strength", "Styrka"]];
+const tabBar = () =>
+  `<div class="tabs" role="tablist">${TAB_LABELS.map(
+    ([k, label]) => `<button role="tab" data-act="part-tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`,
+  ).join("")}</div>`;
+const panel = (part: Part, html: string) => `<div data-panel="${part}" ${part === tab ? "" : "hidden"}>${html}</div>`;
+// Both panels are on the page, so switching tab never loses anything typed or chosen.
+actions["part-tab"] = (el) => {
+  tab = el.dataset.tab as Part;
+  for (const b of app.querySelectorAll<HTMLElement>('[data-act="part-tab"]')) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  for (const p of app.querySelectorAll<HTMLElement>("[data-panel]")) p.hidden = p.dataset.panel !== tab;
+};
+const fmtMin = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
+
+/** The warm-up form: the question when a workout starts, and changing it later (during or after the workout). */
+let warmupForm: { w: Workout; from: "workout" | "edit"; type: WarmupType | null } | null = null;
+function viewWarmup(w: Workout, from: "workout" | "edit") {
+  clearTimer();
+  warmupForm = { w, from, type: w.warmup?.type ?? null };
+  const startedAt = w.warmup?.startedAt ?? w.startedAt;
+  const finished = w.finishedAt !== null;
+  const types = WARMUP_TYPES.map(
+    (t) => `<button class="btn ${t === warmupForm!.type ? "p" : ""}" data-act="wu-type" data-t="${t}" aria-pressed="${t === warmupForm!.type}">${WARMUP_LABELS[t]}</button>`,
+  ).join("");
+  app.innerHTML = `
+    <div class="topbar"><h2>Uppvärmning</h2>${w.warmupState === "ask" && !finished ? "" : `<button class="linkbtn" data-act="wu-back">Tillbaka</button>`}</div>
+    <div class="card"><div class="muted" style="margin-bottom:8px">Typ</div><div class="types">${types}</div></div>
+    <div class="card"><label class="muted" for="wu-min">Längd (minuter)</label>
+      <input id="wu-min" type="number" inputmode="numeric" min="1" max="${MAX_WARMUP_MINUTES}" autocomplete="off" value="${w.warmup ? Math.round(w.warmup.enteredSec / 60) : ""}">
+      ${w.warmup && w.warmup.caloriesSource === "watch" && w.warmup.lengthSec !== w.warmup.enteredSec ? `<div class="muted" style="margin:4px 0 8px">Klockans längd (${fmtMin(w.warmup.lengthSec)}) visas i stället för den du skriver.</div>` : ""}
+      <label class="muted" for="wu-start" style="display:block;margin-top:8px">Starttid</label>
+      <input id="wu-start" type="${finished ? "datetime-local" : "time"}" value="${finished ? toLocalInput(startedAt) : fmtTime(startedAt)}">
+    </div>
+    <div id="err" class="error" role="alert"></div>
+    <button class="btn p block big" data-act="wu-save">Spara uppvärmning</button>
+    ${w.warmupState === "ask" && !finished ? `<button class="btn block big second" data-act="wu-skip">Hoppa över</button>` : ""}
+    ${w.warmup ? `<div class="row"><span></span><button class="linkbtn danger" data-act="wu-remove">Ta bort uppvärmningen</button></div>` : ""}
+    ${finished ? "" : `<div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>`}`;
+  scrollTo(0, 0);
+}
+/** Back to where the warm-up form was opened from. */
+async function leaveWarmup(w: Workout, note = "") {
+  const from = warmupForm?.from;
+  warmupForm = null;
+  if (from === "edit") viewEdit(w, note);
+  else await viewWorkout(w);
+}
+actions["wu-type"] = (el) => {
+  if (!warmupForm) return;
+  warmupForm.type = el.dataset.t as WarmupType;
+  for (const b of app.querySelectorAll<HTMLElement>('[data-act="wu-type"]')) {
+    b.classList.toggle("p", b.dataset.t === warmupForm.type);
+    b.setAttribute("aria-pressed", String(b.dataset.t === warmupForm.type));
+  }
+};
+/** The start time typed in the form, in epoch seconds. A time only (ongoing workout) is today or, after midnight, yesterday. */
+function warmupStart(w: Workout, value: string): number | null {
+  const before = w.warmup?.startedAt ?? w.startedAt;
+  if (w.finishedAt !== null) {
+    if (value === toLocalInput(before)) return before;
+    const t = Math.floor(new Date(value).getTime() / 1000);
+    return Number.isFinite(t) ? t : null;
+  }
+  if (value === fmtTime(before)) return before;
+  const [h, m] = value.split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const d = new Date(before * 1000);
+  d.setHours(h, m, 0, 0);
+  let t = Math.floor(d.getTime() / 1000);
+  if (t > Date.now() / 1000 + 60) t -= 86_400;
+  return t;
+}
+actions["wu-save"] = async () => {
+  if (!warmupForm) return;
+  const { w, type } = warmupForm;
+  if (!type) return toast("Välj typ av uppvärmning.");
+  const minutes = Number((inputValue("wu-min") ?? "").trim());
+  if (!Number.isInteger(minutes) || minutes < 1) return toast("Ange hur många minuter.");
+  const startedAt = warmupStart(w, inputValue("wu-start") ?? "");
+  if (startedAt === null) return toast("Ange en starttid.");
+  await leaveWarmup(await api<Workout>("PUT", `/api/workouts/${w.id}/warmup`, { type, minutes, startedAt }), "Uppvärmningen är sparad.");
+};
+actions["wu-skip"] = async () => {
+  if (warmupForm) await leaveWarmup(await api<Workout>("DELETE", `/api/workouts/${warmupForm.w.id}/warmup`));
+};
+actions["wu-remove"] = async () => {
+  if (warmupForm && confirm("Ta bort uppvärmningen?")) {
+    await leaveWarmup(await api<Workout>("DELETE", `/api/workouts/${warmupForm.w.id}/warmup`), "Uppvärmningen är borttagen.");
+  }
+};
+actions["wu-back"] = async () => {
+  if (warmupForm) await leaveWarmup(await api<Workout>("GET", `/api/workouts/${warmupForm.w.id}`));
+};
+actions["wu-change"] = async () => {
+  if (current) viewWarmup(await api<Workout>("GET", `/api/workouts/${current.id}`), "workout");
+};
+
+const warmupCard = (u: Warmup, button: string) =>
+  `<div class="card"><div class="muted">Uppvärmning</div><div class="stat-value">${WARMUP_LABELS[u.type]} · ${fmtMin(u.lengthSec)}</div>
+    <div class="muted" style="margin-bottom:8px">Start ${fmtTime(u.startedAt)}</div>${button}</div>`;
+
+/** After the warm-up is saved, before lifting begins. */
+function viewStrengthStart(w: Workout) {
+  clearTimer();
+  app.innerHTML = `
+    <h2>Pågående pass</h2>
+    ${warmupCard(w.warmup!, `<button class="btn block" data-act="wu-change">Ändra</button>`)}
+    <button class="btn p block big" data-act="strength-start">Starta styrkan</button>
+    <p class="muted" style="text-align:center">Tryck när du börjar lyfta.</p>
+    <div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>
+    <div id="err" class="error" role="alert"></div>`;
+  scrollTo(0, 0);
+}
+actions["strength-start"] = async () => {
+  if (current) await viewWorkout(await api<Workout>("POST", `/api/workouts/${current.id}/strength-start`));
+};
+
 async function viewWorkout(w: Workout) {
   editing = null;
+  if (w.warmupState === "ask") {
+    current = w;
+    return viewWarmup(w, "workout");
+  }
+  if (w.warmup && w.strengthStartedAt === null) {
+    current = w;
+    return viewStrengthStart(w);
+  }
   const profile = await api<Profile>("GET", "/api/profile");
   const weightKg = profile.weightKg;
   rirOn = profile.rirEnabled;
   // The live number assumes normal effort until the workout is finished.
-  const liveKcal = () => (weightKg === null ? null : fmtKcal(kcal("normal", weightKg, elapsed(w))));
+  const warm = w.warmup;
+  const liveKcal = () =>
+    weightKg === null
+      ? null
+      : fmtKcal(kcal("normal", weightKg, strengthElapsed(w)) + (warm ? warmupKcal(warm.type, "normal", weightKg, warm.lengthSec) : 0));
   current = w;
   profileBack = () => viewWorkout(w);
   clearTimer();
@@ -372,6 +517,7 @@ async function viewWorkout(w: Workout) {
     <div class="row"><h2>Pågående pass</h2><span class="tag" id="timer"></span></div>
     <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
       ${calorieBox(liveKcal())}</div>
+    ${warm ? warmupCard(warm, `<button class="btn block" data-act="wu-change">Ändra uppvärmningen</button>`) : ""}
     ${cards}
     <button class="btn block" style="margin-bottom:8px" data-act="pick">+ Lägg till övning</button>
     <button class="btn p block" data-act="finish">Avsluta pass</button>
@@ -472,6 +618,10 @@ let finishHadNoWeight = false;
 const parseDecimal = (s: string) => Number(s.trim().replace(",", "."));
 const inputValue = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
 
+/** 0.10: the effort chosen for the warm-up, and what its heart rate suggests. */
+let warmupEffort: Effort = "normal";
+let warmupSuggested: Effort | null = null;
+
 /** The step between "Avsluta pass" and "Passet klart": effort, and when needed duration and body weight. */
 let updateEffortButtons = () => {};
 async function viewFinish(w: Workout) {
@@ -491,21 +641,33 @@ async function viewFinish(w: Workout) {
       : `Förslag från reps kvar: ${EFFORTS.find(([k]) => k === fromReps.suggestion)![1]}, förvald. I snitt ${kg(fromReps.average!)} reps kvar (${answers.length} av ${allSets.length} set besvarade). Du väljer själv.`;
   effort = repsSuggestedEffort ?? "normal";
   suggestedEffort = null;
+  warmupEffort = "normal";
+  warmupSuggested = null;
+  tab = "warmup";
+  const warm = w.warmup;
   finishHadNoWeight = profile.weightKg === null;
-  const openFor = elapsed(w);
+  const openFor = strengthElapsed(w);
   const askDuration = openFor > ASK_DURATION_AFTER_SECONDS;
   const openText = `${Math.floor(openFor / 3600)} tim ${Math.floor((openFor % 3600) / 60)} min`;
   const buttons = EFFORTS.map(
     ([k, label]) =>
       `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span><small class="sug" data-sug="${k}" hidden>Förslag från pulsen</small><small class="sug" data-sugr="${k}" hidden>Förslag från reps kvar</small></button>`,
   ).join("");
+  const strengthCard = `<div class="card"><b>${warm ? "Hur tung var styrkan?" : "Hur tungt var passet?"}</b><div class="efforts">${buttons}</div>${
+    repsNote ? `<div class="muted" id="rir-note" role="status" style="margin-top:8px">${esc(repsNote)}</div>` : ""
+  }${
+    connected ? `<div class="muted" id="hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""
+  }</div>`;
+  const warmupPanel = () =>
+    `<div class="card"><b>Hur tung var uppvärmningen?</b><div class="muted">${WARMUP_LABELS[warm!.type]} · ${fmtMin(warm!.lengthSec)}</div>
+      <div class="efforts">${EFFORTS.map(
+        ([k, label]) =>
+          `<button class="btn effort wu" data-act="wu-effort" data-e="${k}"><b>${label}</b><span data-wkcal="${k}"></span><small data-wsug="${k}" hidden>Förslag från pulsen</small></button>`,
+      ).join("")}</div>
+      ${connected ? `<div class="muted" id="wu-hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""}</div>`;
   app.innerHTML = `
     <div class="topbar"><h2>Avsluta pass</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
-    <div class="card"><b>Hur tungt var passet?</b><div class="efforts">${buttons}</div>${
-      repsNote ? `<div class="muted" id="rir-note" role="status" style="margin-top:8px">${esc(repsNote)}</div>` : ""
-    }${
-      connected ? `<div class="muted" id="hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""
-    }</div>
+    ${warm ? `${tabBar()}${panel("warmup", warmupPanel())}${panel("strength", strengthCard)}<p class="muted" style="text-align:center">Välj nivå på båda flikarna.</p>` : strengthCard}
     ${
       askDuration
         ? `<div class="card"><b>Hur länge tränade du?</b><div class="muted">Passet har varit öppet i ${openText}.</div>
@@ -534,7 +696,19 @@ async function viewFinish(w: Workout) {
       const out = app.querySelector<HTMLElement>(`[data-kcal="${k}"]`)!;
       out.textContent = weight !== null && seconds > 0 ? fmtKcal(kcal(k, weight, seconds)) : "";
     }
-    for (const b of app.querySelectorAll<HTMLElement>(".effort")) {
+    if (warm) {
+      for (const [k] of EFFORTS) {
+        app.querySelector<HTMLElement>(`[data-wkcal="${k}"]`)!.textContent =
+          weight !== null ? fmtKcal(warmupKcal(warm.type, k, weight, warm.lengthSec)) : "";
+      }
+      for (const b of app.querySelectorAll<HTMLElement>(".effort.wu")) {
+        b.classList.toggle("p", b.dataset.e === warmupEffort);
+        b.setAttribute("aria-pressed", String(b.dataset.e === warmupEffort));
+        b.classList.toggle("suggested", b.dataset.e === warmupSuggested);
+      }
+      for (const t of app.querySelectorAll<HTMLElement>("[data-wsug]")) t.hidden = t.dataset.wsug !== warmupSuggested;
+    }
+    for (const b of app.querySelectorAll<HTMLElement>(".effort:not(.wu)")) {
       b.classList.toggle("p", b.dataset.e === effort);
       b.setAttribute("aria-pressed", String(b.dataset.e === effort));
       b.classList.toggle("suggested", b.dataset.e === suggestedEffort);
@@ -547,7 +721,8 @@ async function viewFinish(w: Workout) {
   for (const id of ["minutes", "weight"]) document.getElementById(id)?.addEventListener("input", () => updateEffortButtons());
   updateEffortButtons();
   scrollTo(0, 0);
-  if (connected) void loadSuggestion(w.id); // runs next to the weight lookup below, not after it
+  if (connected) void loadSuggestion(w.id, "strength"); // runs next to the weight lookup below, not after it
+  if (connected && warm) void loadSuggestion(w.id, "warmup");
   if (connected) {
     // The latest weight from Intervals.icu fills the field unless the user has already typed. It is saved when the workout is finished.
     const note = document.getElementById("weight-note")!;
@@ -569,13 +744,14 @@ async function viewFinish(w: Workout) {
   }
 }
 /** Asks for an effort suggestion from the watch's heart rate. Read only. A late answer is dropped if the user has left the page. */
-async function loadSuggestion(workoutId: number) {
-  const note = document.getElementById("hr-note");
+async function loadSuggestion(workoutId: number, part: Part) {
+  const noteId = part === "warmup" ? "wu-hr-note" : "hr-note";
+  const note = document.getElementById(noteId);
   if (!note) return;
   let text: string;
   let suggestion: Effort | null = null;
   try {
-    const r = await api<EffortSuggestion>("GET", `/api/workouts/${workoutId}/effort-suggestion`);
+    const r = await api<EffortSuggestion>("GET", `/api/workouts/${workoutId}/effort-suggestion?part=${part}`);
     if (r.status === "found" && r.suggestion) {
       suggestion = r.suggestion;
       const label = EFFORTS.find(([k]) => k === r.suggestion)![1];
@@ -584,24 +760,34 @@ async function loadSuggestion(workoutId: number) {
       text = r.hasHeart
         ? "Klockan har pulsdata men inga zontider, så inget förslag. Du väljer själv."
         : "Aktiviteten på klockan saknar pulsdata, så inget förslag. Du väljer själv.";
-    } else if (r.status === "choose") text = "Flera styrkepass på klockan startade nära det här passet, så inget förslag.";
+    } else if (r.status === "choose") {
+      text = part === "warmup"
+        ? "Klockans aktivitet behöver väljas för uppvärmningen (efter passet), så inget förslag."
+        : "Flera styrkepass på klockan startade nära det här passet, så inget förslag.";
+    }
     else if (r.status === "error") text = `${r.message ?? "Kunde inte hämta pulsdata."} Inget förslag.`;
     else text = "Ingen pulsdata från klockan än, så inget förslag. Du väljer själv.";
   } catch {
     text = "Kunde inte hämta pulsdata, så inget förslag.";
   }
-  if (document.getElementById("hr-note") !== note) return; // the user has left the page
+  if (document.getElementById(noteId) !== note) return; // the user has left the page
   note.textContent = text;
-  suggestedEffort = suggestion;
+  if (part === "warmup") warmupSuggested = suggestion;
+  else suggestedEffort = suggestion;
   updateEffortButtons();
 }
 actions.effort = (el) => {
   effort = el.dataset.e as Effort;
   updateEffortButtons();
 };
+actions["wu-effort"] = (el) => {
+  warmupEffort = el.dataset.e as Effort;
+  updateEffortButtons();
+};
 actions["save-finish"] = async () => {
   if (!current) return;
-  const body: { effort: Effort; minutes?: number; weightKg?: number } = { effort };
+  const body: { effort: Effort; warmupEffort?: Effort; minutes?: number; weightKg?: number } = { effort };
+  if (current.warmup) body.warmupEffort = warmupEffort;
   const minutes = inputValue("minutes");
   if (minutes !== undefined) {
     if (!minutes.trim()) return toast("Ange hur länge du tränade.");
@@ -618,51 +804,104 @@ async function viewSummary(w: Workout) {
   clearTimer();
   profileBack = async () => viewSummary(await api<Workout>("GET", `/api/workouts/${w.id}`));
   const profile = await api<Profile>("GET", "/api/profile");
-  const state: SummaryState = { w, connected: profile.intervals.connected, busy: false, note: "", candidates: null };
+  const fresh = (): PartState => ({ busy: false, note: "", candidates: null });
+  const state: SummaryState = { w, connected: profile.intervals.connected, parts: { warmup: fresh(), strength: fresh() } };
   summary = state;
+  tab = "warmup";
   renderSummary(state);
   scrollTo(0, 0);
-  if (state.connected && w.caloriesSource !== "watch") await runWatch(state);
+  if (!state.connected) return;
+  // One after the other: an activity used for one part is not offered for the other.
+  if (w.caloriesSource !== "watch") await runWatch(state, "strength");
+  if (summary === state && state.w.warmup && state.w.warmup.caloriesSource !== "watch") await runWatch(state, "warmup");
+}
+
+const kcalText = (calories: number | null, source: "watch" | "estimate" | null) =>
+  calories === null ? null : source === "watch" ? fmtWatchKcal(calories) : fmtKcal(calories);
+const sourceText = (source: "watch" | "estimate" | null) => (source === "watch" ? "från klockan" : source === "estimate" ? "uppskattning" : "");
+const activityLabel = (type: string) =>
+  WARMUP_TYPES.filter((t) => WARMUP_ACTIVITY_TYPES[t].includes(type)).map((t) => WARMUP_LABELS[t])[0] ??
+  (type === "WeightTraining" ? "Styrketräning" : type || "Okänd typ");
+
+/** Calories of the warm-up and the strength part together. A part without a number is named. */
+function totalCalorieBox(w: Workout): string {
+  const u = w.warmup!;
+  const have = [
+    { name: "uppvärmningen", calories: u.calories, source: u.caloriesSource },
+    { name: "styrkan", calories: w.calories, source: w.caloriesSource },
+  ].filter((p) => p.calories !== null);
+  if (!have.length) {
+    // Before a body weight is saved there is nothing to estimate from.
+    return w.effort !== null ? calorieBox(null) : `<div class="card stat"><span class="muted">Kalorier totalt</span><span class="stat-value">–</span></div>`;
+  }
+  const sum = have.reduce((n, p) => n + p.calories!, 0);
+  const text = have.every((p) => p.source === "watch") ? fmtWatchKcal(sum) : fmtKcal(sum);
+  return `<div class="card stat"><span class="muted">Kalorier totalt${have.length === 1 ? ` · bara ${have[0].name}` : ""}</span><span class="stat-value">${text}</span></div>`;
+}
+
+/** The watch box of one part: fetching, choosing between activities, or the button. */
+function watchCard(st: SummaryState, part: Part): string {
+  const p = st.parts[part];
+  const source = part === "warmup" ? st.w.warmup!.caloriesSource : st.w.caloriesSource;
+  const startedAt = part === "warmup" ? st.w.warmup!.watchStartedAt : st.w.watchStartedAt;
+  if (p.busy) return `<div class="card muted" role="status">Hämtar från klockan…</div>`;
+  if (p.candidates) {
+    const rows = p.candidates
+      .map(
+        (c) => `<div class="row" style="padding:6px 0"><span>${part === "warmup" ? `${esc(activityLabel(c.type))} · ` : ""}Start ${fmtTime(c.startedAt)} · <b>${fmtWatchKcal(c.calories)}</b></span>
+          <button class="btn sm p" data-act="watch-pick" data-part="${part}" data-id="${esc(c.id)}">Använd</button></div>`,
+      )
+      .join("");
+    const why =
+      part === "warmup"
+        ? `Appen hittade inte en tydlig aktivitet av typen ${WARMUP_LABELS[st.w.warmup!.type].toLowerCase()}. Välj vilken som är uppvärmningen, om någon.`
+        : "Flera styrkepass på klockan startade nära det här passet. Välj vilket som är rätt.";
+    return `<div class="card"><b>Välj aktivitet</b><div class="muted">${why}</div>${rows}</div>`;
+  }
+  const text =
+    source === "watch" && startedAt !== null
+      ? `Kalorierna kommer från klockan (passet startade ${fmtTime(startedAt)}).`
+      : !st.connected
+        ? "Lägg till Intervals.icu på profilsidan för att hämta kalorier från klockan."
+        : p.note;
+  return `<div class="card">${text ? `<div class="muted" role="status" style="margin-bottom:8px">${esc(text)}</div>` : ""}
+    <button class="btn block" data-act="watch-fetch" data-part="${part}">${source === "watch" ? "Hämta igen" : "Hämta från klockan"}</button></div>`;
 }
 
 function renderSummary(st: SummaryState) {
   const w = st.w;
+  const u = w.warmup;
   const showCalories = w.effort !== null || w.caloriesSource === "watch";
-  const calories =
-    w.calories === null ? null : w.caloriesSource === "watch" ? fmtWatchKcal(w.calories) : fmtKcal(w.calories);
-  const source = w.caloriesSource === "watch" ? "från klockan" : w.caloriesSource === "estimate" ? "uppskattning" : "";
-  let watch: string;
-  if (st.busy) {
-    watch = `<div class="card muted" role="status">Hämtar från klockan…</div>`;
-  } else if (st.candidates) {
-    const rows = st.candidates
-      .map(
-        (c) => `<div class="row" style="padding:6px 0"><span>Start ${fmtTime(c.startedAt)} · <b>${fmtWatchKcal(c.calories)}</b></span>
-          <button class="btn sm p" data-act="watch-pick" data-id="${esc(c.id)}">Använd</button></div>`,
-      )
-      .join("");
-    watch = `<div class="card"><b>Flera pass hittades</b><div class="muted">Flera styrkepass på klockan startade nära det här passet. Välj vilket som är rätt.</div>${rows}</div>`;
-  } else {
-    const text =
-      w.caloriesSource === "watch" && w.watchStartedAt !== null
-        ? `Kalorierna kommer från klockan (passet startade ${fmtTime(w.watchStartedAt)}).`
-        : !st.connected
-          ? "Lägg till Intervals.icu på profilsidan för att hämta kalorier från klockan."
-          : st.note;
-    watch = `<div class="card">${text ? `<div class="muted" role="status" style="margin-bottom:8px">${esc(text)}</div>` : ""}
-      <button class="btn block" data-act="watch-fetch">${w.caloriesSource === "watch" ? "Hämta igen" : "Hämta från klockan"}</button></div>`;
-  }
+  const exercises = `<div class="card">${
+    w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
+    `<span class="muted">Inga övningar</span>`
+  }</div>`;
+  const strength = `${exercises}${watchCard(st, "strength")}${heartCard(w.heart)}`;
+  const partInfo = (calories: number | null, source: "watch" | "estimate" | null, level: Effort | null) => {
+    const line = (label: string, value: string) => `<div class="row" style="padding:3px 0"><span>${label}</span><b>${value}</b></div>`;
+    return `${line(`Kalorier${source ? ` (${sourceText(source)})` : ""}`, kcalText(calories, source) ?? "–")}
+      ${level ? line("Nivå", EFFORTS.find(([k]) => k === level)![1]) : ""}`;
+  };
+  const top = u
+    ? totalCalorieBox(w)
+    : showCalories
+      ? calorieBox(kcalText(w.calories, w.caloriesSource), sourceText(w.caloriesSource))
+      : "";
+  const body = u
+    ? `${tabBar()}
+      ${panel(
+        "warmup",
+        `<div class="card"><b>${WARMUP_LABELS[u.type]} · ${fmtMin(u.lengthSec)}</b><div class="muted">Start ${fmtTime(u.startedAt)}</div>
+          ${partInfo(u.calories, u.caloriesSource, u.effort)}</div>${watchCard(st, "warmup")}${heartCard(u.heart)}`,
+      )}
+      ${panel("strength", `<div class="card">${partInfo(w.calories, w.caloriesSource, w.effort)}</div>${strength}`)}`
+    : strength;
   app.innerHTML = `
     <h2>Passet klart</h2>
     <div class="muted" style="margin:-8px 0 8px">${fmtDate(w.startedAt)}</div>
     <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
-      ${showCalories ? calorieBox(calories, source) : ""}</div>
-    <div class="card">${
-      w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
-      `<span class="muted">Inga övningar</span>`
-    }</div>
-    ${watch}
-    ${heartCard(w.heart)}
+      ${top}</div>
+    ${body}
     <button class="btn block" style="margin-bottom:8px" data-act="edit-workout">Ändra pass</button>
     <div id="err" class="error" role="alert"></div>
     <button class="btn p block" data-act="home">Klar</button>`;
@@ -691,36 +930,37 @@ function heartCard(h: HeartData | null): string {
     ${zones}</div>`;
 }
 
-/** Asks the server for the watch's calories. A late answer is dropped if the user has left the page. */
-async function runWatch(st: SummaryState, activityId?: string) {
-  st.busy = true;
-  st.candidates = null;
-  st.note = "";
+/** Asks the server for the watch's calories for one part. A late answer is dropped if the user has left the page. */
+async function runWatch(st: SummaryState, part: Part, activityId?: string) {
+  const p = st.parts[part];
+  p.busy = true;
+  p.candidates = null;
+  p.note = "";
   renderSummary(st);
   let failed = "";
   try {
-    const r = await api<WatchAnswer>("POST", `/api/workouts/${st.w.id}/watch`, activityId ? { activityId } : {});
+    const r = await api<WatchAnswer>("POST", `/api/workouts/${st.w.id}/watch`, { part, ...(activityId ? { activityId } : {}) });
     if (summary !== st) return;
     st.w = r.workout;
-    if (r.status === "none") st.note = "Ingen klockdata hittades än. Den kan dyka upp när klockan har synkat.";
-    else if (r.status === "choose") st.candidates = r.candidates ?? [];
-    else if (r.status === "error") st.note = r.message ?? "Något gick fel.";
+    if (r.status === "none") p.note = "Ingen klockdata hittades än. Den kan dyka upp när klockan har synkat.";
+    else if (r.status === "choose") p.candidates = r.candidates ?? [];
+    else if (r.status === "error") p.note = r.message ?? "Något gick fel.";
     else if (r.status === "not_connected") st.connected = false;
   } catch (e) {
     failed = errMsg(e);
   }
   if (summary !== st) return;
-  st.busy = false;
-  st.note ||= failed;
+  p.busy = false;
+  p.note ||= failed;
   renderSummary(st);
 }
-actions["watch-fetch"] = async () => {
+actions["watch-fetch"] = async (el) => {
   if (!summary) return;
   if (!summary.connected) return viewProfile(profileBack);
-  await runWatch(summary);
+  await runWatch(summary, el.dataset.part as Part);
 };
 actions["watch-pick"] = async (el) => {
-  if (summary) await runWatch(summary, el.dataset.id);
+  if (summary) await runWatch(summary, el.dataset.part as Part, el.dataset.id);
 };
 
 
@@ -740,14 +980,27 @@ function viewEdit(w: Workout, note = "") {
   editing = w;
   profileBack = async () => viewEdit(await api<Workout>("GET", `/api/workouts/${w.id}`));
   const finishedAt = w.finishedAt ?? w.startedAt;
+  const u = w.warmup;
+  const strengthAt = w.strengthStartedAt ?? w.startedAt;
   const lengthMin = Math.max(1, Math.round((finishedAt - w.startedAt) / 60));
+  const strengthMin = Math.max(1, Math.round((finishedAt - strengthAt) / 60));
   editEffort = w.effort;
   const effortButtons = EFFORTS.map(
     ([k, label]) =>
       `<button class="btn ${k === editEffort ? "p" : ""}" data-act="edit-effort" data-e="${k}" aria-pressed="${k === editEffort}">${label}</button>`,
   ).join("");
-  const calories = w.calories === null ? null : w.caloriesSource === "watch" ? fmtWatchKcal(w.calories) : fmtKcal(w.calories);
-  const source = w.caloriesSource === "watch" ? "från klockan" : w.caloriesSource === "estimate" ? "uppskattning" : "";
+  const calories = kcalText(w.calories, w.caloriesSource);
+  const source = sourceText(w.caloriesSource);
+  const strengthStartCard = `<div class="card"><b>Styrkans starttid</b>
+        <input id="edit-strength-start" type="datetime-local" value="${toLocalInput(strengthAt)}" aria-label="Styrkans starttid" style="margin-top:8px">
+        <button class="btn p block" data-act="edit-save-strength">Spara styrkans starttid</button></div>`;
+  const warmupBlock = u
+    ? `${warmupCard(u, `<button class="btn block" data-act="edit-warmup">Ändra uppvärmningen</button>`)}
+      <div class="card"><b>Hur tung var uppvärmningen?</b><div class="efforts">${EFFORTS.map(
+        ([k, label]) => `<button class="btn ${k === u.effort ? "p" : ""}" data-act="edit-wu-effort" data-e="${k}" aria-pressed="${k === u.effort}">${label}</button>`,
+      ).join("")}</div></div>
+      ${strengthStartCard}`
+    : `<button class="btn block" style="margin-bottom:10px" data-act="edit-warmup">+ Lägg till uppvärmning</button>${strengthAt !== w.startedAt ? strengthStartCard : ""}`;
   const cards = w.exercises
     .map((e) => {
       const rows = e.sets
@@ -774,15 +1027,16 @@ function viewEdit(w: Workout, note = "") {
     <div class="topbar"><h2>Ändra pass</h2><button class="linkbtn" data-act="edit-done">Klar</button></div>
     ${note ? `<div class="muted" role="status" style="margin-bottom:8px">${esc(note)}</div>` : ""}
     <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
-      ${calories === null ? `<div class="card stat"><span class="muted">Kalorier</span><span class="stat-value">–</span></div>` : calorieBox(calories, source)}</div>
+      ${u ? totalCalorieBox(w) : calories === null ? `<div class="card stat"><span class="muted">Kalorier</span><span class="stat-value">–</span></div>` : calorieBox(calories, source)}</div>
     <div class="card"><b>Starttid</b>
-      <div class="muted" style="margin:4px 0 8px">Sluttiden följer med, så passet behåller sin längd (${lengthMin} min). Kalorier som redan hämtats från klockan ligger kvar tills du trycker på "Hämta igen" på sidan Passet klart.</div>
+      <div class="muted" style="margin:4px 0 8px">Sluttiden följer med, så passet behåller sin längd (${lengthMin} min).${u ? " Uppvärmningen och styrkans start flyttas lika mycket." : ""} Kalorier som redan hämtats från klockan ligger kvar tills du trycker på "Hämta igen" på sidan Passet klart.</div>
       <input id="edit-start" type="datetime-local" value="${toLocalInput(w.startedAt)}" aria-label="Starttid">
       <button class="btn p block" data-act="edit-save-start">Spara starttid</button></div>
-    <div class="card"><b>Hur tungt var passet?</b>
+    ${warmupBlock}
+    <div class="card"><b>${u ? "Hur tung var styrkan?" : "Hur tungt var passet?"}</b>
       <div class="efforts">${effortButtons}</div>
       <label class="muted" for="edit-minutes" style="display:block;margin-top:10px">Minuter tränat</label>
-      <input id="edit-minutes" inputmode="numeric" autocomplete="off" value="${w.durationSec !== null ? Math.max(1, Math.round(w.durationSec / 60)) : lengthMin}">
+      <input id="edit-minutes" inputmode="numeric" autocomplete="off" value="${w.durationSec !== null ? Math.max(1, Math.round(w.durationSec / 60)) : strengthMin}">
       <button class="btn p block" data-act="edit-save-effort">Spara</button>
       ${w.caloriesSource === "watch" ? `<div class="muted" style="margin-top:8px">Visade kalorier kommer från klockan. Ansträngning och minuter ändrar bara uppskattningen som ligger bakom.</div>` : ""}</div>
     ${cards}
@@ -818,6 +1072,19 @@ actions["edit-save-start"] = async () => {
   const startedAt = Math.floor(new Date(value).getTime() / 1000);
   if (!Number.isFinite(startedAt)) return toast("Ogiltig starttid.");
   viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, { startedAt }), "Starttiden är sparad.");
+};
+actions["edit-warmup"] = async () => viewWarmup(await api<Workout>("GET", `/api/workouts/${editId()}`), "edit");
+actions["edit-wu-effort"] = async (el) =>
+  viewEdit(await api<Workout>("PATCH", `/api/workouts/${editId()}`, { warmupEffort: el.dataset.e }), "Sparat.");
+actions["edit-save-strength"] = async () => {
+  const w = editing;
+  if (!w) return;
+  const value = inputValue("edit-strength-start") ?? "";
+  if (!value) return toast("Ange en starttid.");
+  if (value === toLocalInput(w.strengthStartedAt ?? w.startedAt)) return toast("Starttiden är oförändrad.");
+  const strengthStartedAt = Math.floor(new Date(value).getTime() / 1000);
+  if (!Number.isFinite(strengthStartedAt)) return toast("Ogiltig starttid.");
+  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, { strengthStartedAt }), "Styrkans starttid är sparad.");
 };
 actions["edit-save-effort"] = async () => {
   const w = editing;
@@ -856,7 +1123,7 @@ actions["edit-delete"] = async () => {
 // profile
 let profileBack: () => void | Promise<void> = () => viewHome();
 let profileReturn: () => void | Promise<void> = () => viewHome();
-type Saved = "" | "weight" | "intervals" | "removed" | "training";
+type Saved = "" | "weight" | "intervals" | "removed" | "training" | "window";
 async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") {
   const [p] = await Promise.all([api<Profile>("GET", "/api/profile"), loadMeta()]);
   clearTimer();
@@ -881,8 +1148,14 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
       ${saved === "weight" ? status("Sparat.") : ""}</div>
     <p class="muted">Kroppsvikten används för att uppskatta kalorier.</p>
     ${training}
+    <div class="card"><b>Klockdata</b>
+      <label class="muted" for="window" style="display:block;margin-top:6px">Sök så här många minuter före och efter starttiden</label>
+      <input id="window" type="number" inputmode="numeric" min="${MIN_WINDOW_MINUTES}" max="${MAX_WINDOW_MINUTES}" step="1" autocomplete="off" value="${p.watchWindowMin}">
+      <div class="muted" style="margin:4px 0 8px">Gäller både uppvärmning och styrka.</div>
+      <button class="btn p block" data-act="save-window">Spara</button>
+      ${saved === "window" ? status("Sparat.") : ""}</div>
     <div class="card"><b>Klockan via Intervals.icu</b>
-      <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier och puls för dina styrkepass från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
+      <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier och puls för dina styrkepass och uppvärmningar från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
       ${iv.connected ? `<div class="muted" style="margin-bottom:8px">Ansluten med athlete-ID ${esc(iv.athleteId)}. Nyckeln visas inte.</div>` : ""}
       <label class="muted" for="iv-key">API-nyckel</label>
       <input id="iv-key" type="password" autocomplete="off" autocapitalize="none" placeholder="${iv.connected ? "Sparad. Lämna tomt för att behålla." : ""}">
@@ -934,6 +1207,10 @@ actions["save-training"] = async () => {
     rirEnabled: (document.getElementById("rir") as HTMLInputElement | null)?.checked ?? true,
   });
   await viewProfile(profileReturn, "training");
+};
+actions["save-window"] = async () => {
+  await api("PUT", "/api/profile/watch-window", { minutes: Number((inputValue("window") ?? "").trim() || NaN) });
+  await viewProfile(profileReturn, "window");
 };
 actions["save-intervals"] = async () => {
   await api("PUT", "/api/profile/intervals", { apiKey: inputValue("iv-key") ?? "", athleteId: inputValue("iv-id") ?? "" });

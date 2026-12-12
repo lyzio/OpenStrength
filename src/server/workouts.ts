@@ -2,6 +2,7 @@ import type { Db } from "./db.ts";
 import { kcal, type Effort } from "./calories.ts";
 import { heartFromRow, heartOut, type HeartOut, type HeartRow } from "./heart.ts";
 import { trainingInfo, type TrainingInfo } from "./training.ts";
+import { warmupKcal, type WarmupType } from "../shared/warmup.ts";
 
 /** `repsLeft` is how many reps the user said were left after the set (0.8), or null when it was skipped. */
 export interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
@@ -18,7 +19,24 @@ export interface WorkoutExerciseOut {
   /** Only for ongoing workouts; null for finished ones. */
   hint: ExerciseHint | null;
 }
+export interface WarmupOut {
+  type: WarmupType;
+  startedAt: number;
+  /** The watch's length when it has been fetched, otherwise what the user entered. */
+  lengthSec: number;
+  enteredSec: number;
+  effort: Effort | null;
+  calories: number | null;
+  caloriesSource: "watch" | "estimate" | null;
+  watchStartedAt: number | null;
+  heart: HeartOut | null;
+}
 export interface WorkoutOut {
+  /** 0.10: "ask" until the warm-up question is answered, "yes" with a warm-up, null without one. */
+  warmupState: "ask" | "yes" | null;
+  warmup: WarmupOut | null;
+  /** When the strength part started. Null while a warm-up is done and "Starta styrkan" is not pressed yet. */
+  strengthStartedAt: number | null;
   id: number;
   startedAt: number;
   finishedAt: number | null;
@@ -42,7 +60,7 @@ export const volumeOf = (sets: { reps: number; weightKg: number }[]): number =>
   sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
 
 export function getWorkout(db: Db, userId: number, workoutId: number, now = Math.floor(Date.now() / 1000)): WorkoutOut | null {
-  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg, watch_calories, watch_started_at, watch_avg_hr, watch_max_hr, watch_zone_times, watch_zone_limits FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
+  const w = db.prepare("SELECT id, started_at, finished_at, effort, duration_sec, weight_kg, watch_calories, watch_started_at, watch_avg_hr, watch_max_hr, watch_zone_times, watch_zone_limits, warmup_state, warmup_type, warmup_length_sec, warmup_started_at, warmup_effort, strength_started_at, warmup_watch_calories, warmup_watch_started_at, warmup_watch_length_sec, warmup_watch_avg_hr, warmup_watch_max_hr, warmup_watch_zone_times, warmup_watch_zone_limits FROM workouts WHERE id = ? AND user_id = ?").get(workoutId, userId) as
     | ({
         id: number;
         started_at: number;
@@ -52,6 +70,19 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
         weight_kg: number | null;
         watch_calories: number | null;
         watch_started_at: number | null;
+        warmup_state: "ask" | "yes" | null;
+        warmup_type: WarmupType | null;
+        warmup_length_sec: number | null;
+        warmup_started_at: number | null;
+        warmup_effort: Effort | null;
+        strength_started_at: number | null;
+        warmup_watch_calories: number | null;
+        warmup_watch_started_at: number | null;
+        warmup_watch_length_sec: number | null;
+        warmup_watch_avg_hr: number | null;
+        warmup_watch_max_hr: number | null;
+        warmup_watch_zone_times: string | null;
+        warmup_watch_zone_limits: string | null;
       } & HeartRow)
     | undefined;
   if (!w) return null;
@@ -78,7 +109,35 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
   const estimate = w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null;
   const fromWatch = w.watch_calories !== null;
   const heart = fromWatch ? heartFromRow(w) : null;
+  let warmup: WarmupOut | null = null;
+  if (w.warmup_state === "yes" && w.warmup_type && w.warmup_length_sec !== null && w.warmup_started_at !== null) {
+    const watch = w.warmup_watch_calories !== null;
+    const lengthSec = (watch ? w.warmup_watch_length_sec : null) ?? w.warmup_length_sec;
+    const guess = w.warmup_effort && w.weight_kg !== null ? warmupKcal(w.warmup_type, w.warmup_effort, w.weight_kg, lengthSec) : null;
+    const wHeart = watch
+      ? heartFromRow({
+          watch_avg_hr: w.warmup_watch_avg_hr,
+          watch_max_hr: w.warmup_watch_max_hr,
+          watch_zone_times: w.warmup_watch_zone_times,
+          watch_zone_limits: w.warmup_watch_zone_limits,
+        })
+      : null;
+    warmup = {
+      type: w.warmup_type,
+      startedAt: w.warmup_started_at,
+      lengthSec,
+      enteredSec: w.warmup_length_sec,
+      effort: w.warmup_effort,
+      calories: watch ? w.warmup_watch_calories : guess,
+      caloriesSource: watch ? "watch" : guess !== null ? "estimate" : null,
+      watchStartedAt: watch ? w.warmup_watch_started_at : null,
+      heart: wHeart ? heartOut(wHeart) : null,
+    };
+  }
   return {
+    warmupState: w.warmup_state,
+    warmup,
+    strengthStartedAt: w.strength_started_at ?? (w.warmup_state === "yes" && ongoing ? null : w.started_at),
     id: w.id,
     startedAt: w.started_at,
     finishedAt: w.finished_at,
@@ -103,7 +162,7 @@ export function activeWorkoutId(db: Db, userId: number): number | null {
 export function startWorkout(db: Db, userId: number, now: number): number {
   const existing = activeWorkoutId(db, userId);
   if (existing) return existing;
-  const r = db.prepare("INSERT INTO workouts (user_id, started_at) VALUES (?, ?)").run(userId, now);
+  const r = db.prepare("INSERT INTO workouts (user_id, started_at, warmup_state) VALUES (?, ?, 'ask')").run(userId, now);
   return Number(r.lastInsertRowid);
 }
 

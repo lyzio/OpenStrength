@@ -1,13 +1,14 @@
 import type { Db } from "./db.ts";
 import { heartToRow, parseHeart, shareAboveZone1, suggestEffort, type Heart } from "./heart.ts";
 import type { Effort } from "../shared/calories.ts";
+import { WARMUP_ACTIVITY_TYPES, type WarmupType } from "../shared/warmup.ts";
 
 /**
  * Watch data through Intervals.icu (0.5). Read only: the app only fetches the activity list,
  * it never sends or changes anything there. The API key stays on the server.
  */
 
-/** A watch activity counts when it starts at most this long before or after the workout. */
+/** The default time setting: a watch activity counts when it starts at most this long before or after. */
 export const MATCH_WINDOW_SECONDS = 10 * 60;
 /** The activity type Intervals.icu uses for weight training. */
 export const WEIGHT_TRAINING = "WeightTraining";
@@ -25,8 +26,12 @@ export interface Activity {
   max_heartrate?: unknown;
   icu_hr_zone_times?: unknown;
   icu_hr_zones?: unknown;
+  elapsed_time?: unknown;
+  moving_time?: unknown;
 }
-export interface Candidate { id: string; startedAt: number; calories: number; heart: Heart | null }
+export interface Candidate { id: string; startedAt: number; calories: number; heart: Heart | null; type: string; lengthSec: number | null }
+/** Which part of a workout the watch data belongs to (0.10). */
+export type Part = "strength" | "warmup";
 
 export class IntervalsError extends Error {
   /** "rejected": wrong key or athlete ID. "unavailable": network problem or an unexpected answer. */
@@ -111,24 +116,47 @@ export function activityStart(a: Activity): number | null {
 }
 
 // ---------- matching ----------
+const seconds = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 86_400 ? Math.round(v) : null);
+
 /**
- * Weight training activities with calories that start within 10 minutes (before or after)
- * of the workout. Every other activity type is ignored.
+ * Activities with calories that start within the time setting (before or after) of the start time.
+ * The strength part only takes weight training. The warm-up takes every type, so that the user can choose when it differs.
+ * `exclude` is the activity already used for the other part.
  */
-export function matchActivities(list: unknown, workoutStart: number): Candidate[] {
+export function matchActivities(
+  list: unknown,
+  start: number,
+  windowSec = MATCH_WINDOW_SECONDS,
+  { anyType = false, exclude = null as string | null } = {},
+): Candidate[] {
   if (!Array.isArray(list)) return [];
   const out = new Map<string, Candidate>();
   for (const raw of list) {
     if (raw === null || typeof raw !== "object") continue;
     const a = raw as Activity;
-    if (a.type !== WEIGHT_TRAINING) continue;
+    if (!anyType && a.type !== WEIGHT_TRAINING) continue;
     if (typeof a.id !== "string" && typeof a.id !== "number") continue;
+    if (String(a.id) === exclude) continue;
     if (typeof a.calories !== "number" || !Number.isFinite(a.calories) || a.calories <= 0) continue;
-    const start = activityStart(a);
-    if (start === null || Math.abs(start - workoutStart) > MATCH_WINDOW_SECONDS) continue;
-    out.set(String(a.id), { id: String(a.id), startedAt: start, calories: a.calories, heart: parseHeart(a) });
+    const at = activityStart(a);
+    if (at === null || Math.abs(at - start) > windowSec) continue;
+    out.set(String(a.id), {
+      id: String(a.id),
+      startedAt: at,
+      calories: a.calories,
+      heart: parseHeart(a),
+      type: typeof a.type === "string" ? a.type.slice(0, 40) : "",
+      lengthSec: seconds(a.elapsed_time) ?? seconds(a.moving_time),
+    });
   }
   return [...out.values()].sort((x, y) => x.startedAt - y.startedAt);
+}
+
+/** The warm-up: one activity of the chosen type is used. Anything else is shown to the user, who chooses. */
+export function decideWarmup(found: Candidate[], type: WarmupType): { pick?: Candidate; choices: Candidate[] } {
+  const same = found.filter((c) => WARMUP_ACTIVITY_TYPES[type].includes(c.type));
+  if (same.length === 1) return { pick: same[0], choices: same };
+  return { choices: same.length > 1 ? same : found };
 }
 
 // ---------- fetching ----------
@@ -216,10 +244,53 @@ export type WatchResult =
   | { status: "not_connected" }
   | { status: "error"; message: string };
 
+interface PartRow {
+  started_at: number;
+  strength_started_at: number | null;
+  warmup_state: string | null;
+  warmup_type: WarmupType | null;
+  warmup_started_at: number | null;
+  watch_activity_id: string | null;
+  warmup_watch_activity_id: string | null;
+}
+const partRow = (db: Db, userId: number, workoutId: number, finished: boolean) =>
+  db
+    .prepare(
+      `SELECT started_at, strength_started_at, warmup_state, warmup_type, warmup_started_at, watch_activity_id, warmup_watch_activity_id
+       FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS ${finished ? "NOT NULL" : "NULL"}`,
+    )
+    .get(workoutId, userId) as PartRow | undefined;
+
+const credentials = (db: Db, userId: number) =>
+  db.prepare("SELECT intervals_key, intervals_athlete, watch_window_min FROM users WHERE id = ?").get(userId) as {
+    intervals_key: string | null;
+    intervals_athlete: string | null;
+    watch_window_min: number;
+  };
+
+/** Reads Intervals.icu for one part of a workout: the activity to use, or the ones to choose between. */
+async function lookUp(
+  w: PartRow,
+  part: Part,
+  cred: ReturnType<typeof credentials>,
+  fetchFn: typeof fetch,
+  activityId?: string,
+): Promise<{ pick?: Candidate; choices: Candidate[] }> {
+  const start = part === "warmup" ? w.warmup_started_at! : (w.strength_started_at ?? w.started_at);
+  const list = await fetchActivities(cred.intervals_key!, cred.intervals_athlete!, start, fetchFn);
+  const windowSec = cred.watch_window_min * 60;
+  const found = matchActivities(list, start, windowSec, {
+    anyType: part === "warmup",
+    exclude: part === "warmup" ? w.watch_activity_id : w.warmup_watch_activity_id,
+  });
+  const chosen = activityId === undefined ? undefined : found.find((c) => c.id === activityId);
+  const decided = part === "warmup" ? decideWarmup(found, w.warmup_type!) : { pick: found.length === 1 ? found[0] : undefined, choices: found };
+  return chosen ? { pick: chosen, choices: decided.choices } : decided;
+}
+
 /**
- * Looks for the watch's calories for a finished workout. One match is used. Two or more are
- * never chosen between by the app: the user picks (activityId). Nothing found is a normal answer,
- * the estimate then stays.
+ * Looks for the watch data of one part of a finished workout. A clear match is used. Otherwise the app never
+ * chooses: the user picks (activityId). Nothing found is a normal answer, the estimate then stays.
  */
 export async function syncWatch(
   db: Db,
@@ -227,38 +298,35 @@ export async function syncWatch(
   workoutId: number,
   activityId: string | undefined,
   fetchFn: typeof fetch,
+  part: Part = "strength",
 ): Promise<WatchResult> {
-  const w = db.prepare("SELECT started_at FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NOT NULL").get(workoutId, userId) as
-    | { started_at: number }
-    | undefined;
-  if (!w) return { status: "none" };
-  const cred = db.prepare("SELECT intervals_key, intervals_athlete FROM users WHERE id = ?").get(userId) as {
-    intervals_key: string | null;
-    intervals_athlete: string | null;
-  };
+  const w = partRow(db, userId, workoutId, true);
+  if (!w || (part === "warmup" && (w.warmup_state !== "yes" || !w.warmup_type))) return { status: "none" };
+  const cred = credentials(db, userId);
   if (!cred.intervals_key || !cred.intervals_athlete) return { status: "not_connected" };
 
-  let candidates: Candidate[];
+  let result: { pick?: Candidate; choices: Candidate[] };
   try {
-    candidates = matchActivities(await fetchActivities(cred.intervals_key, cred.intervals_athlete, w.started_at, fetchFn), w.started_at);
+    result = await lookUp(w, part, cred, fetchFn, activityId);
   } catch (e) {
     if (e instanceof IntervalsError) return { status: "error", message: e.message };
     throw e;
   }
 
   // The calories always come from this fresh read, never from the browser.
-  const chosen = activityId === undefined ? undefined : candidates.find((c) => c.id === activityId);
-  const pick = chosen ?? (candidates.length === 1 ? candidates[0] : undefined);
+  const { pick, choices } = result;
   if (pick) {
     // The heart rate always follows the activity that was used: an activity without one clears an older one.
     const h = heartToRow(pick.heart);
+    const prefix = part === "warmup" ? "warmup_watch" : "watch";
     db.prepare(
-      `UPDATE workouts SET watch_calories = ?, watch_activity_id = ?, watch_started_at = ?,
-        watch_avg_hr = ?, watch_max_hr = ?, watch_zone_times = ?, watch_zone_limits = ? WHERE id = ? AND user_id = ?`,
+      `UPDATE workouts SET ${prefix}_calories = ?, ${prefix}_activity_id = ?, ${prefix}_started_at = ?,
+        ${prefix}_avg_hr = ?, ${prefix}_max_hr = ?, ${prefix}_zone_times = ?, ${prefix}_zone_limits = ? WHERE id = ? AND user_id = ?`,
     ).run(pick.calories, pick.id, pick.startedAt, h.watch_avg_hr, h.watch_max_hr, h.watch_zone_times, h.watch_zone_limits, workoutId, userId);
+    if (part === "warmup") db.prepare("UPDATE workouts SET warmup_watch_length_sec = ? WHERE id = ?").run(pick.lengthSec, workoutId);
     return { status: "used" };
   }
-  return candidates.length === 0 ? { status: "none" } : { status: "choose", candidates };
+  return choices.length === 0 ? { status: "none" } : { status: "choose", candidates: choices };
 }
 
 // ---------- effort suggestion on the finish page (0.7) ----------
@@ -270,31 +338,31 @@ export type SuggestionResult =
   | { status: "error"; message: string };
 
 /**
- * Looks for the watch activity of a workout that is still open and suggests an effort level from its heart rate.
- * Read only: nothing is saved (the workout is not finished yet). With two or more matching activities
- * the app does not choose, so there is no suggestion. The user picks after finishing, as before.
+ * Looks for the watch activity of one part of a workout that is still open and suggests an effort level from its
+ * heart rate. Read only: nothing is saved (the workout is not finished yet). When the user would have to choose,
+ * there is no suggestion.
  */
-export async function suggestFromWatch(db: Db, userId: number, workoutId: number, fetchFn: typeof fetch): Promise<SuggestionResult> {
-  const w = db.prepare("SELECT started_at FROM workouts WHERE id = ? AND user_id = ? AND finished_at IS NULL").get(workoutId, userId) as
-    | { started_at: number }
-    | undefined;
-  if (!w) return { status: "none" };
-  const cred = db.prepare("SELECT intervals_key, intervals_athlete FROM users WHERE id = ?").get(userId) as {
-    intervals_key: string | null;
-    intervals_athlete: string | null;
-  };
+export async function suggestFromWatch(
+  db: Db,
+  userId: number,
+  workoutId: number,
+  fetchFn: typeof fetch,
+  part: Part = "strength",
+): Promise<SuggestionResult> {
+  const w = partRow(db, userId, workoutId, false);
+  if (!w || (part === "warmup" && (w.warmup_state !== "yes" || !w.warmup_type))) return { status: "none" };
+  const cred = credentials(db, userId);
   if (!cred.intervals_key || !cred.intervals_athlete) return { status: "not_connected" };
 
-  let candidates: Candidate[];
+  let result: { pick?: Candidate; choices: Candidate[] };
   try {
-    candidates = matchActivities(await fetchActivities(cred.intervals_key, cred.intervals_athlete, w.started_at, fetchFn), w.started_at);
+    result = await lookUp(w, part, cred, fetchFn);
   } catch (e) {
     if (e instanceof IntervalsError) return { status: "error", message: e.message };
     throw e;
   }
-  if (candidates.length === 0) return { status: "none" };
-  if (candidates.length > 1) return { status: "choose" };
-  const heart = candidates[0].heart;
+  if (!result.pick) return { status: result.choices.length === 0 ? "none" : "choose" };
+  const heart = result.pick.heart;
   const share = shareAboveZone1(heart?.zoneSeconds ?? null);
   return { status: "found", suggestion: suggestEffort(share), share, hasHeart: heart !== null };
 }

@@ -166,6 +166,7 @@ test("calories: profile, finishing with an effort, and filling in a missing weig
     intervals: { connected: false, athleteId: null },
     targetPercent: 75, // 0.8: the default target percent of the estimated max
     rirEnabled: true, // 0.8: the reps-left question is on until the user turns it off
+    watchWindowMin: 10, // 0.10: the time setting for finding watch data
   });
 
   const finish = async (body?: unknown) => {
@@ -731,4 +732,93 @@ test("0.8 profile: the reps-left question can be turned off, and bad values chan
   assert.equal((await u.call("PUT", "/api/profile/training", { targetPercent: 65, rirEnabled: true })).status, 200);
   const p = (await u.call("GET", "/api/profile")).data;
   assert.deepEqual([p.targetPercent, p.rirEnabled], [65, true]);
+});
+
+// ---------- 0.10: warm-up ----------
+const watchAct = (id: string, type: string, at: number, calories: number, extra: Record<string, unknown> = {}) => ({
+  id,
+  type,
+  start_date: new Date(at * 1000).toISOString(),
+  calories,
+  ...extra,
+});
+
+test("0.10 warm-up: asked, saved, strength starts on the button, both parts get their own calories and watch data", async () => {
+  const { u, id: userId } = await newUser("warm");
+  await u.call("PUT", "/api/profile", { weightKg: 90 });
+  const w = (await u.call("POST", "/api/workouts")).data;
+  assert.equal(w.warmupState, "ask");
+  const url = `/api/workouts/${w.id}`;
+  for (const bad of [{ type: "swim", minutes: 10, startedAt: w.startedAt }, { type: "cycling", minutes: 0, startedAt: w.startedAt }, { type: "cycling", minutes: 10, startedAt: w.startedAt + 3600 }]) {
+    assert.equal((await u.call("PUT", `${url}/warmup`, bad)).status, 400);
+  }
+  const saved = (await u.call("PUT", `${url}/warmup`, { type: "cycling", minutes: 10, startedAt: w.startedAt })).data;
+  assert.equal(saved.warmupState, "yes");
+  assert.equal(saved.strengthStartedAt, null);
+
+  // one hour ago the workout and warm-up started; lifting started 45 minutes ago
+  db.prepare("UPDATE workouts SET started_at = started_at - 3600, warmup_started_at = warmup_started_at - 3600 WHERE id = ?").run(w.id);
+  const started = (await u.call("POST", `${url}/strength-start`)).data;
+  assert.ok(started.strengthStartedAt);
+  db.prepare("UPDATE workouts SET strength_started_at = strength_started_at - 2700 WHERE id = ?").run(w.id);
+
+  const done = (await u.call("POST", `${url}/finish`, { effort: "hard", warmupEffort: "normal" })).data;
+  assert.equal(Math.round(done.calories), 338); // strength only: 5.0 x 90 x 0.75 h
+  assert.equal(Math.round(done.warmup.calories), 75); // cycling normal: 5.0 x 90 x 1/6 h
+  assert.equal(done.warmup.caloriesSource, "estimate");
+
+  await u.call("PUT", "/api/profile/intervals", { apiKey: "secretkey123", athleteId: "i123456" });
+  const strengthAt = done.strengthStartedAt;
+  const warmAt = done.warmup.startedAt;
+  watchReply = {
+    status: 200,
+    body: [
+      watchAct("walk", "Walk", warmAt + 60, 60, { elapsed_time: 700, average_heartrate: 110 }),
+      watchAct("lift", "WeightTraining", strengthAt + 30, 250),
+    ],
+  };
+  const strength = (await u.call("POST", `${url}/watch`, {})).data;
+  assert.equal(strength.status, "used");
+  assert.equal(strength.workout.calories, 250);
+  // The type differs from "cycling": the user chooses, and the strength activity is not offered.
+  const ask = (await u.call("POST", `${url}/watch`, { part: "warmup" })).data;
+  assert.equal(ask.status, "choose");
+  assert.deepEqual(ask.candidates.map((c: { id: string }) => c.id), ["walk"]);
+  const picked = (await u.call("POST", `${url}/watch`, { part: "warmup", activityId: "walk" })).data;
+  assert.equal(picked.status, "used");
+  assert.equal(picked.workout.warmup.calories, 60);
+  assert.equal(picked.workout.warmup.lengthSec, 700); // the watch's length replaces the entered one
+  assert.equal(picked.workout.warmup.enteredSec, 600);
+  assert.equal(picked.workout.warmup.heart.avgBpm, 110);
+  assert.equal(picked.workout.calories, 250);
+
+  // change and remove on the finished workout
+  const moved = (await u.call("PATCH", url, { startedAt: done.startedAt - 600 })).data;
+  assert.equal(moved.warmup.startedAt, warmAt - 600);
+  assert.equal(moved.strengthStartedAt, strengthAt - 600);
+  const later = (await u.call("PATCH", url, { strengthStartedAt: moved.strengthStartedAt + 300, warmupEffort: "hard" })).data;
+  assert.equal(later.warmup.effort, "hard");
+  assert.equal(later.durationSec, moved.durationSec - 300);
+  const removed = (await u.call("DELETE", `${url}/warmup`)).data;
+  assert.equal(removed.warmup, null);
+  assert.equal(removed.warmupState, null);
+  const added = (await u.call("PUT", `${url}/warmup`, { type: "rowing", minutes: 6, startedAt: removed.startedAt })).data;
+  assert.equal(added.warmup.effort, "normal");
+  assert.equal(Math.round(added.warmup.calories), 45); // 5.0 x 90 x 0.1 h
+  assert.ok(userId);
+});
+
+test("0.10 warm-up: skipping leaves the workout as before, others cannot touch it, and the time setting is checked", async () => {
+  const { u } = await newUser("warmskip");
+  const w = (await u.call("POST", "/api/workouts")).data;
+  const other = (await newUser("warmother")).u;
+  assert.equal((await other.call("PUT", `/api/workouts/${w.id}/warmup`, { type: "cycling", minutes: 5, startedAt: w.startedAt })).status, 404);
+  assert.equal((await other.call("POST", `/api/workouts/${w.id}/strength-start`)).status, 404);
+  assert.equal((await other.call("DELETE", `/api/workouts/${w.id}/warmup`)).status, 404);
+  const skipped = (await u.call("DELETE", `/api/workouts/${w.id}/warmup`)).data;
+  assert.equal(skipped.warmupState, null);
+  assert.equal(skipped.strengthStartedAt, skipped.startedAt);
+  assert.equal((await u.call("GET", "/api/profile")).data.watchWindowMin, 10);
+  for (const minutes of [0, 61, 2.5, "10"]) assert.equal((await u.call("PUT", "/api/profile/watch-window", { minutes })).status, 400);
+  assert.equal((await u.call("PUT", "/api/profile/watch-window", { minutes: 25 })).data.watchWindowMin, 25);
 });
