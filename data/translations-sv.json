@@ -116,5 +116,287 @@
       "Håll kroppen rak så länge du kan.",
       "Gör det svårare genom att lyfta en arm eller ett ben."
     ]
+  },
+  "3_4_Sit-Up": {
+    "name_en": "3/4 Sit-Up",
+    "name_sv": "3/4 situps",
+    "instructions_sv": [
+      "Ligg på rygg med böjda knän och förankrade fötter.",
+      "Placera händerna bakom eller vid sidan av huvudet.",
+      "Res överkroppen mot knäna tills den är lodrät mot golvet.",
+      "Sänk tre fjärdedelar av vägen.",
+      "Upprepa."
+    ]
+  },
+  "90_90_Hamstring": {
+    "name_en": "90/90 Hamstring",
+    "name_sv": "Baksida lår-stretch 90/90",
+    "instructions_sv": [
+      "Ligg på rygg med ena benet rakt utsträckt.",
+      "Böj höft och knä på andra benet till 90 grader, ta stöd med händerna vid behov.",
+      "Sträck benet rakt upp och gör en kort paus.",
+      "Sänk tillbaka.",
+      "Gör 10–20 repetitioner och byt ben."
+    ]
+  },
+  "Ab_Crunch_Machine": {
+    "name_en": "Ab Crunch Machine",
+    "name_sv": "Magmaskin crunch",
+    "instructions_sv": [
+      "Välj lätt motstånd, sätt fötterna under dynorna och greppa de övre handtagen.",
+      "Vila överarmarna mot dynorna med armbågarna i 90 grader.",
+      "Andas ut, lyft benen och cruncha överkroppen samtidigt.",
+      "Håll en sekund.",
+      "Andas in och återgå långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Rör dig kontrollerat och låt magen göra jobbet, inte benen."
+  },
+  "Ab_Roller": {
+    "name_en": "Ab Roller",
+    "name_sv": "Maghjulet",
+    "instructions_sv": [
+      "Stå på knä och håll maghjulet mot golvet framför dig.",
+      "Andas in och rulla långsamt framåt så långt du kan utan att kroppen nuddar golvet.",
+      "Gör en paus.",
+      "Andas ut och dra dig tillbaka.",
+      "Upprepa."
+    ],
+    "warning_sv": "Gå långsamt och håll magen spänd hela tiden."
+  },
+  "Adductor": {
+    "name_en": "Adductor",
+    "name_sv": "Foam rolling insida lår",
+    "instructions_sv": [
+      "Ligg på mage med ena insidan av låret mot en foam roller.",
+      "Lägg så mycket vikt på rullen som du klarar.",
+      "Rulla mellan höft och knä med avslappnat lår.",
+      "Stanna 10–30 sekunder på ömma punkter.",
+      "Byt ben."
+    ]
+  },
+  "Adductor_Groin": {
+    "name_en": "Adductor/Groin",
+    "name_sv": "Insida lår och ljumske med partner",
+    "instructions_sv": [
+      "Ligg på rygg med benen mot taket medan en partner håller i fötterna.",
+      "För isär benen så långt du kan.",
+      "Pressa ihop benen i minst 10 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern föra isär fötterna till en behaglig stretch.",
+      "Upprepa."
+    ],
+    "warning_sv": "Säg till när det räcker, så undviker du översträckning och skada."
+  },
+  "Advanced_Kettlebell_Windmill": {
+    "name_en": "Advanced Kettlebell Windmill",
+    "name_sv": "Avancerad kettlebell windmill",
+    "instructions_sv": [
+      "Frivänd och pressa upp en kettlebell med en arm.",
+      "Håll armen låst och skjut höften åt samma sida.",
+      "Ha andra armen bakom ryggen och fötterna vridna 45 grader bort från vikten.",
+      "Sänk dig så långt du kan.",
+      "Håll en sekund och res dig.",
+      "Upprepa."
+    ]
+  },
+  "Air_Bike": {
+    "name_en": "Air Bike",
+    "name_sv": "Cykelcrunch",
+    "instructions_sv": [
+      "Ligg på rygg med ländryggen mot golvet och händerna vid huvudet.",
+      "Lyft axlarna och håll underbenen parallella med golvet.",
+      "Andas ut, sträck ena benet och för motsatt armbåge mot det andra knät.",
+      "Andas in och byt sida i en cykelrörelse.",
+      "Upprepa tills båda sidorna är klara."
+    ],
+    "warning_sv": "Dra inte i nacken."
+  },
+  "All_Fours_Quad_Stretch": {
+    "name_en": "All Fours Quad Stretch",
+    "name_sv": "Lårstretch på alla fyra",
+    "instructions_sv": [
+      "Stå på händer och knän.",
+      "Lyft ena foten och greppa den eller ankeln med handen.",
+      "Håll knät helt böjt och skjut höften mot golvet.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Alternate_Hammer_Curl": {
+    "name_en": "Alternate Hammer Curl",
+    "name_sv": "Alternerande hammercurl",
+    "instructions_sv": [
+      "Stå rak med en hantel i varje hand och handflatorna mot kroppen.",
+      "Andas ut och curla upp höger hantel till axelhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Gör samma sak med vänster, det är en repetition.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Alternate_Heel_Touchers": {
+    "name_en": "Alternate Heel Touchers",
+    "name_sv": "Alternerande hälnudd",
+    "instructions_sv": [
+      "Ligg på rygg med böjda knän, fötterna 45–60 cm isär och armarna längs sidorna.",
+      "Andas ut, cruncha upp åt höger och nudda höger häl.",
+      "Håll en sekund och sänk medan du andas in.",
+      "Gör samma sak åt vänster, det är en repetition.",
+      "Upprepa."
+    ]
+  },
+  "Alternate_Incline_Dumbbell_Curl": {
+    "name_en": "Alternate Incline Dumbbell Curl",
+    "name_sv": "Alternerande hantelcurl på lutande bänk",
+    "instructions_sv": [
+      "Sitt på en lutande bänk med en hantel i varje hand och armarna hängande.",
+      "Andas ut, curla höger hantel och vrid handflatan uppåt.",
+      "Håll en sekund i axelhöjd.",
+      "Andas in och sänk.",
+      "Byt arm, det är en repetition.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armbågarna nära kroppen, bara underarmarna rör sig."
+  },
+  "Alternate_Leg_Diagonal_Bound": {
+    "name_en": "Alternate Leg Diagonal Bound",
+    "name_sv": "Diagonala växelhopp",
+    "instructions_sv": [
+      "Stå med ena foten lite framför den andra.",
+      "Skjut ifrån med främre benet och driv motsatt knä framåt och högt.",
+      "Hoppa så långt åt sidan du kan, gärna med en linje på golvet som riktmärke.",
+      "Upprepa med andra benet."
+    ]
+  },
+  "Alternating_Cable_Shoulder_Press": {
+    "name_en": "Alternating Cable Shoulder Press",
+    "name_sv": "Alternerande axelpress i kabel",
+    "instructions_sv": [
+      "Fäst kablarna längst ner och välj vikt.",
+      "Håll handtagen i axelhöjd med handflatorna framåt.",
+      "Pressa ena armen rakt upp med huvud och bröst högt.",
+      "Gör en paus och sänk.",
+      "Byt arm och upprepa."
+    ]
+  },
+  "Alternating_Deltoid_Raise": {
+    "name_en": "Alternating Deltoid Raise",
+    "name_sv": "Alternerande axellyft",
+    "instructions_sv": [
+      "Stå med en hantel i varje hand längs sidorna.",
+      "Lyft rakt framåt till axelhöjd med lätt böjda armbågar.",
+      "Sänk.",
+      "Lyft nästa gång ut åt sidorna till axelhöjd.",
+      "Fortsätt växla mellan framåt och åt sidan."
+    ],
+    "warning_sv": "Sväng inte med vikterna."
+  },
+  "Alternating_Floor_Press": {
+    "name_en": "Alternating Floor Press",
+    "name_sv": "Alternerande golvpress med kettlebells",
+    "instructions_sv": [
+      "Ligg på golvet med en kettlebell vid varje axel.",
+      "Lyft upp dem en i taget till bröstet, med handflatorna framåt.",
+      "Sträck båda armarna.",
+      "Sänk ena vikten till bröstet och vrid handleden mot den andra.",
+      "Pressa upp och byt sida."
+    ]
+  },
+  "Alternating_Hang_Clean": {
+    "name_en": "Alternating Hang Clean",
+    "name_sv": "Alternerande hängande frivändning",
+    "instructions_sv": [
+      "Ställ två kettlebells mellan fötterna, skjut bak höften och titta framåt.",
+      "Frivänd ena till axeln och håll den andra hängande.",
+      "Ta kraften från ben och höft och vrid handleden.",
+      "Sänk och frivänd den andra.",
+      "Upprepa."
+    ]
+  },
+  "Alternating_Kettlebell_Press": {
+    "name_en": "Alternating Kettlebell Press",
+    "name_sv": "Alternerande kettlebellpress",
+    "instructions_sv": [
+      "Frivänd två kettlebells till axlarna.",
+      "Pressa upp ena över huvudet och vrid handflatan framåt, håll den andra stilla.",
+      "Sänk.",
+      "Pressa direkt med andra armen.",
+      "Upprepa."
+    ]
+  },
+  "Alternating_Kettlebell_Row": {
+    "name_en": "Alternating Kettlebell Row",
+    "name_sv": "Alternerande kettlebellrodd",
+    "instructions_sv": [
+      "Ställ två kettlebells framför fötterna.",
+      "Böj knäna lätt, skjut bak höften och greppa båda.",
+      "Dra ena mot magen eller revbenen och för in skulderbladet.",
+      "Sänk och ro med andra armen.",
+      "Upprepa."
+    ]
+  },
+  "Alternating_Renegade_Row": {
+    "name_en": "Alternating Renegade Row",
+    "name_sv": "Alternerande renegade row",
+    "instructions_sv": [
+      "Ställ två kettlebells axelbrett och håll dem i armhävningsläge med rak kropp.",
+      "Pressa ena vikten mot golvet och ro upp den andra mot sidan.",
+      "Sänk och byt arm.",
+      "Upprepa."
+    ],
+    "warning_sv": "Stå bredare med fötterna om du behöver stöd."
+  },
+  "Ankle_Circles": {
+    "name_en": "Ankle Circles",
+    "name_sv": "Fotledscirklar",
+    "instructions_sv": [
+      "Håll dig i något stadigt, till exempel en ställning.",
+      "Lyft höger fot några centimeter.",
+      "Rita stora cirklar med stortån, andas normalt.",
+      "Byt till vänster fot."
+    ]
+  },
+  "Ankle_On_The_Knee": {
+    "name_en": "Ankle On The Knee",
+    "name_sv": "Ankel mot knä-stretch",
+    "instructions_sv": [
+      "Ligg på rygg med böjda knän och fötterna i golvet.",
+      "Lägg ena ankeln på motsatt knä.",
+      "Greppa det undre benet och dra båda mot bröstet.",
+      "Slappna av i nacke och axlar.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Anterior_Tibialis-SMR": {
+    "name_en": "Anterior Tibialis-SMR",
+    "name_sv": "Foam rolling framsida underben",
+    "instructions_sv": [
+      "Sitt på golvet med böjda ben och fötterna i golvet.",
+      "Tryck en massagerulle eller kavel mot utsidan av skenbenen.",
+      "Rulla från strax under knät till ovanför ankeln.",
+      "Stanna 10–30 sekunder på ömma punkter.",
+      "Byt ben."
+    ]
+  },
+  "Anti-Gravity_Press": {
+    "name_en": "Anti-Gravity Press",
+    "name_sv": "Anti-gravity press",
+    "instructions_sv": [
+      "Ligg på mage på en lutande bänk med en skivstång på golvet framför huvudändan.",
+      "Ta överhandsgrepp och curla upp stången mot bröstet.",
+      "Pressa stången framåt förbi huvudet, med armarna parallella med golvet.",
+      "För tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Arm_Circles": {
+    "name_en": "Arm Circles",
+    "name_sv": "Armcirklar",
+    "instructions_sv": [
+      "Stå med armarna rakt ut åt sidorna, parallellt med golvet.",
+      "Gör små cirklar, ungefär 30 cm i diameter, och andas normalt.",
+      "Fortsätt i cirka tio sekunder.",
+      "Byt riktning."
+    ]
   }
 }
