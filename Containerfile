@@ -14,12 +14,14 @@ ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data \
     CLIENT_DIR=/app/dist/client \
-    EXERCISES_FILE=/app/data/exercises.json
+    EXERCISES_FILE=/app/data/exercises.json \
+    TRANSLATIONS_FILE=/app/data/translations-sv.json
 WORKDIR /app
 COPY package.json LICENSE ./
 COPY src/server ./src/server
 COPY src/shared ./src/shared
 COPY data/exercises.json ./data/exercises.json
+COPY data/translations-sv.json ./data/translations-sv.json
 COPY --from=build /app/dist/client ./dist/client
 RUN mkdir /data && chown node:node /data
 USER node

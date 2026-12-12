@@ -1,4 +1,5 @@
 import type { Db } from "./db.ts";
+import { readTest, testResult } from "./maxtest.ts";
 import { dayNumber } from "./stats.ts";
 import {
   DEFAULT_TARGET_PERCENT,
@@ -95,21 +96,48 @@ export function setTargetPercent(db: Db, userId: number, exerciseId: number, per
 }
 
 // ---------- estimated max ----------
-/** The best estimate from finished workouts in the last 90 days, from sets of 10 reps or fewer. Null for a new exercise. */
-export function estimatedMaxFor(db: Db, userId: number, exerciseId: number, now: number): number | null {
+/** The best estimate from ordinary sets in finished workouts of the last 90 days, from sets of 10 reps or fewer. */
+function ordinaryMaxFor(db: Db, userId: number, exerciseId: number, now: number): number | null {
   const rows = db
     .prepare(
       `SELECT w.started_at, s.reps, s.weight_kg AS weightKg
        FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id JOIN workouts w ON w.id = we.workout_id
-       WHERE w.user_id = ? AND we.exercise_id = ? AND w.finished_at IS NOT NULL AND w.started_at >= ?`,
+       WHERE w.user_id = ? AND we.exercise_id = ? AND we.maxtest IS NULL AND w.finished_at IS NOT NULL AND w.started_at >= ?`,
     )
     .all(userId, exerciseId, coarseSince(now, ESTIMATE_DAYS)) as { started_at: number; reps: number; weightKg: number }[];
   return bestEstimate(rows.filter((r) => inWindow(r.started_at, now, ESTIMATE_DAYS)));
 }
 
+/** 0.12: the best result of the max tests in finished workouts of the last 90 days. */
+export function testedMaxFor(db: Db, userId: number, exerciseId: number, now: number): number | null {
+  const rows = db
+    .prepare(
+      `SELECT w.started_at, we.id, we.maxtest, s.reps, s.weight_kg AS weightKg
+       FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id JOIN workouts w ON w.id = we.workout_id
+       WHERE w.user_id = ? AND we.exercise_id = ? AND we.maxtest IS NOT NULL AND w.finished_at IS NOT NULL AND w.started_at >= ?`,
+    )
+    .all(userId, exerciseId, coarseSince(now, ESTIMATE_DAYS)) as
+    { started_at: number; id: number; maxtest: string; reps: number; weightKg: number }[];
+  const results = rows
+    .filter((r) => inWindow(r.started_at, now, ESTIMATE_DAYS))
+    .map((r) => testResult(readTest(r.maxtest)!.kind, [r]))
+    .filter((n): n is number => n !== null);
+  return results.length ? Math.max(...results) : null;
+}
+
+/** The max the suggestions use: the highest of the tested max and the estimate. Null for a new exercise. */
+export function estimatedMaxFor(db: Db, userId: number, exerciseId: number, now: number): number | null {
+  const all = [ordinaryMaxFor(db, userId, exerciseId, now), testedMaxFor(db, userId, exerciseId, now)].filter(
+    (n): n is number => n !== null,
+  );
+  return all.length ? Math.max(...all) : null;
+}
+
 export interface TrainingInfo {
-  /** Estimated one-rep max in kg, or null when there is no usable set in the last 90 days. */
+  /** The max in kg that the suggestions use, or null when there is nothing in the last 90 days. */
   estimatedMax: number | null;
+  /** 0.12: true when that max comes from a max test. */
+  maxIsTested: boolean;
   /** The target percent of the estimated max, and whether it is the user's own value for this exercise. */
   targetPercent: number;
   targetIsCustom: boolean;
@@ -119,6 +147,7 @@ export interface TrainingInfo {
 
 export function trainingInfo(db: Db, userId: number, exerciseId: number, now: number): TrainingInfo {
   const estimatedMax = estimatedMaxFor(db, userId, exerciseId, now);
+  const maxIsTested = estimatedMax !== null && testedMaxFor(db, userId, exerciseId, now) === estimatedMax;
   const t = targetPercent(db, userId, exerciseId);
-  return { estimatedMax, targetPercent: t.percent, targetIsCustom: t.custom, recommendedKg: recommendedWeight(estimatedMax, t.percent) };
+  return { estimatedMax, maxIsTested, targetPercent: t.percent, targetIsCustom: t.custom, recommendedKg: recommendedWeight(estimatedMax, t.percent) };
 }

@@ -5,6 +5,8 @@ import { trainingInfo, type TrainingInfo } from "./training.ts";
 import { warmupKcal, type WarmupType } from "../shared/warmup.ts";
 import type { Goal } from "../shared/goals.ts";
 import type { PlanSet } from "./plans.ts";
+import { readTest, testOut, type TestOut } from "./maxtest.ts";
+import { displayName } from "../shared/names.ts";
 
 /** `repsLeft` is how many reps the user said were left after the set (0.8), or null when it was skipped. */
 export interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
@@ -24,6 +26,8 @@ export interface WorkoutExerciseOut {
   goal: Goal | null;
   /** 0.11: the sets from the plan the workout was started from, with kg worked out at the start. */
   planned: PlanSet[] | null;
+  /** 0.12: set when this exercise is a max strength test. */
+  maxtest: TestOut | null;
 }
 export interface WarmupOut {
   type: WarmupType;
@@ -41,8 +45,10 @@ export interface WorkoutOut {
   /** 0.11: the planned warm-up, to fill in the warm-up question with. */
   warmupPlan: { type: WarmupType; minutes: number } | null;
   /** 0.10: "ask" until the warm-up question is answered, "yes" with a warm-up, null without one. */
-  warmupState: "ask" | "yes" | null;
+  warmupState: "ask" | "running" | "yes" | null;
   warmup: WarmupOut | null;
+  /** 0.12: the warm-up stopwatch while it is going. */
+  warmupRunning: { type: WarmupType; startedAt: number } | null;
   /** When the strength part started. Null while a warm-up is done and "Starta styrkan" is not pressed yet. */
   strengthStartedAt: number | null;
   id: number;
@@ -78,7 +84,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
         weight_kg: number | null;
         watch_calories: number | null;
         watch_started_at: number | null;
-        warmup_state: "ask" | "yes" | null;
+        warmup_state: "ask" | "running" | "yes" | null;
         warmup_type: WarmupType | null;
         warmup_length_sec: number | null;
         warmup_started_at: number | null;
@@ -96,10 +102,10 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
   if (!w) return null;
   const wes = db
     .prepare(
-      `SELECT we.id, we.exercise_id, we.goal, we.planned, e.name_sv FROM workout_exercises we
+      `SELECT we.id, we.exercise_id, we.goal, we.planned, we.maxtest, e.name_sv, e.name_en FROM workout_exercises we
        JOIN exercises e ON e.id = we.exercise_id WHERE we.workout_id = ? ORDER BY we.position`,
     )
-    .all(workoutId) as { id: number; exercise_id: number; goal: Goal | null; planned: string | null; name_sv: string }[];
+    .all(workoutId) as { id: number; exercise_id: number; goal: Goal | null; planned: string | null; maxtest: string | null; name_sv: string; name_en: string | null }[];
   const setStmt = db.prepare("SELECT id, reps, weight_kg, reps_left FROM sets WHERE workout_exercise_id = ? ORDER BY position");
   const ongoing = w.finished_at === null;
   const exercises = wes.map((we) => {
@@ -112,8 +118,9 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
     const hint = ongoing
       ? { last: lastPerformed(db, userId, we.exercise_id), ...trainingInfo(db, userId, we.exercise_id, now) }
       : null;
-    return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets), hint,
-      goal: we.goal, planned: we.planned ? (JSON.parse(we.planned) as PlanSet[]) : null };
+    return { id: we.id, exerciseId: we.exercise_id, nameSv: displayName(we.name_sv, we.name_en), sets, volume: volumeOf(sets), hint,
+      goal: we.goal, planned: we.planned ? (JSON.parse(we.planned) as PlanSet[]) : null,
+      maxtest: we.maxtest ? testOut(readTest(we.maxtest)!, sets) : null };
   });
   const estimate = w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null;
   const fromWatch = w.watch_calories !== null;
@@ -150,7 +157,9 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
         : null,
     warmupState: w.warmup_state,
     warmup,
-    strengthStartedAt: w.strength_started_at ?? (w.warmup_state === "yes" && ongoing ? null : w.started_at),
+    warmupRunning:
+      w.warmup_state === "running" && w.warmup_type && w.warmup_started_at !== null ? { type: w.warmup_type, startedAt: w.warmup_started_at } : null,
+    strengthStartedAt: w.strength_started_at ?? ((w.warmup_state === "yes" || w.warmup_state === "running") && ongoing ? null : w.started_at),
     id: w.id,
     startedAt: w.started_at,
     finishedAt: w.finished_at,
