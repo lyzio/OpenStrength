@@ -3,6 +3,8 @@ import { kcal, type Effort } from "./calories.ts";
 import { heartFromRow, heartOut, type HeartOut, type HeartRow } from "./heart.ts";
 import { trainingInfo, type TrainingInfo } from "./training.ts";
 import { warmupKcal, type WarmupType } from "../shared/warmup.ts";
+import type { Goal } from "../shared/goals.ts";
+import type { PlanSet } from "./plans.ts";
 
 /** `repsLeft` is how many reps the user said were left after the set (0.8), or null when it was skipped. */
 export interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
@@ -18,6 +20,10 @@ export interface WorkoutExerciseOut {
   volume: number;
   /** Only for ongoing workouts; null for finished ones. */
   hint: ExerciseHint | null;
+  /** 0.11: the training goal chosen for this exercise in this workout. */
+  goal: Goal | null;
+  /** 0.11: the sets from the plan the workout was started from, with kg worked out at the start. */
+  planned: PlanSet[] | null;
 }
 export interface WarmupOut {
   type: WarmupType;
@@ -32,6 +38,8 @@ export interface WarmupOut {
   heart: HeartOut | null;
 }
 export interface WorkoutOut {
+  /** 0.11: the planned warm-up, to fill in the warm-up question with. */
+  warmupPlan: { type: WarmupType; minutes: number } | null;
   /** 0.10: "ask" until the warm-up question is answered, "yes" with a warm-up, null without one. */
   warmupState: "ask" | "yes" | null;
   warmup: WarmupOut | null;
@@ -88,10 +96,10 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
   if (!w) return null;
   const wes = db
     .prepare(
-      `SELECT we.id, we.exercise_id, e.name_sv FROM workout_exercises we
+      `SELECT we.id, we.exercise_id, we.goal, we.planned, e.name_sv FROM workout_exercises we
        JOIN exercises e ON e.id = we.exercise_id WHERE we.workout_id = ? ORDER BY we.position`,
     )
-    .all(workoutId) as { id: number; exercise_id: number; name_sv: string }[];
+    .all(workoutId) as { id: number; exercise_id: number; goal: Goal | null; planned: string | null; name_sv: string }[];
   const setStmt = db.prepare("SELECT id, reps, weight_kg, reps_left FROM sets WHERE workout_exercise_id = ? ORDER BY position");
   const ongoing = w.finished_at === null;
   const exercises = wes.map((we) => {
@@ -104,7 +112,8 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
     const hint = ongoing
       ? { last: lastPerformed(db, userId, we.exercise_id), ...trainingInfo(db, userId, we.exercise_id, now) }
       : null;
-    return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets), hint };
+    return { id: we.id, exerciseId: we.exercise_id, nameSv: we.name_sv, sets, volume: volumeOf(sets), hint,
+      goal: we.goal, planned: we.planned ? (JSON.parse(we.planned) as PlanSet[]) : null };
   });
   const estimate = w.effort && w.weight_kg !== null && w.duration_sec !== null ? kcal(w.effort, w.weight_kg, w.duration_sec) : null;
   const fromWatch = w.watch_calories !== null;
@@ -135,6 +144,10 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
     };
   }
   return {
+    warmupPlan:
+      w.warmup_state === "ask" && w.warmup_type && w.warmup_length_sec
+        ? { type: w.warmup_type, minutes: Math.round(w.warmup_length_sec / 60) }
+        : null,
     warmupState: w.warmup_state,
     warmup,
     strengthStartedAt: w.strength_started_at ?? (w.warmup_state === "yes" && ongoing ? null : w.started_at),

@@ -5,13 +5,20 @@ import { usedZones } from "../shared/zones.ts";
 import {
   MAX_WARMUP_MINUTES, MAX_WINDOW_MINUTES, MIN_WINDOW_MINUTES, WARMUP_ACTIVITY_TYPES, WARMUP_LABELS, WARMUP_TYPES, warmupKcal, type WarmupType,
 } from "../shared/warmup.ts";
-import { MAX_TARGET_PERCENT, MIN_TARGET_PERCENT, percentOfMax, suggestFromRepsLeft } from "../shared/strength.ts";
+import { MAX_TARGET_PERCENT, MIN_TARGET_PERCENT, percentOfMax, recommendedWeight, suggestFromRepsLeft } from "../shared/strength.ts";
+import { effectiveGoal, fmtRest, GOAL_ROWS, goalForReps, type Goal } from "../shared/goals.ts";
+import { initPlans, type PlanListItem } from "./plans.ts";
+import { restCard, startRest, stopRest } from "./rest.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
 /** 0.8: what is shown while logging sets: last time, the estimated max, the target percent and the recommended weight. */
 interface TrainingInfo { estimatedMax: number | null; targetPercent: number; targetIsCustom: boolean; recommendedKg: number | null }
 interface Hint extends TrainingInfo { last: { startedAt: number; sets: SetOut[] } | null }
-interface WEx { id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number; hint: Hint | null }
+interface WEx {
+  id: number; exerciseId: number; nameSv: string; sets: SetOut[]; volume: number; hint: Hint | null;
+  /** 0.11: the training goal in this workout, and the sets from the plan. */
+  goal: Goal | null; planned: { reps: number; percent: number | null; weightKg: number | null }[] | null;
+}
 interface HeartData {
   avgBpm: number | null; maxBpm: number | null;
   zones: { seconds: number; limitBpm: number | null }[] | null;
@@ -23,6 +30,7 @@ interface Warmup {
 /** 0.10: the two parts of a workout that has a warm-up. */
 type Part = "warmup" | "strength";
 interface Workout {
+  warmupPlan: { type: WarmupType; minutes: number } | null;
   warmupState: "ask" | "yes" | null; warmup: Warmup | null; strengthStartedAt: number | null;
   id: number; startedAt: number; finishedAt: number | null; exercises: WEx[]; totalVolume: number;
   effort: Effort | null; durationSec: number | null; calories: number | null;
@@ -222,10 +230,12 @@ async function viewHome() {
   editing = null;
   askRir = null;
   clearTimer();
-  const [active, history, balance] = await Promise.all([
+  plans.leave();
+  const [active, history, balance, planList] = await Promise.all([
     api<Workout | null>("GET", "/api/workouts/active"),
     api<HistoryItem[]>("GET", "/api/workouts"),
     api<Balance | null>("GET", "/api/balance"),
+    api<PlanListItem[]>("GET", "/api/plans"),
     loadMeta(),
   ]);
   const names = (list: string[]) => esc(list.map(muscleName).join(", "));
@@ -246,6 +256,8 @@ async function viewHome() {
   app.innerHTML = `
     <div class="topbar"><h2>Hej ${esc(username)}</h2><div><button class="linkbtn" data-act="profile">Profil</button>${themeBtn}<button class="linkbtn" data-act="logout">Logga ut</button></div></div>
     <button class="btn p big block" data-act="start">${active ? "Fortsätt pass" : "Starta pass"}</button>
+    <button class="btn block second" data-act="plan-new">Planera pass</button>
+    ${plans.homeList(planList)}
     <button class="btn block second" data-act="stats">Muskelstatistik</button>
     <button class="btn block second" data-act="exercises">Övningar</button>
     ${hint}
@@ -256,6 +268,7 @@ async function viewHome() {
 }
 actions.logout = async () => {
   await api("POST", "/api/logout");
+  stopRest();
   username = "";
   viewLogin();
 };
@@ -315,12 +328,15 @@ const rirPrompt = (setNo: number, setId: number) =>
 /** Last time, the estimated max and the recommended weight for one exercise in the ongoing workout. Nothing for a new exercise. */
 function hintBlock(e: WEx): string {
   const h = e.hint;
-  if (!h || (!h.last && h.estimatedMax === null)) return `<div data-hint="${e.id}"></div>`;
+  if (!h || (!h.last && h.estimatedMax === null && !e.goal)) return `<div data-hint="${e.id}"></div>`;
   const last = h.last
     ? `<div>Förra gången (${fmtDate(h.last.startedAt)}): ${h.last.sets.map((s) => `${s.reps} × ${kg(s.weightKg)}`).join(", ")} kg</div>`
     : "";
-  const max =
-    h.estimatedMax === null
+  const max = e.goal
+    ? `<div>${h.estimatedMax === null ? "" : `Uppskattad max: <b>ca ${kg(h.estimatedMax)} kg</b>`}</div>
+        <div data-goalhint="${e.id}">${goalText(e, nextReps(e))}</div>
+        <div class="muted typed" data-typed="${e.id}"></div>`
+    : h.estimatedMax === null
       ? ""
       : `<div>Uppskattad max: <b>ca ${kg(h.estimatedMax)} kg</b></div>
         <div>Förslag: <b>${h.recommendedKg === null ? "–" : `${kg(h.recommendedKg)} kg`}</b></div>
@@ -330,6 +346,26 @@ function hintBlock(e: WEx): string {
         <div class="muted typed" data-typed="${e.id}"></div>`;
   return `<div class="lifthint" data-hint="${e.id}">${last}${max}</div>`;
 }
+/** The reps the set form is filled in with: the plan first, then the last set if it fits the goal, then the goal. */
+function nextReps(e: WEx): number | null {
+  const planned = e.planned?.[e.sets.length];
+  if (planned) return planned.reps;
+  const last = e.sets[e.sets.length - 1];
+  if (!e.goal) return last?.reps ?? null;
+  return last && effectiveGoal(e.goal, last.reps) === e.goal ? last.reps : GOAL_ROWS[e.goal].reps;
+}
+/** 0.11: the suggestion for a chosen goal. It follows the reps typed. */
+function goalText(e: WEx, reps: number | null): string {
+  const g = effectiveGoal(e.goal, reps);
+  if (!g) return "";
+  const row = GOAL_ROWS[g];
+  const weight = recommendedWeight(e.hint?.estimatedMax ?? null, row.percent);
+  return `Förslag: <b>${row.percent} %${weight === null ? "" : ` · ${kg(weight)} kg`}</b> · ${row.reps} reps · vila ${fmtRest(row.restSec)}${g === e.goal ? "" : ` <span class="muted">(${reps} reps: ${row.label})</span>`}`;
+}
+const goalChips = (e: WEx) =>
+  `<div class="muted" style="margin-top:8px">Träningsmål</div><div class="chips goals">${(Object.keys(GOAL_ROWS) as Goal[])
+    .map((g) => `<button class="tag ${e.goal === g ? "on" : ""}" data-act="goal" data-we="${e.id}" data-g="${g}" aria-pressed="${e.goal === g}">${GOAL_ROWS[g].label}</button>`)
+    .join("")}</div>`;
 /** Shows how far the kg typed in a set form is from the estimated max. */
 function updateTyped(weId: number) {
   const out = document.querySelector<HTMLElement>(`[data-typed="${weId}"]`);
@@ -342,6 +378,12 @@ function updateTyped(weId: number) {
 }
 app.addEventListener("input", (ev) => {
   const t = ev.target as HTMLElement;
+  if (t.matches('.setform [data-f="reps"]')) {
+    const id = Number(t.closest<HTMLElement>(".setform")?.dataset.we);
+    const e = current?.exercises.find((x) => x.id === id);
+    const out = document.querySelector<HTMLElement>(`[data-goalhint="${id}"]`);
+    if (e && out) out.innerHTML = goalText(e, Number((t as HTMLInputElement).value) || null);
+  }
   if (!t.matches('.setform [data-f="kg"]')) return;
   const form = t.closest<HTMLElement>(".setform");
   if (form?.dataset.we) updateTyped(Number(form.dataset.we));
@@ -367,7 +409,7 @@ const fmtMin = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
 let warmupForm: { w: Workout; from: "workout" | "edit"; type: WarmupType | null } | null = null;
 function viewWarmup(w: Workout, from: "workout" | "edit") {
   clearTimer();
-  warmupForm = { w, from, type: w.warmup?.type ?? null };
+  warmupForm = { w, from, type: w.warmup?.type ?? w.warmupPlan?.type ?? null };
   const startedAt = w.warmup?.startedAt ?? w.startedAt;
   const finished = w.finishedAt !== null;
   const types = WARMUP_TYPES.map(
@@ -377,7 +419,7 @@ function viewWarmup(w: Workout, from: "workout" | "edit") {
     <div class="topbar"><h2>Uppvärmning</h2>${w.warmupState === "ask" && !finished ? "" : `<button class="linkbtn" data-act="wu-back">Tillbaka</button>`}</div>
     <div class="card"><div class="muted" style="margin-bottom:8px">Typ</div><div class="types">${types}</div></div>
     <div class="card"><label class="muted" for="wu-min">Längd (minuter)</label>
-      <input id="wu-min" type="number" inputmode="numeric" min="1" max="${MAX_WARMUP_MINUTES}" autocomplete="off" value="${w.warmup ? Math.round(w.warmup.enteredSec / 60) : ""}">
+      <input id="wu-min" type="number" inputmode="numeric" min="1" max="${MAX_WARMUP_MINUTES}" autocomplete="off" value="${w.warmup ? Math.round(w.warmup.enteredSec / 60) : (w.warmupPlan?.minutes ?? "")}">
       ${w.warmup && w.warmup.caloriesSource === "watch" && w.warmup.lengthSec !== w.warmup.enteredSec ? `<div class="muted" style="margin:4px 0 8px">Klockans längd (${fmtMin(w.warmup.lengthSec)}) visas i stället för den du skriver.</div>` : ""}
       <label class="muted" for="wu-start" style="display:block;margin-top:8px">Starttid</label>
       <input id="wu-start" type="${finished ? "datetime-local" : "time"}" value="${finished ? toLocalInput(startedAt) : fmtTime(startedAt)}">
@@ -499,16 +541,24 @@ async function viewWorkout(w: Workout) {
         )
         .join("");
       const ls = lastSet(e);
+      const planned = e.planned?.[e.sets.length];
+      const reps = nextReps(e);
+      const weight = planned ? planned.weightKg : (ls?.weightKg ?? null);
+      const planNote = planned
+        ? `<div class="muted" style="margin-top:8px">Nästa enligt planen: set ${e.sets.length + 1}, ${planned.reps} reps${planned.percent === null ? "" : `, ${planned.percent} %`}</div>`
+        : "";
       const askIndex = rirOn && askRir ? e.sets.findIndex((s) => s.id === askRir!.setId) : -1;
       return `<div class="card">
         <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
         <div class="muted">Lyft: <b>${fmtVolume(e.volume)}</b></div>
         ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th>${showLeft ? "<th>Kvar</th>" : ""}<th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
         ${askIndex >= 0 ? rirPrompt(askIndex + 1, askRir!.setId) : ""}
+        ${goalChips(e)}
         ${hintBlock(e)}
+        ${planNote}
         <div class="setform" data-we="${e.id}">
-          <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${ls ? ls.reps : ""}"></div>
-          <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${ls ? kg(ls.weightKg).replace(",", ".") : ""}"></div>
+          <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${reps ?? ""}"></div>
+          <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${weight === null ? "" : kg(weight).replace(",", ".")}"></div>
           <button class="btn p" style="align-self:end" data-act="add-set" data-id="${e.id}">+ Set</button>
         </div></div>`;
     })
@@ -518,6 +568,7 @@ async function viewWorkout(w: Workout) {
     <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
       ${calorieBox(liveKcal())}</div>
     ${warm ? warmupCard(warm, `<button class="btn block" data-act="wu-change">Ändra uppvärmningen</button>`) : ""}
+    ${restCard()}
     ${cards}
     <button class="btn block" style="margin-bottom:8px" data-act="pick">+ Lägg till övning</button>
     <button class="btn p block" data-act="finish">Avsluta pass</button>
@@ -540,7 +591,14 @@ actions["add-set"] = async (el) => {
   // The question after the set (0.8). Asking about a new set drops the question about the one before: that set counts as skipped.
   const sets = w.exercises.find((e) => e.id === Number(el.dataset.id))?.sets ?? [];
   askRir = rirOn && sets.length ? { setId: sets[sets.length - 1].id } : null;
+  // 0.11: the rest timer starts after every set. It follows the chosen goal, or else the reps.
+  const goal = w.exercises.find((e) => e.id === Number(el.dataset.id))?.goal ?? null;
+  startRest(GOAL_ROWS[effectiveGoal(goal, reps) ?? goalForReps(reps)].restSec, sets.length);
   await viewWorkout(w);
+};
+actions.goal = async (el) => {
+  const goal = el.getAttribute("aria-pressed") === "true" ? null : el.dataset.g;
+  await viewWorkout(await api<Workout>("PUT", `/api/workout-exercises/${el.dataset.we}/goal`, { goal }));
 };
 actions.rir = async (el) => {
   askRir = null;
@@ -598,12 +656,14 @@ actions["del-ex"] = async (el) => {
 actions.discard = async () => {
   if (current && confirm("Släng hela passet?")) {
     await api("DELETE", `/api/workouts/${current.id}`);
+    stopRest();
     await viewHome();
   }
 };
 actions.finish = async () => {
   if (!current) return;
   if (current.exercises.every((e) => e.sets.length === 0) && !confirm("Passet saknar set. Avsluta ändå?")) return;
+  stopRest();
   await viewFinish(current);
 };
 
@@ -1278,12 +1338,14 @@ actions.muscle = async (el) => {
   await viewPicker();
 };
 actions["back-workout"] = async () => {
+  if (plans.editing()) return plans.show();
   if (editing) return viewEdit(await api<Workout>("GET", `/api/workouts/${editing.id}`));
   const w = await api<Workout | null>("GET", "/api/workouts/active");
   if (w) await viewWorkout(w);
   else await viewHome();
 };
 actions["add-ex"] = async (el) => {
+  if (plans.editing()) return plans.addExercise(Number(el.dataset.id));
   if (editing) {
     const w = await api<Workout>("POST", `/api/workouts/${editing.id}/exercises`, { exerciseId: Number(el.dataset.id) });
     return viewEdit(w, "Övningen är tillagd.");
@@ -1430,6 +1492,18 @@ async function viewExercise(id: string, backAct: "exercises" | "back-workout") {
 actions.exercises = () => viewExercises();
 actions["ex-from-list"] = (el) => viewExercise(el.dataset.id!, "exercises");
 actions["ex-from-workout"] = (el) => viewExercise(el.dataset.id!, "back-workout");
+
+// 0.11: planned workouts.
+const plans = initPlans({
+  app, actions, api, esc, kg, toast,
+  home: () => viewHome(),
+  pick: () => viewPicker(),
+  clearTimer,
+  started: async (workout) => {
+    stopRest();
+    await viewWorkout(workout as Workout);
+  },
+});
 
 async function startUser() {
   try {

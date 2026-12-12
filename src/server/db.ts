@@ -65,6 +65,33 @@ CREATE TABLE IF NOT EXISTS exercise_targets (
   percent REAL NOT NULL,
   PRIMARY KEY (user_id, exercise_id)
 );
+-- 0.11: planned workouts.
+CREATE TABLE IF NOT EXISTS plans (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  date TEXT,
+  keep INTEGER NOT NULL DEFAULT 0,
+  warmup_type TEXT,
+  warmup_length_sec INTEGER,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS plan_exercises (
+  id INTEGER PRIMARY KEY,
+  plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+  exercise_id INTEGER NOT NULL REFERENCES exercises(id),
+  position INTEGER NOT NULL,
+  goal TEXT
+);
+CREATE TABLE IF NOT EXISTS plan_sets (
+  id INTEGER PRIMARY KEY,
+  plan_exercise_id INTEGER NOT NULL REFERENCES plan_exercises(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  percent REAL,
+  weight_kg REAL
+);
+CREATE INDEX IF NOT EXISTS idx_plans_user ON plans(user_id);
 CREATE INDEX IF NOT EXISTS idx_workouts_user ON workouts(user_id, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_we_workout ON workout_exercises(workout_id);
 CREATE INDEX IF NOT EXISTS idx_sets_we ON sets(workout_exercise_id);
@@ -131,6 +158,10 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["workouts", "warmup_watch_zone_times", "TEXT"],
   ["workouts", "warmup_watch_zone_limits", "TEXT"],
   ["users", "watch_window_min", "INTEGER NOT NULL DEFAULT 10"],
+  // 0.11: the plan a workout was started from, and per exercise the training goal and the planned sets (a JSON list).
+  ["workouts", "plan_id", "INTEGER"],
+  ["workout_exercises", "goal", "TEXT"],
+  ["workout_exercises", "planned", "TEXT"],
 ];
 
 function migrate(db: Db): void {

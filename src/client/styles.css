@@ -113,3 +113,17 @@ button.stat{cursor:pointer}
 .tabs{display:flex;gap:4px;padding:4px;background:var(--sunken);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:8px;background:transparent;font-weight:600;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--fill);color:var(--fill-text)}
+/* 0.11: training goals, the rest timer and planned workouts. */
+.chips.goals{margin:4px 0 8px}
+.chips.goals .tag{min-height:32px}
+.rest{position:sticky;top:6px;z-index:2;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.rest.done{border:2px solid var(--acc)}
+.rest-clock{font-size:44px;font-weight:700;line-height:1.1}
+.restbtns{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.restbtns .btn{min-height:40px}
+.planset{display:grid;grid-template-columns:18px 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-top:6px}
+.planset>span{padding-bottom:12px}
+.planset input{margin:0;padding:9px;min-width:0}
+.planset label{min-width:0}
+.planset .linkbtn{padding:12px 2px}
+.planwarm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
