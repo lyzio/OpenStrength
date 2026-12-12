@@ -873,3 +873,17 @@ test("0.12 max test with several reps: the set gives the tested max", async () =
   assert.equal(page.maxIsTested, true);
   assert.ok(Math.abs(page.estimatedMax - (100 + 600 / 30.48)) < 1e-9);
 });
+
+test("the history counts different exercises, also when one is added twice", async () => {
+  const admin = new Client();
+  await admin.call("POST", "/api/admin/login", { password: "correct-horse" });
+  await admin.call("POST", "/api/admin/users", { username: "twice", pin: "123456" });
+  const u = new Client();
+  await u.call("POST", "/api/login", { username: "twice", pin: "123456" });
+  const [a, b] = (await u.call("GET", "/api/exercises")).data;
+  const w = (await u.call("POST", "/api/workouts")).data;
+  for (const exerciseId of [a.id, b.id, a.id]) await u.call("POST", `/api/workouts/${w.id}/exercises`, { exerciseId });
+  assert.equal((await get(u, w.id)).exercises.length, 3);
+  await u.call("POST", `/api/workouts/${w.id}/finish`, {});
+  assert.equal((await u.call("GET", "/api/workouts")).data[0].exerciseCount, 2);
+});

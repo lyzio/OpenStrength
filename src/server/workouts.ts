@@ -192,7 +192,7 @@ export function listHistory(db: Db, userId: number, limit = 100) {
   const rows = db
     .prepare(
       `SELECT w.id, w.started_at, w.finished_at,
-        (SELECT COUNT(*) FROM workout_exercises we WHERE we.workout_id = w.id) AS exercise_count,
+        (SELECT COUNT(DISTINCT we.exercise_id) FROM workout_exercises we WHERE we.workout_id = w.id) AS exercise_count,
         COALESCE((SELECT SUM(s.reps * s.weight_kg) FROM sets s JOIN workout_exercises we ON we.id = s.workout_exercise_id
                   WHERE we.workout_id = w.id), 0) AS volume
        FROM workouts w WHERE w.user_id = ? AND w.finished_at IS NOT NULL ORDER BY w.started_at DESC LIMIT ?`,
