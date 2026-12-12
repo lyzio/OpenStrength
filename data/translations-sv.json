@@ -7371,5 +7371,365 @@
       "Upprepa."
     ],
     "warning_sv": "Sväng inte med överkroppen."
+  },
+  "Side_Laterals_to_Front_Raise": {
+    "name_en": "Side Laterals to Front Raise",
+    "name_sv": "Sidolyft till frontlyft",
+    "instructions_sv": [
+      "Stå med hantlarna längs sidorna.",
+      "Lyft dem rakt framåt till axelhöjd med lätt böjda armar.",
+      "Sänk kontrollerat.",
+      "Lyft framåt igen och för dem sedan ut åt sidorna.",
+      "Sänk till utgångsläget."
+    ],
+    "warning_sv": "Sväng inte och fuska inte."
+  },
+  "Side_Leg_Raises": {
+    "name_en": "Side Leg Raises",
+    "name_sv": "Bensving åt sidan",
+    "instructions_sv": [
+      "Stå bredvid en stol och håll i vid behov.",
+      "Stå på ett ben och sving det andra rakt ut åt sidan.",
+      "Sving tillbaka och korsa framför stödbenet.",
+      "Gör 5–10 svingar med ökande rörelse."
+    ]
+  },
+  "Side_Lying_Groin_Stretch": {
+    "name_en": "Side Lying Groin Stretch",
+    "name_sv": "Liggande ljumskstretch på sidan",
+    "instructions_sv": [
+      "Ligg på höger sida med höger knä böjt framför dig.",
+      "Lyft vänster ben och håll i knävecket eller foten.",
+      "Dra knät mot axeln och pressa samtidigt ned mot golvet.",
+      "Sträck benet för mer stretch.",
+      "Byt sida."
+    ]
+  },
+  "Side_Neck_Stretch": {
+    "name_en": "Side Neck Stretch",
+    "name_sv": "Sidostretch för nacken",
+    "instructions_sv": [
+      "Slappna av i axlarna.",
+      "Luta huvudet försiktigt mot ena axeln.",
+      "Hjälp till med ett lätt drag på sidan av huvudet."
+    ]
+  },
+  "Side_Standing_Long_Jump": {
+    "name_en": "Side Standing Long Jump",
+    "name_sv": "Stående längdhopp åt sidan",
+    "instructions_sv": [
+      "Stå höftbrett i atletisk ställning.",
+      "Luta åt höger och hoppa så långt du kan åt höger med hjälp av armarna.",
+      "Landa höftbrett i samma riktning och dämpa med benen."
+    ]
+  },
+  "Side_To_Side_Chins": {
+    "name_en": "Side To Side Chins",
+    "name_sv": "Chins sida till sida",
+    "instructions_sv": [
+      "Greppa räckstången brett med handflatorna framåt, överkroppen lätt bakåt med bröstet fram.",
+      "Dra dig upp åt vänster tills stången nästan når bröstet.",
+      "Sänk.",
+      "Gör samma åt höger.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte, bara armarna ska arbeta."
+  },
+  "Side_Wrist_Pull": {
+    "name_en": "Side Wrist Pull",
+    "name_sv": "Stretch med handledsdrag",
+    "instructions_sv": [
+      "Stå och för vänster arm framför kroppen, håll handleden med höger hand i höfthöjd.",
+      "Sträck sakta ut armen och dra upp den till axelhöjd.",
+      "Känn stretchen i ryggen.",
+      "Byt sida."
+    ],
+    "warning_sv": "Dra inte för hårt i axelleden."
+  },
+  "Side_to_Side_Box_Shuffle": {
+    "name_en": "Side to Side Box Shuffle",
+    "name_sv": "Växelsteg över låda i sidled",
+    "instructions_sv": [
+      "Stå bredvid lådan med vänster fot på den.",
+      "Hoppa över till andra sidan så att höger fot landar på lådan.",
+      "Använd armarna och fortsätt fram och tillbaka."
+    ]
+  },
+  "Single-Arm_Cable_Crossover": {
+    "name_en": "Single-Arm Cable Crossover",
+    "name_sv": "Enarms kabelcrossover",
+    "instructions_sv": [
+      "Ställ trissorna högt, ta ett handtag i varje hand och för ihop händerna framför dig med framåtlutad kropp.",
+      "Håll vänster arm stilla och för höger ut åt sidan till axelhöjd, lätt böjd.",
+      "Dra tillbaka till mitten.",
+      "Håll en sekund och byt arm."
+    ]
+  },
+  "Single-Arm_Linear_Jammer": {
+    "name_en": "Single-Arm Linear Jammer",
+    "name_sv": "Enarms stötpress i landmine",
+    "instructions_sv": [
+      "Fäst stången i ett landmine-fäste eller ett hörn och lyft den till axeln.",
+      "Stå brett.",
+      "Pressa explosivt upp med hjälp av höft och knän.",
+      "Återgå."
+    ]
+  },
+  "Single-Arm_Push-Up": {
+    "name_en": "Single-Arm Push-Up",
+    "name_sv": "Enarms armhävning",
+    "instructions_sv": [
+      "Stå på tår och en hand rakt under axeln, fötterna brett, andra handen bakom ryggen.",
+      "Sänk långsamt tills du når golvet.",
+      "Pressa upp."
+    ]
+  },
+  "Single-Cone_Sprint_Drill": {
+    "name_en": "Single-Cone Sprint Drill",
+    "name_sv": "Sprintövning runt en kon",
+    "instructions_sv": [
+      "Stå bredvid konen med ena armen fram och andra bak.",
+      "Trumma med fötterna så fort du kan med höga knän.",
+      "Ta dig runt konen.",
+      "Vila efter tre varv."
+    ]
+  },
+  "Single-Leg_High_Box_Squat": {
+    "name_en": "Single-Leg High Box Squat",
+    "name_sv": "Enbens knäböj på hög låda",
+    "instructions_sv": [
+      "Fäst ett band ovanför en låda i ställningen.",
+      "Kliv upp på lådan och håll i bandet för balansen, andra benet fritt.",
+      "Kliv upp och ned på samma ben.",
+      "Byt sida."
+    ]
+  },
+  "Single-Leg_Hop_Progression": {
+    "name_en": "Single-Leg Hop Progression",
+    "name_sv": "Enbenshopp över koner",
+    "instructions_sv": [
+      "Ställ upp koner på rad och stå på ett ben.",
+      "Hoppa framåt över varje kon på samma ben.",
+      "Vänd och gå tillbaka på andra benet."
+    ]
+  },
+  "Single-Leg_Lateral_Hop": {
+    "name_en": "Single-Leg Lateral Hop",
+    "name_sv": "Enbenshopp i sidled",
+    "instructions_sv": [
+      "Stå på ett ben bredvid en kon eller häck.",
+      "Hoppa sidledes över.",
+      "Studsa direkt tillbaka.",
+      "Fortsätt fram och tillbaka."
+    ]
+  },
+  "Single-Leg_Leg_Extension": {
+    "name_en": "Single-Leg Leg Extension",
+    "name_sv": "Enbens benspark",
+    "instructions_sv": [
+      "Sitt i maskinen med dynan mot nedre smalbenet och knät vid ledpunkten.",
+      "Sträck ut ena benet helt.",
+      "Gör en paus.",
+      "Sänk utan att släppa spänningen.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Single-Leg_Stride_Jump": {
+    "name_en": "Single-Leg Stride Jump",
+    "name_sv": "Enbens utfallshopp på låda",
+    "instructions_sv": [
+      "Stå bredvid lådan med innerfoten på den.",
+      "Sving armarna och tryck upp så högt du kan med benet på lådan.",
+      "Driv upp motsatta knät.",
+      "Landa i samma läge och bromsa med innerbenet."
+    ]
+  },
+  "Single_Dumbbell_Raise": {
+    "name_en": "Single Dumbbell Raise",
+    "name_sv": "Frontlyft med en hantel",
+    "instructions_sv": [
+      "Stå brett och håll i hantelns ena huvud med båda händerna.",
+      "Lyft med raka armar till ovanför axelhöjd.",
+      "Håll överkroppen stilla.",
+      "Sänk och upprepa."
+    ]
+  },
+  "Single_Leg_Butt_Kick": {
+    "name_en": "Single Leg Butt Kick",
+    "name_sv": "Enbens hälkick",
+    "instructions_sv": [
+      "Stå på ett ben med det andra knät lyft.",
+      "Hoppa upp från stödbenet.",
+      "För hälen mot rumpan.",
+      "Landa med benet under höften."
+    ]
+  },
+  "Single_Leg_Glute_Bridge": {
+    "name_en": "Single Leg Glute Bridge",
+    "name_sv": "Enbens höftlyft",
+    "instructions_sv": [
+      "Ligg på rygg med fötterna i golvet och böjda knän.",
+      "Dra ett knä mot bröstet.",
+      "Tryck med hälen och lyft höften så högt du kan.",
+      "Gör en paus.",
+      "Sänk."
+    ]
+  },
+  "Single_Leg_Push-off": {
+    "name_en": "Single Leg Push-off",
+    "name_sv": "Enbens frånskjut mot låda",
+    "instructions_sv": [
+      "Stå med ena foten på lådan, hälen nära kanten.",
+      "Tryck ifrån så högt du kan genom höft och knä.",
+      "Landa med samma fot på lådan."
+    ]
+  },
+  "Sit-Up": {
+    "name_en": "Sit-Up",
+    "name_sv": "Sit-up",
+    "instructions_sv": [
+      "Ligg på rygg med förankrade fötter, böjda knän och händerna knäppta bakom huvudet.",
+      "Res överkroppen och andas ut.",
+      "Håll en sekund.",
+      "Sänk och andas in.",
+      "Upprepa."
+    ]
+  },
+  "Sit_Squats": {
+    "name_en": "Sit Squats",
+    "name_sv": "Halva knäböj utan vikt",
+    "instructions_sv": [
+      "Stå axelbrett.",
+      "Sätt dig bakåt och böj ned en bit, men inte till parallellt.",
+      "Vänd snabbt upp.",
+      "Gör 5–10 repetitioner."
+    ]
+  },
+  "Skating": {
+    "name_en": "Skating",
+    "name_sv": "Rullskridskoåkning",
+    "instructions_sv": [
+      "Lär dig först grunderna, som att svänga och stanna.",
+      "Åk i lugnt tempo i 30 minuter.",
+      "För mer kondition: åk snabbt 2 av var 5:e minut."
+    ],
+    "warning_sv": "Använd skydd för att undvika skador."
+  },
+  "Sled_Drag_-_Harness": {
+    "name_en": "Sled Drag - Harness",
+    "name_sv": "Släddrag med sele",
+    "instructions_sv": [
+      "Lasta släden och fäst dragremmen i handtag, sele eller bälte.",
+      "Luta dig i färdriktningen.",
+      "Driv framåt eller bakåt genom höft och knän."
+    ]
+  },
+  "Sled_Overhead_Backward_Walk": {
+    "name_en": "Sled Overhead Backward Walk",
+    "name_sv": "Baklängesgång med släde, armar över huvudet",
+    "instructions_sv": [
+      "Koppla två handtag till en lätt lastad släde och backa tills linan spänns.",
+      "Håll raka armar över huvudet.",
+      "Gå baklänges."
+    ],
+    "warning_sv": "Undvik ryckiga rörelser."
+  },
+  "Sled_Overhead_Triceps_Extension": {
+    "name_en": "Sled Overhead Triceps Extension",
+    "name_sv": "Tricepsextension över huvudet med släde",
+    "instructions_sv": [
+      "Stå vänd från släden med spänd lina och händerna ihop över huvudet, böjda armbågar.",
+      "Sträck armarna med stilla överarmar.",
+      "Kliv framåt så linan spänns igen.",
+      "Upprepa."
+    ]
+  },
+  "Sled_Push": {
+    "name_en": "Sled Push",
+    "name_sv": "Slädknuff",
+    "instructions_sv": [
+      "Lasta släden och greppa handtagen med raka armar, lutad framåt.",
+      "Knuffa så fort du kan och sträck höft och knän."
+    ]
+  },
+  "Sled_Reverse_Flye": {
+    "name_en": "Sled Reverse Flye",
+    "name_sv": "Omvända flyes med släde",
+    "instructions_sv": [
+      "Koppla två handtag till en lätt lastad släde och backa tills linan spänns, armarna i midjehöjd.",
+      "Stå med lätt böjda knän och bröstet upp.",
+      "Dra raka armar uppåt och isär med handflatorna framåt.",
+      "Återgå och backa.",
+      "Upprepa."
+    ]
+  },
+  "Sled_Row": {
+    "name_en": "Sled Row",
+    "name_sv": "Slädrodd",
+    "instructions_sv": [
+      "Stå vänd mot släden med ett handtag i varje hand och raka armar.",
+      "Böj lätt på knäna.",
+      "Dra armbågarna bakåt och för ihop skulderbladen så att släden dras mot dig.",
+      "Backa tills linan spänns och upprepa."
+    ]
+  },
+  "Sledgehammer_Swings": {
+    "name_en": "Sledgehammer Swings",
+    "name_sv": "Slägghugg på däck",
+    "instructions_sv": [
+      "Stå snett cirka 60 cm från däcket och greppa släggan med ena handen längst ner och den andra nära huvudet.",
+      "Lyft och sving ned så hårt du kan, med övre handen glidande ned mot den nedre.",
+      "Kontrollera studsen.",
+      "Byt sida."
+    ]
+  },
+  "Smith_Incline_Shoulder_Raise": {
+    "name_en": "Smith Incline Shoulder Raise",
+    "name_sv": "Lutande axellyft i smithmaskin",
+    "instructions_sv": [
+      "Ligg på en lutande bänk under stången med axlarna rakt under.",
+      "Lossa stången och håll den med lätt böjda armbågar.",
+      "Andas ut och pressa upp tills armarna är raka.",
+      "Gör en paus.",
+      "Andas in och sänk.",
+      "Upprepa och lägg tillbaka."
+    ]
+  },
+  "Smith_Machine_Behind_the_Back_Shrug": {
+    "name_en": "Smith Machine Behind the Back Shrug",
+    "name_sv": "Shrugs bakom ryggen i smithmaskin",
+    "instructions_sv": [
+      "Stå med stången bakom dig i lårhöjd och greppa axelbrett.",
+      "Haka av och stå rakt.",
+      "Lyft axlarna rakt upp utan att böja armarna.",
+      "Gör en paus.",
+      "Sänk.",
+      "Upprepa och haka på."
+    ]
+  },
+  "Smith_Machine_Bench_Press": {
+    "name_en": "Smith Machine Bench Press",
+    "name_sv": "Bänkpress i smithmaskin",
+    "instructions_sv": [
+      "Ligg på en plan bänk under stången och greppa bredare än axelbrett.",
+      "Lossa stången.",
+      "Andas in och sänk till mitten av bröstet.",
+      "Gör en paus.",
+      "Andas ut och pressa upp.",
+      "Upprepa och haka på."
+    ]
+  },
+  "Smith_Machine_Bent_Over_Row": {
+    "name_en": "Smith Machine Bent Over Row",
+    "name_sv": "Framåtlutad rodd i smithmaskin",
+    "instructions_sv": [
+      "Ställ stången strax under knäna.",
+      "Fäll med rak rygg tills överkroppen är nästan parallell med golvet och greppa med överhandsgrepp.",
+      "Lossa stången.",
+      "Andas ut och dra upp med armbågarna nära kroppen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
   }
 }
