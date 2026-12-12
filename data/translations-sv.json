@@ -3,107 +3,115 @@
     "name_en": "Barbell Squat",
     "name_sv": "Knäböj med skivstång",
     "instructions_sv": [
-      "Av säkerhetsskäl görs övningen helst i en knäböjsställning. Börja med att lägga stången i ställningen strax under axelhöjd. När höjden är rätt och stången är lastad går du in under den och lägger den över baksidan av axlarna, strax nedanför nacken.",
-      "Håll i stången med en hand på var sida och lyft ur den ur ställningen genom att först trycka ifrån med benen och samtidigt räta ut överkroppen.",
-      "Kliv bort från ställningen och ställ fötterna axelbrett med tårna lätt utåt. Håll huvudet uppe hela tiden och ryggen rak. Det här är utgångsläget. (Obs: Här beskrivs den medelbreda fotställningen, som tränar helheten, men du kan välja vilken som helst av de tre ställningarna i avsnittet om fotställningar.)",
-      "Sänk stången långsamt genom att böja i knän och höfter, med rak hållning och huvudet uppe. Fortsätt nedåt tills vinkeln mellan lår och vad är något mindre än 90 grader. Andas in under den här delen av rörelsen. Tips: Gör du övningen rätt bildar knänas framsida och tårna en tänkt lodrät linje. Går knäna förbi tårna belastas knäet för hårt och övningen är felaktigt utförd.",
-      "Lyft stången medan du andas ut. Tryck ifrån mot golvet med hälarna, räta på benen och återgå till utgångsläget.",
-      "Upprepa det rekommenderade antalet repetitioner."
+      "Ställ stången i ställningen strax under axelhöjd. Stå gärna i en knäböjsställning för säkerhets skull.",
+      "Gå in under stången, lägg den på övre delen av ryggen och lyft ur den.",
+      "Ta ett steg bakåt, stå axelbrett med tårna lätt utåt och håll ryggen rak.",
+      "Andas in och sänk dig tills knävinkeln är strax under 90 grader.",
+      "Tryck ifrån med hälarna och res dig, samtidigt som du andas ut.",
+      "Upprepa."
     ]
   },
   "Barbell_Bench_Press_-_Medium_Grip": {
     "name_en": "Barbell Bench Press - Medium Grip",
-    "name_sv": "Bänkpress med skivstång, medelbrett grepp",
+    "name_sv": "Bänkpress med skivstång",
     "instructions_sv": [
-      "Lägg dig på rygg på en plan bänk. Ta ett medelbrett grepp (ett grepp som ger 90 graders vinkel mellan underarmar och överarmar mitt i rörelsen), lyft ur stången ur ställningen och håll den rakt ovanför dig med raka armar. Det här är utgångsläget.",
-      "Andas in och sänk stången långsamt från utgångsläget tills den nuddar mitten av bröstet.",
-      "Efter en kort paus pressar du tillbaka stången till utgångsläget medan du andas ut. Fokusera på att pressa med bröstmusklerna. Sträck armarna och spänn bröstet i toppläget, håll en sekund och börja sedan sänka långsamt igen. Tips: Helst ska det ta ungefär dubbelt så lång tid att sänka vikten som att lyfta den.",
-      "Upprepa rörelsen det antal repetitioner som du ska göra.",
-      "Lägg tillbaka stången i ställningen när du är klar."
+      "Ligg på en plan bänk och greppa stången medelbrett.",
+      "Lyft av stången och håll den ovanför bröstet med raka armar.",
+      "Andas in och sänk stången kontrollerat till mitten av bröstet.",
+      "Gör en kort paus och pressa upp till raka armar, samtidigt som du andas ut.",
+      "Upprepa och lägg sedan tillbaka stången i ställningen."
     ]
   },
   "Barbell_Deadlift": {
     "name_en": "Barbell Deadlift",
     "name_sv": "Marklyft med skivstång",
     "instructions_sv": [
-      "Ställ dig framför en lastad skivstång.",
-      "Håll ryggen så rak du kan, böj på knäna, fäll dig framåt och fatta stången med ett medelbrett (axelbrett) överhandsgrepp. Det här är utgångsläget. Tips: Om det är svårt att hålla i stången med det greppet kan du använda växelgrepp eller dragremmar.",
-      "Lyft genom att trycka ifrån med benen och samtidigt resa överkroppen till upprätt läge medan du andas ut. I upprätt läge skjuter du fram bröstet och spänner ryggen genom att dra ihop skulderbladen. Tänk på hur soldater ser ut när de står i givakt.",
-      "Gå tillbaka till utgångsläget genom att böja på knäna och samtidigt fälla överkroppen framåt i höften med rak rygg. När vikterna nuddar golvet är du tillbaka i utgångsläget och redo för nästa repetition.",
-      "Gör det antal repetitioner som anges i programmet."
+      "Ställ dig framför stången.",
+      "Böj knäna, fäll framåt med rak rygg och greppa stången axelbrett. Använd växelgrepp eller dragremmar om greppet sviktar.",
+      "Tryck ifrån med benen och res överkroppen, samtidigt som du andas ut.",
+      "Stå upprätt med bröstet fram och skulderbladen ihopdragna.",
+      "Sänk stången kontrollerat till golvet med rak rygg.",
+      "Upprepa."
     ]
   },
   "Standing_Military_Press": {
     "name_en": "Standing Military Press",
     "name_sv": "Stående militärpress",
     "instructions_sv": [
-      "Börja med att lägga en skivstång ungefär i brösthöjd i en knäböjsställning. När du har valt vikt fattar du stången med överhandsgrepp (handflatorna framåt). Greppet ska vara bredare än axelbrett.",
-      "Böj lätt på knäna och lägg stången mot nyckelbenen. Lyft upp stången och låt den vila mot bröstet. Ta ett steg bakåt och ställ fötterna axelbrett.",
-      "När du har stången med rätt greppbredd lyfter du den över huvudet till raka armar. Håll den ungefär i axelhöjd och lite framför huvudet. Det här är utgångsläget.",
-      "Sänk stången långsamt till nyckelbenen medan du andas in.",
-      "Lyft stången tillbaka till utgångsläget medan du andas ut.",
-      "Upprepa det rekommenderade antalet repetitioner."
+      "Greppa en stång i brösthöjd strax bredare än axelbrett.",
+      "Lyft av stången och låt den vila mot framsidan av axlarna.",
+      "Ta ett steg bakåt och stå axelbrett med lätt böjda knän.",
+      "Pressa stången upp till raka armar, samtidigt som du andas ut.",
+      "Andas in medan du kontrollerat sänker stången till axlarna.",
+      "Upprepa."
     ]
   },
   "Bent_Over_Barbell_Row": {
     "name_en": "Bent Over Barbell Row",
     "name_sv": "Framåtlutad skivstångsrodd",
     "instructions_sv": [
-      "Håll en skivstång med överhandsgrepp (handflatorna nedåt), böj lätt på knäna och fäll överkroppen framåt i höften med rak rygg tills den är nästan parallell med golvet. Tips: Håll huvudet uppe. Stången ska hänga rakt framför dig med armarna lodrätt mot golvet. Det här är utgångsläget.",
-      "Håll överkroppen stilla, andas ut och dra stången mot dig. Håll armbågarna nära kroppen och använd underarmarna bara till att hålla vikten. Spänn ryggmusklerna i toppläget och gör en kort paus.",
-      "Andas sedan in och sänk långsamt stången till utgångsläget.",
-      "Upprepa det rekommenderade antalet repetitioner."
+      "Greppa stången med handflatorna nedåt och böj lätt på knäna.",
+      "Fäll överkroppen framåt med rak rygg tills den är nästan parallell med golvet.",
+      "Andas ut och dra stången mot kroppen med armbågarna nära sidorna.",
+      "Spänn ryggen en kort stund i toppläget.",
+      "Andas in och sänk stången kontrollerat.",
+      "Upprepa."
     ]
   },
   "Pullups": {
     "name_en": "Pullups",
-    "name_sv": "Pull-ups",
+    "name_sv": "Pullups",
     "instructions_sv": [
-      "Fatta räckstången med handflatorna framåt och det grepp du ska använda. Om greppen: Med brett grepp är händerna bredare isär än axelbredden, med medelbrett grepp axelbrett och med smalt grepp smalare än axelbredden.",
-      "När du hänger med raka armar i den valda greppbredden lutar du överkroppen bakåt ungefär 30 grader, svankar lätt och skjuter fram bröstet. Det här är utgångsläget.",
-      "Dra upp överkroppen tills stången nuddar övre delen av bröstet genom att föra axlar och överarmar nedåt och bakåt. Andas ut under den här delen av rörelsen. Tips: Koncentrera dig på att spänna ryggmusklerna i toppläget. Överkroppen ska hållas stilla medan den rör sig genom luften, bara armarna ska röra sig. Underarmarna ska inte göra något annat än att hålla i stången.",
-      "Håll en sekund i toppläget, börja andas in och sänk dig långsamt till utgångsläget, med helt raka armar och latsen helt utsträckta.",
-      "Upprepa rörelsen det antal repetitioner som du ska göra."
+      "Greppa räckstången med handflatorna framåt, i valfri bredd.",
+      "Häng med raka armar, skjut fram bröstet och svanka lätt.",
+      "Andas ut och dra dig upp tills övre delen av bröstet når stången.",
+      "Håll en sekund.",
+      "Andas in och sänk dig kontrollerat till raka armar.",
+      "Upprepa."
     ]
   },
   "Dumbbell_Bicep_Curl": {
     "name_en": "Dumbbell Bicep Curl",
     "name_sv": "Bicepscurl med hantlar",
     "instructions_sv": [
-      "Stå rak med en hantel i varje hand och armarna sträckta. Håll armbågarna nära överkroppen och vrid handflatorna så att de vänds framåt. Det här är utgångsläget.",
-      "Håll överarmarna stilla, andas ut och curla upp vikterna genom att spänna biceps. Fortsätt tills biceps är helt spända och hantlarna är i axelhöjd. Gör en kort paus i toppläget och krama åt med biceps.",
-      "Andas sedan in och börja långsamt sänka hantlarna till utgångsläget.",
-      "Upprepa det rekommenderade antalet repetitioner."
+      "Stå rak med en hantel i varje hand och handflatorna framåt.",
+      "Håll armbågarna nära kroppen och överarmarna stilla.",
+      "Andas ut och curla upp hantlarna till axelhöjd.",
+      "Spänn biceps en kort stund.",
+      "Andas in och sänk kontrollerat.",
+      "Upprepa."
     ]
   },
   "Triceps_Pushdown": {
     "name_en": "Triceps Pushdown",
     "name_sv": "Triceps pushdown",
     "instructions_sv": [
-      "Fäst en rak eller vinklad stång i ett högt kabelfäste och fatta den axelbrett med överhandsgrepp (handflatorna nedåt).",
-      "Stå upprätt med rak överkropp, mycket lätt framåtlutad, och för överarmarna intill kroppen, lodrätt mot golvet. Underarmarna ska peka upp mot trissan när du håller stången. Det här är utgångsläget.",
-      "Använd triceps för att föra ner stången tills den nuddar framsidan av låren och armarna är helt raka. Överarmarna ska hela tiden vara stilla intill överkroppen, bara underarmarna rör sig. Andas ut under rörelsen.",
-      "Håll en sekund i bottenläget och för sedan långsamt upp stången till utgångsläget. Andas in under tiden.",
-      "Upprepa det rekommenderade antalet repetitioner."
+      "Fäst en stång högt i kabelmaskinen och greppa den axelbrett med handflatorna nedåt.",
+      "Stå lätt framåtlutad med överarmarna intill kroppen.",
+      "Andas ut och tryck ner stången mot låren tills armarna är raka.",
+      "Håll en sekund. Bara underarmarna ska röra sig.",
+      "Andas in och för stången kontrollerat uppåt.",
+      "Upprepa."
     ]
   },
   "Leg_Press": {
     "name_en": "Leg Press",
     "name_sv": "Benpress",
     "instructions_sv": [
-      "Sätt dig i en benpressmaskin och placera fötterna axelbrett på plattan rakt framför dig. (Obs: Här beskrivs den medelbreda fotställningen, som tränar helheten, men du kan välja vilken som helst av de tre ställningarna i avsnittet om fotplacering.)",
-      "Fäll undan säkerhetsspärrarna som håller viktplattan och pressa upp plattan tills benen är utsträckta framför dig. Tips: Lås inte knäna. Överkroppen och benen ska bilda exakt 90 graders vinkel. Det här är utgångsläget.",
-      "Andas in och sänk långsamt plattan tills lår och underben bildar 90 graders vinkel.",
-      "Tryck främst med hälarna, använd framsidan av låren och återgå till utgångsläget medan du andas ut.",
-      "Upprepa det rekommenderade antalet repetitioner och se till att låsa säkerhetsspärrarna ordentligt när du är klar. Du vill inte få en fullastad platta över dig."
+      "Sätt dig i maskinen och placera fötterna axelbrett på plattan.",
+      "Lossa säkerhetsspärrarna och pressa upp plattan utan att låsa knäna.",
+      "Andas in och sänk plattan till cirka 90 graders knävinkel.",
+      "Andas ut och pressa upp, främst med hälarna.",
+      "Upprepa och lås säkerhetsspärrarna när du är klar."
     ]
   },
   "Plank": {
     "name_en": "Plank",
     "name_sv": "Plankan",
     "instructions_sv": [
-      "Lägg dig på mage på golvet och bär upp kroppen på tårna och underarmarna. Armarna är böjda och rakt under axlarna.",
-      "Håll kroppen rak hela tiden och stanna i läget så länge du kan. Vill du göra det svårare kan du lyfta en arm eller ett ben."
+      "Stöd på underarmarna och tårna, med armbågarna rakt under axlarna.",
+      "Håll kroppen rak så länge du kan.",
+      "Gör det svårare genom att lyfta en arm eller ett ben."
     ]
   }
 }
