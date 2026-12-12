@@ -7731,5 +7731,368 @@
       "Andas in och sänk.",
       "Upprepa."
     ]
+  },
+  "Smith_Machine_Calf_Raise": {
+    "name_en": "Smith Machine Calf Raise",
+    "name_sv": "Vadpress i smithmaskin",
+    "instructions_sv": [
+      "Lägg en platta eller viktskivor under stången.",
+      "Ställ dig med framfötterna på plattan och stången på övre ryggen.",
+      "Lossa stången.",
+      "Gå upp på tå så högt du kan med sträckta knän.",
+      "Håll en sekund.",
+      "Sänk långsamt och andas in.",
+      "Upprepa."
+    ]
+  },
+  "Smith_Machine_Close-Grip_Bench_Press": {
+    "name_en": "Smith Machine Close-Grip Bench Press",
+    "name_sv": "Smal bänkpress i smithmaskin",
+    "instructions_sv": [
+      "Ligg på en plan bänk och greppa ungefär axelbrett.",
+      "Lossa stången.",
+      "Andas in och sänk till mitten av bröstet med armbågarna nära kroppen.",
+      "Gör en paus.",
+      "Andas ut och pressa upp med triceps.",
+      "Upprepa och haka på."
+    ]
+  },
+  "Smith_Machine_Decline_Press": {
+    "name_en": "Smith Machine Decline Press",
+    "name_sv": "Decline-press i smithmaskin",
+    "instructions_sv": [
+      "Ställ en decline-bänk så att stången är över bröstet.",
+      "Haka av och sträck armarna, med lätt svank och skulderbladen ihop.",
+      "Sänk till bröstet.",
+      "Gör en paus och pressa upp.",
+      "Upprepa och haka på."
+    ]
+  },
+  "Smith_Machine_Hang_Power_Clean": {
+    "name_en": "Smith Machine Hang Power Clean",
+    "name_sv": "Hängande power clean i smithmaskin",
+    "instructions_sv": [
+      "Ställ stången i knähöjd och greppa utanför axelbrett.",
+      "Haka av, med bröstet upp och höften bak.",
+      "Sträck kraftfullt höft och knän med raka armar.",
+      "Böj på nytt och för armbågarna runt stången.",
+      "Ta emot den på axlarna och res dig."
+    ]
+  },
+  "Smith_Machine_Hip_Raise": {
+    "name_en": "Smith Machine Hip Raise",
+    "name_sv": "Höftlyft mot stång i smithmaskin",
+    "instructions_sv": [
+      "Ligg på en bänk med fotsulorna mot stången.",
+      "Lossa den och sträck benen, ta stöd i maskinen.",
+      "Tippa bäckenet och lyft höften från bänken med lätt böjda knän.",
+      "Gör en paus.",
+      "Sänk och upprepa."
+    ]
+  },
+  "Smith_Machine_Incline_Bench_Press": {
+    "name_en": "Smith Machine Incline Bench Press",
+    "name_sv": "Lutande bänkpress i smithmaskin",
+    "instructions_sv": [
+      "Ligg på en lutande bänk med stången över övre bröstet, greppet bredare än axelbrett.",
+      "Lossa stången.",
+      "Andas in och sänk till övre bröstet.",
+      "Gör en paus.",
+      "Andas ut och pressa upp.",
+      "Upprepa och haka på."
+    ]
+  },
+  "Smith_Machine_Leg_Press": {
+    "name_en": "Smith Machine Leg Press",
+    "name_sv": "Benpress i smithmaskin",
+    "instructions_sv": [
+      "Ställ stången en bit över golvet på säkerhetsstoppen.",
+      "Ligg under den med mitten av fötterna mot stången och knäna mot bröstet.",
+      "Pressa upp genom höft och knän.",
+      "Gör en paus.",
+      "Sänk och upprepa."
+    ],
+    "warning_sv": "Lås inte knäna."
+  },
+  "Smith_Machine_One-Arm_Upright_Row": {
+    "name_en": "Smith Machine One-Arm Upright Row",
+    "name_sv": "Enarms upprätt rodd i smithmaskin",
+    "instructions_sv": [
+      "Greppa brett, haka av och släpp den lediga handen.",
+      "Stå rak med bröstet upp.",
+      "Dra upp med armbågen utåt tills överarmen är parallell med golvet.",
+      "Gör en paus.",
+      "Sänk.",
+      "Upprepa och haka på."
+    ]
+  },
+  "Smith_Machine_Overhead_Shoulder_Press": {
+    "name_en": "Smith Machine Overhead Shoulder Press",
+    "name_sv": "Axelpress i smithmaskin",
+    "instructions_sv": [
+      "Sitt på en bänk strax bakom stången så att den går rakt framför nästippen.",
+      "Greppa med handflatorna framåt, lossa och sträck armarna.",
+      "Andas in och sänk till hakhöjd.",
+      "Andas ut och pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Smith_Machine_Pistol_Squat": {
+    "name_en": "Smith Machine Pistol Squat",
+    "name_sv": "Pistol squat i smithmaskin",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen och haka av.",
+      "Flytta ena foten cirka 30 cm framför stången och håll andra benet utsträckt i luften.",
+      "Sänk så djupt rörligheten tillåter med neutral rygg.",
+      "Gör en paus.",
+      "Tryck upp med hälen."
+    ]
+  },
+  "Smith_Machine_Reverse_Calf_Raises": {
+    "name_en": "Smith Machine Reverse Calf Raises",
+    "name_sv": "Omvänd vadpress i smithmaskin",
+    "instructions_sv": [
+      "Stå med hälarna på en upphöjning och framfötterna utanför, stången på övre ryggen.",
+      "Res dig med lätt böjda knän.",
+      "Andas ut och lyft tårna och framfoten så högt du kan.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll knäna stilla. Stången på ryggen är bara för balansen."
+  },
+  "Smith_Machine_Squat": {
+    "name_en": "Smith Machine Squat",
+    "name_sv": "Knäböj i smithmaskin",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen, lossa den och res dig.",
+      "Stå axelbrett med tårna lätt utåt, huvudet upp och rak rygg.",
+      "Andas in och sänk tills knävinkeln är strax under 90 grader.",
+      "Andas ut och tryck upp med hälarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna bör inte gå förbi tårna, det belastar knäna onödigt."
+  },
+  "Smith_Machine_Stiff-Legged_Deadlift": {
+    "name_en": "Smith Machine Stiff-Legged Deadlift",
+    "name_sv": "Raka marklyft i smithmaskin",
+    "instructions_sv": [
+      "Ställ stången mitt på låren och greppa axelbrett med överhandsgrepp.",
+      "Haka av och stå rak med lätt böjda knän.",
+      "Andas ut och fäll med rak rygg tills stången är vid fötterna och baksida lår stretchar.",
+      "Andas in och res dig.",
+      "Upprepa."
+    ]
+  },
+  "Smith_Machine_Upright_Row": {
+    "name_en": "Smith Machine Upright Row",
+    "name_sv": "Upprätt rodd i smithmaskin",
+    "instructions_sv": [
+      "Greppa axelbrett, haka av och stå rak med lätt böjda armbågar.",
+      "Andas ut och dra stången längs kroppen nästan till hakan, armbågarna först.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armbågarna ska hela tiden vara högre än underarmarna."
+  },
+  "Smith_Single-Leg_Split_Squat": {
+    "name_en": "Smith Single-Leg Split Squat",
+    "name_sv": "Bulgarsk utfallsböj i smithmaskin",
+    "instructions_sv": [
+      "Ställ en bänk 60–90 cm bakom maskinen.",
+      "Lägg stången på övre ryggen, lossa den, sätt ena foten fram och andra vristen på bänken.",
+      "Andas in och sänk tills knävinkeln är strax under 90 grader.",
+      "Andas ut och tryck upp med främre hälen.",
+      "Upprepa och byt ben."
+    ],
+    "warning_sv": "Främre knät bör inte gå förbi tårna, det belastar knät onödigt."
+  },
+  "Snatch": {
+    "name_en": "Snatch",
+    "name_sv": "Ryck",
+    "instructions_sv": [
+      "Stå axelbrett och greppa brett med plan rygg och sänkt höft.",
+      "Lyft stången nära benen.",
+      "Vid mitten av låren sträcker du explosivt ut hela kroppen.",
+      "Dra upp axlarna och armbågarna.",
+      "Dyk under stången och ta emot den på raka armar i knäböj.",
+      "Res dig."
+    ]
+  },
+  "Snatch_Balance": {
+    "name_en": "Snatch Balance",
+    "name_sv": "Ryckbalans",
+    "instructions_sv": [
+      "Stå i draglägets fotställning med stången på övre ryggen och brett ryckgrepp.",
+      "Gör en snabb knädipp och driv.",
+      "Dyk under stången, flytta fötterna och ta emot på raka armar nära botten av böjen.",
+      "Fortsätt ned till fullt djup.",
+      "Res dig och sänk försiktigt."
+    ]
+  },
+  "Snatch_Deadlift": {
+    "name_en": "Snatch Deadlift",
+    "name_sv": "Ryckmarklyft",
+    "instructions_sv": [
+      "Stå med fötterna under höften, lätt utåtvridna, och greppa brett.",
+      "Håll ryggen sträckt och blicken framåt.",
+      "Lyft med hälarna och höften med samma ryggvinkel till förbi knäna.",
+      "Driv höften framåt.",
+      "Sänk tillbaka på samma väg."
+    ]
+  },
+  "Snatch_Pull": {
+    "name_en": "Snatch Pull",
+    "name_sv": "Ryckdrag",
+    "instructions_sv": [
+      "Greppa brett med stången nära skenbenen, rak rygg, bröstet upp och axlarna strax framför.",
+      "Lyft till ovanför knäna med hälarna och raka armar.",
+      "Sträck explosivt höft, knän och vrister till helt utsträckt kropp, lätt bakåtlutad."
+    ],
+    "warning_sv": "Dra inte aktivt med armarna och håll inte kvar sträckningen längre än nödvändigt."
+  },
+  "Snatch_Shrug": {
+    "name_en": "Snatch Shrug",
+    "name_sv": "Ryckshrugs",
+    "instructions_sv": [
+      "Håll stången brett mitt på låren med rak, lätt framåtlutad rygg.",
+      "Lyft axlarna mot öronen.",
+      "Sänk och upprepa."
+    ],
+    "warning_sv": "Lasta inte så tungt att rörelsen blir långsam."
+  },
+  "Snatch_from_Blocks": {
+    "name_en": "Snatch from Blocks",
+    "name_sv": "Ryck från block",
+    "instructions_sv": [
+      "Lägg stången på block och greppa brett med bröstet upp och armbågarna utåt.",
+      "Lyft genom hälarna.",
+      "Sträck explosivt höft, knän och vrister och dra upp axlarna.",
+      "Dra dig under stången och ta emot den på raka armar så lågt du kan.",
+      "Res dig och lägg försiktigt tillbaka."
+    ]
+  },
+  "Speed_Band_Overhead_Triceps": {
+    "name_en": "Speed Band Overhead Triceps",
+    "name_sv": "Snabba triceps över huvudet med gummiband",
+    "instructions_sv": [
+      "Fäst bandet lågt, till exempel i en bänk, eller stå på det.",
+      "Dra bandet bakom huvudet med överhandsgrepp och armbågarna upp.",
+      "Sträck armarna med stilla överarmar.",
+      "Gör en paus.",
+      "Återgå."
+    ]
+  },
+  "Speed_Box_Squat": {
+    "name_en": "Speed Box Squat",
+    "name_sv": "Snabb boxböj med gummiband",
+    "instructions_sv": [
+      "Fäst band lågt och i stången, välj en vikt på ungefär 50–70 % av max.",
+      "Lägg stången på övre ryggen och spänn hela kroppen.",
+      "Sätt dig kontrollerat på lådan.",
+      "Gör en kort paus.",
+      "Explodera upp."
+    ],
+    "warning_sv": "Dunsa inte ner på lådan."
+  },
+  "Speed_Squats": {
+    "name_en": "Speed Squats",
+    "name_sv": "Snabba knäböj",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen och backa ur ställningen.",
+      "Stå axelbrett med tårna lätt utåt, huvudet upp och rak rygg.",
+      "Andas in och sänk strax under parallellt.",
+      "Andas ut och res dig så fort du kan.",
+      "Upprepa."
+    ],
+    "warning_sv": "Tumma inte på tekniken och använd inte sving. Knäna bör inte gå förbi tårna."
+  },
+  "Spell_Caster": {
+    "name_en": "Spell Caster",
+    "name_sv": "Spell caster",
+    "instructions_sv": [
+      "Stå brett med en hantel i varje hand.",
+      "För båda till ena höften med vriden överkropp.",
+      "Sving dem med raka armar över till andra sidan, parallellt med golvet.",
+      "Fortsätt växelvis."
+    ]
+  },
+  "Spider_Crawl": {
+    "name_en": "Spider Crawl",
+    "name_sv": "Spindelkrypning",
+    "instructions_sv": [
+      "Stå i lågt armhävningsläge med armarna i 90 grader och fötterna ihop.",
+      "Lyft en fot, vrid benet utåt och för knät mot armbågen.",
+      "Sätt tillbaka och byt sida."
+    ]
+  },
+  "Spider_Curl": {
+    "name_en": "Spider Curl",
+    "name_sv": "Spider curl",
+    "instructions_sv": [
+      "Lägg stången på preacherbänkens sits.",
+      "Ligg med bröst och mage mot bänkens framsida i cirka 45 grader, överarmarna på dynan.",
+      "Greppa underifrån ungefär axelbrett.",
+      "Andas ut och curla upp.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Se till att stången ligger stadigt så att den inte faller."
+  },
+  "Spinal_Stretch": {
+    "name_en": "Spinal Stretch",
+    "name_sv": "Ryggradsstretch på stol",
+    "instructions_sv": [
+      "Sitt rakt med fötterna i golvet och händerna knäppta bakom huvudet.",
+      "Vrid överkroppen åt ena sidan.",
+      "Fäll framåt och för armbågen mot golvet på insidan av knät.",
+      "Res dig och byt sida."
+    ]
+  },
+  "Split_Clean": {
+    "name_en": "Split Clean",
+    "name_sv": "Split clean",
+    "instructions_sv": [
+      "Greppa strax utanför benen med stången nära skenbenen.",
+      "Lyft till ovanför knäna med raka armar.",
+      "Sträck explosivt höft, knän och vrister och dra upp axlarna.",
+      "Dra dig under stången med en fot fram och en bak och ta emot den på axlarna.",
+      "Res dig och sätt ihop fötterna."
+    ]
+  },
+  "Split_Jerk": {
+    "name_en": "Split Jerk",
+    "name_sv": "Split jerk",
+    "instructions_sv": [
+      "Stå med stången på främre axlarna.",
+      "Gör en kort, rak knäböj.",
+      "Vänd explosivt och driv stången uppåt, och flytta huvudet ur vägen.",
+      "Sätt snabbt en fot fram och en bak.",
+      "Ta emot på raka armar.",
+      "Res dig och sätt ihop fötterna."
+    ]
+  },
+  "Split_Jump": {
+    "name_en": "Split Jump",
+    "name_sv": "Utfallshopp med fotbyte ihop",
+    "instructions_sv": [
+      "Stå i utfall med främre knät över foten och bakre knät nästan i golvet.",
+      "Hoppa så högt du kan med hjälp av armarna.",
+      "För ihop fötterna i luften.",
+      "Landa i utgångsläget."
+    ]
+  },
+  "Split_Snatch": {
+    "name_en": "Split Snatch",
+    "name_sv": "Split snatch",
+    "instructions_sv": [
+      "Greppa brett med stången vid skenbenen, fötterna under höften och bröstet upp.",
+      "Lyft till förbi knäna med samma ryggvinkel.",
+      "Sträck explosivt och dra upp axlarna.",
+      "Dra dig under stången med en fot fram och en bak, på raka armar.",
+      "Res dig, sätt ihop fötterna och sänk försiktigt."
+    ]
   }
 }
