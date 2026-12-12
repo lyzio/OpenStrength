@@ -894,5 +894,359 @@
       "Landa mjukt med böjda knän.",
       "Vänd dig om och hoppa tillbaka."
     ]
+  },
+  "Bench_Press_-_Powerlifting": {
+    "name_en": "Bench Press - Powerlifting",
+    "name_sv": "Bänkpress, styrkelyftsteknik",
+    "instructions_sv": [
+      "Ligg med huvudet förbi stången, fötterna bakåt under dig och svankad rygg.",
+      "Dra ihop och ner skulderbladen och håll hela kroppen spänd.",
+      "Lyft ur utan att skjuta fram axlarna.",
+      "Krama stången och försök dra isär den.",
+      "Sänk till nedre bröstet eller övre magen.",
+      "Gör en paus och pressa explosivt med armbågarna nära kroppen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll stång, handled och armbåge i linje."
+  },
+  "Bench_Press_-_With_Bands": {
+    "name_en": "Bench Press - With Bands",
+    "name_sv": "Bänkpress med gummiband",
+    "instructions_sv": [
+      "Fäst bandet runt bänkbenet närmast huvudet, greppa handtagen och lägg dig ner.",
+      "Håll armarna sträckta, axelbrett, med handflatorna framåt.",
+      "Sänk långsamt till 90 grader i armbågarna.",
+      "Andas ut, pressa upp och spänn bröstet en sekund.",
+      "Upprepa."
+    ]
+  },
+  "Bench_Press_with_Chains": {
+    "name_en": "Bench Press with Chains",
+    "name_sv": "Bänkpress med kedjor",
+    "instructions_sv": [
+      "Häng kedjorna på stångens ändar.",
+      "Ligg med huvudet förbi stången, svankad rygg och skulderbladen ihop.",
+      "Lyft ur utan att skjuta fram axlarna.",
+      "Sänk till nedre bröstet eller övre magen.",
+      "Gör en paus och pressa explosivt med armbågarna nära kroppen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll stång, handled och armbåge i linje."
+  },
+  "Bench_Sprint": {
+    "name_en": "Bench Sprint",
+    "name_sv": "Bänksprint",
+    "instructions_sv": [
+      "Stå med ena foten på en bänk eller låda, hälen nära kanten.",
+      "Skjut ifrån med den övre foten.",
+      "Byt fot i luften och landa med motsatt fot på lådan.",
+      "Fortsätt växla."
+    ]
+  },
+  "Bent-Arm_Barbell_Pullover": {
+    "name_en": "Bent-Arm Barbell Pullover",
+    "name_sv": "Pullover med skivstång och böjda armar",
+    "instructions_sv": [
+      "Ligg på en plan bänk med stången rakt över bröstet, axelbrett och med böjda armar.",
+      "Andas in och sänk i en båge bakom huvudet tills det sträcker i bröstet.",
+      "Andas ut och för tillbaka samma väg.",
+      "Håll en sekund.",
+      "Upprepa."
+    ]
+  },
+  "Bent-Arm_Dumbbell_Pullover": {
+    "name_en": "Bent-Arm Dumbbell Pullover",
+    "name_sv": "Pullover med hantel och böjda armar",
+    "instructions_sv": [
+      "Ligg tvärs över en bänk med bara axlarna på, fötterna i golvet.",
+      "Håll hanteln med båda händerna rakt över bröstet, armarna lätt böjda.",
+      "Andas in och sänk i en båge bakom huvudet tills det sträcker i bröstet.",
+      "Andas ut och för tillbaka.",
+      "Håll en sekund och upprepa."
+    ],
+    "warning_sv": "Kontrollera att hanteln sitter ihop. Lösa vikter kan falla i ansiktet."
+  },
+  "Bent-Knee_Hip_Raise": {
+    "name_en": "Bent-Knee Hip Raise",
+    "name_sv": "Höftlyft med böjda knän",
+    "instructions_sv": [
+      "Ligg på rygg med armarna längs sidorna, knäna lätt böjda och fötterna strax ovanför golvet.",
+      "Andas ut, dra knäna mot bröstet och rulla höften från golvet.",
+      "Spänn magen en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench": {
+    "name_en": "Bent Over Dumbbell Rear Delt Raise With Head On Bench",
+    "name_sv": "Omvända hantelflyes med pannan mot bänk",
+    "instructions_sv": [
+      "Stå framför en lutande bänk med en hantel i varje hand.",
+      "Fäll framåt med rak rygg tills pannan vilar mot bänken och överkroppen är parallell med golvet.",
+      "Andas ut och lyft armarna rakt ut åt sidorna, lätt böjda, till golvnivå.",
+      "Håll en sekund och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte med överkroppen och för inte armarna bakåt."
+  },
+  "Bent_Over_Low-Pulley_Side_Lateral": {
+    "name_en": "Bent Over Low-Pulley Side Lateral",
+    "name_sv": "Framåtlutat sidolyft i nedre trissan",
+    "instructions_sv": [
+      "Greppa handtaget med höger hand och fäll tills överkroppen är nästan parallell med golvet.",
+      "Lägg vänster hand på vänster lår.",
+      "Andas ut och lyft höger arm ut åt sidan till parallellt med golvet.",
+      "Andas in och sänk långsamt.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Bent_Over_One-Arm_Long_Bar_Row": {
+    "name_en": "Bent Over One-Arm Long Bar Row",
+    "name_sv": "Enarms T-stångsrodd",
+    "instructions_sv": [
+      "Lasta ena änden av en skivstång och säkra andra änden i ett hörn eller bakom något tungt.",
+      "Fäll framåt med lätt böjda knän och greppa strax bakom vikterna med en hand, den andra på knät.",
+      "Andas ut och dra upp med armbågen nära kroppen tills vikterna når nedre bröstet.",
+      "Håll en sekund och sänk långsamt.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Sväng inte med överkroppen. Små skivor ger längre rörelse."
+  },
+  "Bent_Over_Two-Arm_Long_Bar_Row": {
+    "name_en": "Bent Over Two-Arm Long Bar Row",
+    "name_sv": "Tvåhands T-stångsrodd",
+    "instructions_sv": [
+      "Lasta ena änden av en skivstång och säkra andra änden i ett hörn eller bakom något tungt.",
+      "Fäll framåt med lätt böjda knän och greppa bakom vikterna med båda händerna, gärna med ett dubbelhandtag.",
+      "Andas ut och dra mot nedre bröstet med armbågarna nära kroppen.",
+      "Håll en sekund och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Låt inte skivorna nudda golvet."
+  },
+  "Bent_Over_Two-Dumbbell_Row": {
+    "name_en": "Bent Over Two-Dumbbell Row",
+    "name_sv": "Framåtlutad hantelrodd",
+    "instructions_sv": [
+      "Håll en hantel i varje hand med handflatorna mot kroppen.",
+      "Böj knäna lätt och fäll med rak rygg tills överkroppen är nästan parallell med golvet.",
+      "Andas ut och dra hantlarna mot sidorna med armbågarna nära kroppen.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Bent_Over_Two-Dumbbell_Row_With_Palms_In": {
+    "name_en": "Bent Over Two-Dumbbell Row With Palms In",
+    "name_sv": "Framåtlutad hantelrodd, neutralt grepp",
+    "instructions_sv": [
+      "Håll en hantel i varje hand med handflatorna mot varandra.",
+      "Fäll med rak rygg och lätt böjda knän tills överkroppen är nästan parallell med golvet.",
+      "Andas ut, dra hantlarna mot sidorna och för ihop skulderbladen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Bent_Press": {
+    "name_en": "Bent Press",
+    "name_sv": "Bent press med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln.",
+      "Luta dig åt motsatt sida med blicken på vikten och pressa samtidigt upp den.",
+      "Fortsätt tills fria handen når golvet.",
+      "Res dig med vikten ovanför huvudet.",
+      "Sänk till axeln och upprepa."
+    ]
+  },
+  "Bicycling": {
+    "name_en": "Bicycling",
+    "name_sv": "Cykling",
+    "instructions_sv": [
+      "Sätt dig på cykeln och ställ in sadeln efter din längd.",
+      "Cykla."
+    ]
+  },
+  "Bicycling_Stationary": {
+    "name_en": "Bicycling, Stationary",
+    "name_sv": "Motionscykel",
+    "instructions_sv": [
+      "Ställ in sadeln efter din längd och börja trampa.",
+      "Välj manuellt läge eller ett program.",
+      "Justera motståndet under passet.",
+      "Håll gärna i handtagen för att följa pulsen."
+    ]
+  },
+  "Board_Press": {
+    "name_en": "Board Press",
+    "name_sv": "Board press",
+    "instructions_sv": [
+      "Ligg på bänken med huvudet förbi stången, svankad rygg och skulderbladen ihop.",
+      "Låt en partner hålla en till fem brädor på bröstet, eller stoppa dem under tröjan.",
+      "Greppa som vanligt, eller axelbrett för mer triceps.",
+      "Sänk till brädorna.",
+      "Pressa explosivt med armbågarna nära kroppen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll stång, handled och armbåge i linje."
+  },
+  "Body-Up": {
+    "name_en": "Body-Up",
+    "name_sv": "Body up",
+    "instructions_sv": [
+      "Ställ dig i plankan på underarmarna, axelbrett.",
+      "Tryck handflatorna i golvet och sträck armbågarna så att kroppen lyfts.",
+      "Sänk långsamt tillbaka till underarmarna.",
+      "Upprepa."
+    ]
+  },
+  "Body_Tricep_Press": {
+    "name_en": "Body Tricep Press",
+    "name_sv": "Tricepspress med kroppsvikt",
+    "instructions_sv": [
+      "Ställ en stång i brösthöjd i en ställning och greppa axelbrett.",
+      "Backa ett par steg och luta dig mot stången med raka armar.",
+      "Böj armbågarna och sänk dig mot stången.",
+      "Gör en paus och sträck armarna.",
+      "Upprepa."
+    ]
+  },
+  "Bodyweight_Flyes": {
+    "name_en": "Bodyweight Flyes",
+    "name_sv": "Flyes med kroppsvikt",
+    "instructions_sv": [
+      "Lägg två lika lastade EZ-stänger på golvet så att de kan rulla.",
+      "Ställ dig i armhävningsläge med en hand på varje stång.",
+      "Andas in och rulla isär stängerna långsamt.",
+      "Andas ut och dra ihop dem.",
+      "Upprepa."
+    ]
+  },
+  "Bodyweight_Mid_Row": {
+    "name_en": "Bodyweight Mid Row",
+    "name_sv": "Kroppsviktsrodd i räck",
+    "instructions_sv": [
+      "Greppa räckstången medelbrett till brett med handflatorna bort från dig.",
+      "Häng, dra upp knäna mot bröstet och luta dig bakåt med benen över stången.",
+      "Dra dig upp tills benen når stången.",
+      "Gör en kort paus och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Bodyweight_Squat": {
+    "name_en": "Bodyweight Squat",
+    "name_sv": "Knäböj med kroppsvikt",
+    "instructions_sv": [
+      "Stå axelbrett, gärna med händerna bakom huvudet.",
+      "Sätt dig bakåt och ner så djupt du kan med huvud och bröst högt.",
+      "Pressa knäna utåt.",
+      "Res dig direkt.",
+      "Upprepa."
+    ]
+  },
+  "Bodyweight_Walking_Lunge": {
+    "name_en": "Bodyweight Walking Lunge",
+    "name_sv": "Gående utfall",
+    "instructions_sv": [
+      "Stå axelbrett med händerna på höfterna.",
+      "Kliv fram och sänk höften tills bakre knät nästan nuddar golvet.",
+      "Tryck ifrån med främre hälen och res dig.",
+      "Kliv fram med andra benet.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överkroppen upprätt och främre knät över foten."
+  },
+  "Bosu_Ball_Cable_Crunch_With_Side_Bends": {
+    "name_en": "Bosu Ball Cable Crunch With Side Bends",
+    "name_sv": "Bosu-crunch i kabel med sidoböjar",
+    "instructions_sv": [
+      "Ligg på en bosuboll framför kabelmaskinen med ländryggen runt bollen och greppa båda handtagen bakom dig.",
+      "Stå brett med raka armar framåt mellan knäna.",
+      "Cruncha upp med armarna stilla och sänk långsamt.",
+      "Upprepa tills du inte orkar mer.",
+      "Lyft överkroppen till planläge, sänk armarna längs sidorna.",
+      "Sidoböj växelvis mot hälarna."
+    ]
+  },
+  "Bottoms-Up_Clean_From_The_Hang_Position": {
+    "name_en": "Bottoms-Up Clean From The Hang Position",
+    "name_sv": "Bottom-up-frivändning från häng",
+    "instructions_sv": [
+      "Stå upprätt med en kettlebell i ena handen.",
+      "Sving den kraftigt bakåt och sedan framåt.",
+      "Krama handtaget så hårt du kan och för upp den till axeln med botten uppåt."
+    ]
+  },
+  "Bottoms_Up": {
+    "name_en": "Bottoms Up",
+    "name_sv": "Bottoms up (höftlyft)",
+    "instructions_sv": [
+      "Ligg på rygg med raka ben och armarna längs sidorna.",
+      "Dra knäna mot bröstet.",
+      "Sträck benen rakt upp.",
+      "Rulla upp höften så att rumpan lyfter.",
+      "Gör en kort paus och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Box_Jump_Multiple_Response": {
+    "name_en": "Box Jump (Multiple Response)",
+    "name_sv": "Upprepade lådhopp",
+    "instructions_sv": [
+      "Stå avslappnat en armlängd från lådan.",
+      "Ta hjälp av armarna och hoppa upp och fram, landa med båda fötterna samtidigt.",
+      "Hoppa eller kliv ner direkt.",
+      "Upprepa."
+    ]
+  },
+  "Box_Skip": {
+    "name_en": "Box Skip",
+    "name_sv": "Lådhopp i följd",
+    "instructions_sv": [
+      "Ställ flera lådor i rad med ungefär 2,5 meters mellanrum.",
+      "Skjut ifrån med bakre benet och hoppa upp på första lådan.",
+      "Driv direkt andra benet framåt och hoppa vidare.",
+      "Landa mellan lådorna på samma ben.",
+      "Kliv till nästa låda och upprepa."
+    ]
+  },
+  "Box_Squat": {
+    "name_en": "Box Squat",
+    "name_sv": "Boxböj",
+    "instructions_sv": [
+      "Ställ en låda bakom dig i en ställning och lägg stången på övre ryggen.",
+      "Spänn skulderblad och bål, lyft ur och backa.",
+      "Skjut ut knän och rumpa och sätt dig bakåt tills du sitter på lådan.",
+      "Gör en paus och slappna av i höftböjarna.",
+      "Tryck ifrån med hälarna och res dig med huvudet först.",
+      "Upprepa."
+    ],
+    "warning_sv": "Studsa aldrig på lådan."
+  },
+  "Box_Squat_with_Bands": {
+    "name_en": "Box Squat with Bands",
+    "name_sv": "Boxböj med gummiband",
+    "instructions_sv": [
+      "Ställ en låda bakom dig och fäst banden på stången och i ställningen eller under tunga hantlar.",
+      "Lägg stången på övre ryggen, spänn bålen, lyft ur och backa.",
+      "Sätt dig bakåt tills du sitter på lådan.",
+      "Gör en paus.",
+      "Tryck ifrån med hälarna och res dig.",
+      "Ställ försiktigt tillbaka stången."
+    ],
+    "warning_sv": "Studsa aldrig på lådan. Se till att bandfästena inte kan rubbas."
+  },
+  "Box_Squat_with_Chains": {
+    "name_en": "Box Squat with Chains",
+    "name_sv": "Boxböj med kedjor",
+    "instructions_sv": [
+      "Ställ en låda bakom dig och häng kedjorna på stången så att några länkar ligger på golvet i toppläget.",
+      "Lägg stången på övre ryggen, spänn bålen, lyft ur och backa.",
+      "Sätt dig bakåt tills du sitter på lådan.",
+      "Gör en paus.",
+      "Tryck ifrån med hälarna och res dig.",
+      "Upprepa."
+    ],
+    "warning_sv": "Studsa aldrig på lådan."
   }
 }
