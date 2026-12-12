@@ -9217,5 +9217,388 @@
       "Fläta fingrarna med tummarna nedåt.",
       "Runda axlarna och sträck händerna framåt."
     ]
+  },
+  "Upright_Barbell_Row": {
+    "name_en": "Upright Barbell Row",
+    "name_sv": "Upprätt rodd med skivstång",
+    "instructions_sv": [
+      "Håll stången framför låren med överhandsgrepp strax smalare än axelbrett.",
+      "Andas ut och dra upp den längs kroppen, armbågarna upp och ut, nästan till hakan.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armbågarna ska hela tiden vara högre än underarmarna."
+  },
+  "Upright_Cable_Row": {
+    "name_en": "Upright Cable Row",
+    "name_sv": "Upprätt rodd i kabel",
+    "instructions_sv": [
+      "Greppa stången i en låg trissa strax smalare än axelbrett, framför låren.",
+      "Andas ut och dra upp längs kroppen nästan till hakan, armbågarna först.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armbågarna ska hela tiden vara högre än underarmarna."
+  },
+  "Upright_Row_-_With_Bands": {
+    "name_en": "Upright Row - With Bands",
+    "name_sv": "Upprätt rodd med gummiband",
+    "instructions_sv": [
+      "Stå på bandet och håll handtagen framför låren strax smalare än axelbrett.",
+      "Andas ut och dra upp längs kroppen nästan till hakan, armbågarna först.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Armbågarna ska hela tiden vara högre än underarmarna."
+  },
+  "Upward_Stretch": {
+    "name_en": "Upward Stretch",
+    "name_sv": "Stretch uppåt",
+    "instructions_sv": [
+      "Sträck händerna rakt över huvudet med handflatorna ihop.",
+      "Pressa långsamt uppåt och bakåt med rak rygg."
+    ]
+  },
+  "V-Bar_Pulldown": {
+    "name_en": "V-Bar Pulldown",
+    "name_sv": "Latsdrag med V-handtag",
+    "instructions_sv": [
+      "Sitt i latsmaskinen, ställ in knästödet och greppa V-handtaget.",
+      "Skjut fram bröstet och luta dig cirka 30 grader bakåt.",
+      "Andas ut och dra ned tills bröstet nästan nuddar handtaget, skulderbladen ihop.",
+      "Håll en sekund.",
+      "Andas in och släpp upp.",
+      "Upprepa."
+    ]
+  },
+  "V-Bar_Pullup": {
+    "name_en": "V-Bar Pullup",
+    "name_sv": "Pull-up med V-handtag",
+    "instructions_sv": [
+      "Lägg V-handtaget över räckstången och häng i det.",
+      "Skjut fram bröstet och luta dig lätt bakåt.",
+      "Andas ut och dra dig upp tills bröstet nästan når handtaget, huvudet lätt bakåt.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Se upp så att du inte slår huvudet i stången."
+  },
+  "Vertical_Swing": {
+    "name_en": "Vertical Swing",
+    "name_sv": "Vertikal hantelsving",
+    "instructions_sv": [
+      "Håll hanteln med båda händerna mellan benen, rak rygg och huvudet upp.",
+      "Sving den bakåt med lätt böjda knän.",
+      "Sträck explosivt höft, knän och vrister och sving den över huvudet med ett hopp.",
+      "Landa mjukt.",
+      "För hanteln till kroppen och upprepa."
+    ]
+  },
+  "Walking_Treadmill": {
+    "name_en": "Walking, Treadmill",
+    "name_sv": "Gång på löpband",
+    "instructions_sv": [
+      "Kliv upp och välj manuellt läge eller ett program.",
+      "Justera lutningen för att ändra intensiteten.",
+      "Gå i medelhögt till snabbt tempo med god hållning."
+    ],
+    "warning_sv": "Håll i handtagen bara vid behov."
+  },
+  "Weighted_Ball_Hyperextension": {
+    "name_en": "Weighted Ball Hyperextension",
+    "name_sv": "Hyperextension på boll med vikt",
+    "instructions_sv": [
+      "Ligg med överkroppen mot pilatesbollen och framfötterna i golvet.",
+      "Håll en viktskiva under hakan eller bakom nacken.",
+      "Andas ut och res överkroppen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Weighted_Ball_Side_Bend": {
+    "name_en": "Weighted Ball Side Bend",
+    "name_sv": "Sidoböj på boll med vikt",
+    "instructions_sv": [
+      "Ligg med vänster sida mot bollen, fötterna i golvet.",
+      "Håll en viktskiva mot höger sida av huvudet.",
+      "Andas ut och böj överkroppen uppåt i sidled.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt sida."
+    ]
+  },
+  "Weighted_Bench_Dip": {
+    "name_en": "Weighted Bench Dip",
+    "name_sv": "Bänkdips med vikt",
+    "instructions_sv": [
+      "Stöd händerna på en bänk bakom dig och lägg benen på en bänk framför.",
+      "Låt en partner lägga en hantel i knät.",
+      "Andas in och sänk tills armbågarna är strax under 90 grader.",
+      "Andas ut och pressa upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Ta hjälp av en partner med vikten, annars är det svårt och du kan skada dig."
+  },
+  "Weighted_Crunches": {
+    "name_en": "Weighted Crunches",
+    "name_sv": "Crunch med vikt",
+    "instructions_sv": [
+      "Ligg på rygg med fötterna i golvet eller på en bänk och en vikt mot bröstet.",
+      "Andas ut och rulla upp axlarna cirka 10 cm med ländryggen kvar.",
+      "Spänn magen en kort stund.",
+      "Andas in och sänk."
+    ]
+  },
+  "Weighted_Jump_Squat": {
+    "name_en": "Weighted Jump Squat",
+    "name_sv": "Knäböjshopp med vikt",
+    "instructions_sv": [
+      "Lägg en lätt stång på övre ryggen, eller använd viktväst eller sandsäck.",
+      "Stå strax utanför axelbrett med bröstet upp.",
+      "Gå ner en bit och explodera direkt upp.",
+      "Landa mjukt med benen."
+    ]
+  },
+  "Weighted_Pull_Ups": {
+    "name_en": "Weighted Pull Ups",
+    "name_sv": "Pull-ups med vikt",
+    "instructions_sv": [
+      "Fäst en vikt i ett dipsbälte runt midjan.",
+      "Greppa räckstången axelbrett med handflatorna framåt, bröstet fram.",
+      "Andas ut och dra dig upp tills huvudet är över händerna.",
+      "Kläm ihop skulderbladen.",
+      "Andas in och sänk till raka armar.",
+      "Upprepa."
+    ]
+  },
+  "Weighted_Sissy_Squat": {
+    "name_en": "Weighted Sissy Squat",
+    "name_sv": "Sissy squat med vikt",
+    "instructions_sv": [
+      "Stå axelbrett på tå, håll i ställningen med en hand och en viktskiva mot bröstet med den andra.",
+      "Andas in och luta dig bakåt med knän och höft framåt tills knäna är cirka 90 grader.",
+      "Håll en sekund.",
+      "Andas ut och res dig med låren.",
+      "Upprepa."
+    ]
+  },
+  "Weighted_Sit-Ups_-_With_Bands": {
+    "name_en": "Weighted Sit-Ups - With Bands",
+    "name_sv": "Sit-ups med gummiband",
+    "instructions_sv": [
+      "Fäst banden runt decline-bänkens fot och säkra benen.",
+      "Håll handtagen vid nyckelbenen med stilla armar.",
+      "Andas ut och res överkroppen till lodrätt.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Weighted_Squat": {
+    "name_en": "Weighted Squat",
+    "name_sv": "Knäböj med viktbälte på bänkar",
+    "instructions_sv": [
+      "Ställ två bänkar axelbrett isär och stå på dem med vikten hängande i ett bälte.",
+      "Håll tårna utåt och armarna längs sidorna.",
+      "Andas in och sänk tills knävinkeln är strax under 90 grader.",
+      "Andas ut och res dig.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna bör inte gå förbi tårna, det belastar knäna onödigt."
+  },
+  "Wide-Grip_Barbell_Bench_Press": {
+    "name_en": "Wide-Grip Barbell Bench Press",
+    "name_sv": "Bred bänkpress",
+    "instructions_sv": [
+      "Ligg på en plan bänk och greppa stången klart bredare än axelbrett.",
+      "Lyft ur till raka armar.",
+      "Andas in och sänk till mitten av bröstet.",
+      "Gör en paus.",
+      "Andas ut och pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Wide-Grip_Decline_Barbell_Bench_Press": {
+    "name_en": "Wide-Grip Decline Barbell Bench Press",
+    "name_sv": "Bred decline-bänkpress",
+    "instructions_sv": [
+      "Ligg på en decline-bänk med fötterna säkrade och greppa klart bredare än axelbrett.",
+      "Lyft ur till raka armar.",
+      "Andas in och sänk till nedre bröstet.",
+      "Gör en paus.",
+      "Andas ut och pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Wide-Grip_Decline_Barbell_Pullover": {
+    "name_en": "Wide-Grip Decline Barbell Pullover",
+    "name_sv": "Bred decline-pullover med skivstång",
+    "instructions_sv": [
+      "Ligg på en decline-bänk och greppa stången bakom huvudet bredare än axelbrett.",
+      "Lyft upp till lodräta armar.",
+      "Andas in och sänk bakåt i en båge tills armarna är parallella med golvet.",
+      "Andas ut och för tillbaka.",
+      "Upprepa."
+    ],
+    "warning_sv": "Ha full kontroll på stången hela tiden."
+  },
+  "Wide-Grip_Lat_Pulldown": {
+    "name_en": "Wide-Grip Lat Pulldown",
+    "name_sv": "Brett latsdrag",
+    "instructions_sv": [
+      "Sitt i latsmaskinen, ställ in knästödet och greppa brett med handflatorna framåt.",
+      "Luta dig cirka 30 grader bakåt med bröstet fram.",
+      "Andas ut och dra till övre bröstet.",
+      "Kläm ihop skulderbladen.",
+      "Andas in och släpp upp till raka armar.",
+      "Upprepa."
+    ],
+    "warning_sv": "Dra inte med underarmarna."
+  },
+  "Wide-Grip_Pulldown_Behind_The_Neck": {
+    "name_en": "Wide-Grip Pulldown Behind The Neck",
+    "name_sv": "Brett latsdrag bakom nacken",
+    "instructions_sv": [
+      "Sitt i latsmaskinen och greppa brett med handflatorna framåt.",
+      "Luta överkropp och huvud lätt framåt.",
+      "Andas ut och dra stången till nacken.",
+      "Kläm ihop skulderbladen.",
+      "Andas in och släpp upp till raka armar.",
+      "Upprepa."
+    ],
+    "warning_sv": "Dra inte med underarmarna."
+  },
+  "Wide-Grip_Rear_Pull-Up": {
+    "name_en": "Wide-Grip Rear Pull-Up",
+    "name_sv": "Brett pull-up bakom nacken",
+    "instructions_sv": [
+      "Greppa räckstången brett med handflatorna framåt.",
+      "För överkropp och huvud framåt så att stången är ovanför nacken.",
+      "Andas ut och dra dig upp tills stången är nära nacken.",
+      "Håll en sekund.",
+      "Andas in och sänk till raka armar.",
+      "Upprepa."
+    ]
+  },
+  "Wide-Grip_Standing_Barbell_Curl": {
+    "name_en": "Wide-Grip Standing Barbell Curl",
+    "name_sv": "Stående bred skivstångscurl",
+    "instructions_sv": [
+      "Stå rak och greppa stången brett med handflatorna framåt.",
+      "Håll överarmarna stilla, andas ut och curla upp till axelhöjd.",
+      "Håll en sekund och spänn biceps.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Wide_Stance_Barbell_Squat": {
+    "name_en": "Wide Stance Barbell Squat",
+    "name_sv": "Bred knäböj med skivstång",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen och lyft ur ställningen.",
+      "Stå bredare än axelbrett med tårna lätt utåt.",
+      "Andas in och sänk tills knävinkeln är strax under 90 grader.",
+      "Andas ut och tryck upp med hälarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna bör inte gå förbi tårna, det belastar knäna onödigt."
+  },
+  "Wide_Stance_Stiff_Legs": {
+    "name_en": "Wide Stance Stiff Legs",
+    "name_sv": "Raka marklyft med bred fotställning",
+    "instructions_sv": [
+      "Stå brett med stången på golvet och greppa den med höften långt bak, nästan raka ben och rak rygg.",
+      "Driv höften framåt och res dig med raka armar.",
+      "Sänk långsamt.",
+      "Stången behöver inte nudda golvet mellan repetitionerna."
+    ]
+  },
+  "Wind_Sprints": {
+    "name_en": "Wind Sprints",
+    "name_sv": "Hängande växelvisa knälyft (wind sprints)",
+    "instructions_sv": [
+      "Häng i räckstången med överhandsgrepp.",
+      "Lyft ett knä så högt du kan.",
+      "Sänk det och lyft samtidigt det andra.",
+      "Fortsätt växelvis."
+    ],
+    "warning_sv": "Sväng inte med kropp eller ben."
+  },
+  "Windmills": {
+    "name_en": "Windmills",
+    "name_sv": "Vindrutetorkare liggande (windmills)",
+    "instructions_sv": [
+      "Ligg på rygg med armarna ut åt sidorna och raka ben.",
+      "Lyft ett ben och för det snabbt över kroppen mot motsatt hand.",
+      "Återgå och byt ben.",
+      "Gör 10–20 repetitioner."
+    ]
+  },
+  "Worlds_Greatest_Stretch": {
+    "name_en": "World's Greatest Stretch",
+    "name_sv": "World's greatest stretch",
+    "instructions_sv": [
+      "Gör ett utfall framåt och sänk dig tills bakre knät nästan når golvet. Håll 10–20 sekunder.",
+      "Sätt armen på främre benets sida i golvet med armbågen vid foten och stöd med andra handen. Håll 10–20 sekunder.",
+      "Sätt händerna på var sida om främre foten, lyft tårna och sträck benet. Håll 10–20 sekunder.",
+      "Byt sida."
+    ]
+  },
+  "Wrist_Circles": {
+    "name_en": "Wrist Circles",
+    "name_sv": "Handledscirklar",
+    "instructions_sv": [
+      "Stå axelbrett med armarna ut åt sidorna i axelhöjd, handflatorna nedåt.",
+      "Rita cirklar med händerna genom att bara röra handlederna.",
+      "Andas normalt.",
+      "Upprepa."
+    ]
+  },
+  "Wrist_Roller": {
+    "name_en": "Wrist Roller",
+    "name_sv": "Handledsrulle",
+    "instructions_sv": [
+      "Stå axelbrett och håll handledsrullen på raka armar framför dig med överhandsgrepp.",
+      "Vrid en handled i taget så att repet rullas upp och vikten lyfts.",
+      "Sänk långsamt genom att rulla åt andra hållet.",
+      "Upprepa."
+    ]
+  },
+  "Wrist_Rotations_with_Straight_Bar": {
+    "name_en": "Wrist Rotations with Straight Bar",
+    "name_sv": "Handledsrotationer med rak stång",
+    "instructions_sv": [
+      "Håll stången axelbrett med handflatorna nedåt.",
+      "Böj upp en handled i taget, som när du rullar ihop en tidning.",
+      "Fortsätt tills du inte orkar mer.",
+      "Rulla sedan åt andra hållet."
+    ]
+  },
+  "Yoke_Walk": {
+    "name_en": "Yoke Walk",
+    "name_sv": "Yoke walk",
+    "instructions_sv": [
+      "Lägg oket över övre ryggen, titta framåt och svanka.",
+      "Lyft genom hälarna.",
+      "Gå så fort du kan med korta, snabba steg och håll gärna i stolparna.",
+      "Gå sträckan, oftast 20–30 meter."
+    ]
+  },
+  "Zercher_Squats": {
+    "name_en": "Zercher Squats",
+    "name_sv": "Zercher-knäböj",
+    "instructions_sv": [
+      "Ställ stången ovanför midjehöjd men under bröstet och lägg den i armvecken med händerna knäppta.",
+      "Backa ut och stå axelbrett med tårna lätt utåt.",
+      "Andas in och sänk tills knävinkeln är strax under 90 grader.",
+      "Andas ut och res dig.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäna bör inte gå förbi tårna, det belastar knäna onödigt."
   }
 }
