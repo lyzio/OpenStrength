@@ -5465,5 +5465,333 @@
       "Ta emot i knäböj och res dig.",
       "Sänk till golvet och upprepa."
     ]
+  },
+  "One-Arm_Kettlebell_Floor_Press": {
+    "name_en": "One-Arm Kettlebell Floor Press",
+    "name_sv": "Enarms golvpress med kettlebell",
+    "instructions_sv": [
+      "Ligg på golvet med en kettlebell i ena handen, överarmen mot golvet och handflatan inåt.",
+      "Pressa rakt upp och vrid handleden.",
+      "Sänk tillbaka.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One-Arm_Kettlebell_Jerk": {
+    "name_en": "One-Arm Kettlebell Jerk",
+    "name_sv": "Enarms jerk med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln med handflatan framåt.",
+      "Gör en kort knäböj med upprätt överkropp.",
+      "Vänd direkt, hoppa till och driv upp vikten till rak arm.",
+      "Ta emot i knäböj och res dig.",
+      "Sänk och upprepa."
+    ]
+  },
+  "One-Arm_Kettlebell_Military_Press_To_The_Side": {
+    "name_en": "One-Arm Kettlebell Military Press To The Side",
+    "name_sv": "Enarms militärpress åt sidan med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln med handflatan inåt.",
+      "Titta på vikten och pressa upp och utåt till rak arm.",
+      "Sänk kontrollerat till axeln.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Spänn lats, säte och mage för stabilitet."
+  },
+  "One-Arm_Kettlebell_Para_Press": {
+    "name_en": "One-Arm Kettlebell Para Press",
+    "name_sv": "Enarms para press med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln med handflatan framåt.",
+      "Håll armbågen ut åt sidan och pressa upp till rak arm.",
+      "Sänk kontrollerat till axeln.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Spänn lats, säte och mage för stabilitet."
+  },
+  "One-Arm_Kettlebell_Push_Press": {
+    "name_en": "One-Arm Kettlebell Push Press",
+    "name_sv": "Enarms push press med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln med handflatan framåt.",
+      "Gör en kort knäböj med upprätt överkropp.",
+      "Vänd direkt och använd benkraften för att pressa upp till rak arm.",
+      "Sänk och upprepa."
+    ]
+  },
+  "One-Arm_Kettlebell_Row": {
+    "name_en": "One-Arm Kettlebell Row",
+    "name_sv": "Enarms kettlebellrodd",
+    "instructions_sv": [
+      "Ställ en kettlebell framför fötterna, böj knäna lätt och skjut bak höften.",
+      "Greppa den och dra mot magen med skulderbladet inåt.",
+      "Håll ryggen rak.",
+      "Sänk och upprepa.",
+      "Byt arm."
+    ]
+  },
+  "One-Arm_Kettlebell_Snatch": {
+    "name_en": "One-Arm Kettlebell Snatch",
+    "name_sv": "Enarms ryck med kettlebell",
+    "instructions_sv": [
+      "Ha en kettlebell mellan fötterna, böj knäna och skjut bak höften.",
+      "Sving den bakåt mellan benen.",
+      "Driv direkt framåt med höft och knän.",
+      "Vrid handen vid axeln och stöt rakt upp till rak arm.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One-Arm_Kettlebell_Split_Jerk": {
+    "name_en": "One-Arm Kettlebell Split Jerk",
+    "name_sv": "Enarms split jerk med kettlebell",
+    "instructions_sv": [
+      "Frivänd en kettlebell till axeln med handflatan framåt.",
+      "Gör en kort knäböj.",
+      "Vänd direkt och driv upp vikten.",
+      "Ta emot i utfallsposition med ena benet fram och andra bak.",
+      "Res dig och samla fötterna.",
+      "Sänk och upprepa."
+    ]
+  },
+  "One-Arm_Kettlebell_Split_Snatch": {
+    "name_en": "One-Arm Kettlebell Split Snatch",
+    "name_sv": "Enarms split snatch med kettlebell",
+    "instructions_sv": [
+      "Håll en kettlebell i ena handen och sätt dig ner.",
+      "Sträck höft, knän och vrister och för upp vikten i en enda rörelse.",
+      "Ta emot i utfall med vikten på rak arm.",
+      "Res dig och samla fötterna.",
+      "Sänk och upprepa."
+    ]
+  },
+  "One-Arm_Kettlebell_Swings": {
+    "name_en": "One-Arm Kettlebell Swings",
+    "name_sv": "Enarms kettlebellsving",
+    "instructions_sv": []
+  },
+  "One-Arm_Long_Bar_Row": {
+    "name_en": "One-Arm Long Bar Row",
+    "name_sv": "Enarms rodd med lång stång",
+    "instructions_sv": [
+      "Fäst ena stångänden i ett landmine-fäste eller hörn och lasta den andra.",
+      "Stå bredvid, greppa nära vikten och res dig.",
+      "Stå med böjda knän, höften bak och bröstet upp.",
+      "Dra vikten mot sidan.",
+      "Gör en kort paus och sänk.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Ryck inte i vikten."
+  },
+  "One-Arm_Medicine_Ball_Slam": {
+    "name_en": "One-Arm Medicine Ball Slam",
+    "name_sv": "Enarms slam med medicinboll",
+    "instructions_sv": [
+      "Stå med ena foten framför och bollen i handen på samma sida som bakre benet.",
+      "Lyft den över huvudet och sträck på höft, knän och vrister.",
+      "Kasta den hårt i golvet framför dig.",
+      "Fånga studsen och upprepa.",
+      "Byt arm."
+    ]
+  },
+  "One-Arm_Open_Palm_Kettlebell_Clean": {
+    "name_en": "One-Arm Open Palm Kettlebell Clean",
+    "name_sv": "Enarms frivändning till öppen hand",
+    "instructions_sv": [
+      "Ha en kettlebell mellan fötterna.",
+      "Lyft den snabbt och låt den vrida så att klotet landar i handflatan.",
+      "Kasta den framåt och fånga handtaget.",
+      "Sätt ner och upprepa.",
+      "Kör båda armarna."
+    ]
+  },
+  "One-Arm_Overhead_Kettlebell_Squats": {
+    "name_en": "One-Arm Overhead Kettlebell Squats",
+    "name_sv": "Enarms overhead squat med kettlebell",
+    "instructions_sv": [
+      "Frivänd och pressa upp en kettlebell med en arm.",
+      "Titta framåt och håll armen låst.",
+      "Sätt dig ner mellan benen med huvud och bröst högt.",
+      "Håll en sekund.",
+      "Res dig genom hälarna.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One-Arm_Side_Deadlift": {
+    "name_en": "One-Arm Side Deadlift",
+    "name_sv": "Enarms sidomarklyft",
+    "instructions_sv": [
+      "Ställ dig bredvid en skivstång, mitt för den.",
+      "Böj knäna och greppa den som en portfölj.",
+      "Andas ut och res dig med benkraft.",
+      "Andas in och sänk långsamt med böjda knän.",
+      "Upprepa och byt sida."
+    ],
+    "warning_sv": "Använd handledsstöd vid tunga vikter."
+  },
+  "One-Arm_Side_Laterals": {
+    "name_en": "One-Arm Side Laterals",
+    "name_sv": "Enarms sidolyft",
+    "instructions_sv": [
+      "Håll i något stadigt med fria handen och luta dig mot sidan med hanteln.",
+      "Andas ut och lyft armen ut åt sidan till parallellt, lätt böjd, handen tippad framåt.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Sväng inte."
+  },
+  "One-Legged_Cable_Kickback": {
+    "name_en": "One-Legged Cable Kickback",
+    "name_sv": "Enbens kickback i kabel",
+    "instructions_sv": [
+      "Fäst en ankelmanschett i en låg trissa, stå vänd mot maskinen och håll i den.",
+      "Ha lätt böjda knän och spänd mage.",
+      "Andas ut och för benet bakåt så högt det går bekvämt.",
+      "Spänn sätet en sekund.",
+      "För långsamt tillbaka.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "One_Arm_Against_Wall": {
+    "name_en": "One Arm Against Wall",
+    "name_sv": "Enarms latsstretch mot vägg",
+    "instructions_sv": [
+      "Ställ en böjd arm mot en vägg eller dörrkarm.",
+      "Luta dig långsamt mot armen tills det sträcker i latsen."
+    ]
+  },
+  "One_Arm_Chin-Up": {
+    "name_en": "One Arm Chin-Up",
+    "name_sv": "Enarms chins",
+    "instructions_sv": [
+      "Häng en handduk över räckstången.",
+      "Greppa stången med ena handen, handflatan mot dig, och handduken med andra.",
+      "Luta överkroppen lätt bakåt med bröstet fram.",
+      "Andas ut och dra dig upp.",
+      "Håll en sekund.",
+      "Sänk till raka armar.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One_Arm_Dumbbell_Bench_Press": {
+    "name_en": "One Arm Dumbbell Bench Press",
+    "name_sv": "Enarms hantelpress",
+    "instructions_sv": [
+      "Ligg på en plan bänk och för upp hanteln med hjälp av låret.",
+      "Håll den vid axelbredd med handflatan framåt.",
+      "Andas in och sänk långsamt.",
+      "Andas ut och pressa upp.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Stötta med fria handen om balansen kräver det."
+  },
+  "One_Arm_Dumbbell_Preacher_Curl": {
+    "name_en": "One Arm Dumbbell Preacher Curl",
+    "name_sv": "Enarms preacher curl med hantel",
+    "instructions_sv": [
+      "Lägg överarmen på en preacherbänk med hanteln i axelhöjd.",
+      "Andas in och sänk till rak arm.",
+      "Andas ut och curla upp med lillfingret högre än tummen.",
+      "Krama åt en sekund.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One_Arm_Floor_Press": {
+    "name_en": "One Arm Floor Press",
+    "name_sv": "Enarms golvpress med skivstång",
+    "instructions_sv": [
+      "Ligg på golvet med böjda knän och låt en partner räcka dig stången i ena handen.",
+      "Håll den på nästan rak arm med neutralt grepp.",
+      "Andas in och sänk tills armbågen nuddar golvet.",
+      "Andas ut och pressa upp.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One_Arm_Lat_Pulldown": {
+    "name_en": "One Arm Lat Pulldown",
+    "name_sv": "Enarms latsdrag",
+    "instructions_sv": [
+      "Välj vikt, justera knädynan och greppa handtaget med överhandsgrepp.",
+      "Dra ner med armbågen mot sidan.",
+      "Gör en paus.",
+      "Släpp upp långsamt utan att vila vikten.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One_Arm_Pronated_Dumbbell_Triceps_Extension": {
+    "name_en": "One Arm Pronated Dumbbell Triceps Extension",
+    "name_sv": "Enarms tricepsextension med hantel, pronerat",
+    "instructions_sv": [
+      "Ligg på en bänk med hanteln på rak arm, handflatan mot fötterna.",
+      "Stötta överarmen med andra handen.",
+      "Andas in och sänk långsamt.",
+      "Andas ut och sträck armen.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "One_Arm_Supinated_Dumbbell_Triceps_Extension": {
+    "name_en": "One Arm Supinated Dumbbell Triceps Extension",
+    "name_sv": "Enarms tricepsextension med hantel, supinerat",
+    "instructions_sv": [
+      "Ligg på en bänk med hanteln på rak arm, handflatan mot ansiktet.",
+      "Stötta överarmen med andra handen.",
+      "Andas in och sänk långsamt.",
+      "Andas ut och sträck armen.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Sänk försiktigt."
+  },
+  "One_Half_Locust": {
+    "name_en": "One Half Locust",
+    "name_sv": "Halva gräshoppan",
+    "instructions_sv": [
+      "Ligg på mage med vänster hand under vänster höftben.",
+      "Böj höger knä och håll foten med höger hand.",
+      "Lyft foten och axlarna samtidigt.",
+      "Byt sida."
+    ],
+    "warning_sv": "Går det bra för ryggen kan du köra båda sidor samtidigt."
+  },
+  "One_Handed_Hang": {
+    "name_en": "One Handed Hang",
+    "name_sv": "Enarms häng",
+    "instructions_sv": [
+      "Greppa en räckstång med en hand i överhandsgrepp, med fötterna på golvet eller en pall.",
+      "Låt det mesta av vikten hänga i handen.",
+      "Håll 10–20 sekunder och byt hand."
+    ]
+  },
+  "One_Knee_To_Chest": {
+    "name_en": "One Knee To Chest",
+    "name_sv": "Ett knä mot bröstet",
+    "instructions_sv": [
+      "Ligg på rygg med ena benet rakt.",
+      "Dra andra knät mot bröstet med händerna under knäleden.",
+      "Dra försiktigt mot näsan.",
+      "Byt sida."
+    ]
+  },
+  "One_Leg_Barbell_Squat": {
+    "name_en": "One Leg Barbell Squat",
+    "name_sv": "Enbens knäböj med skivstång",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen och stå framför en bänk med ryggen mot den.",
+      "Lägg bakre fotens tå på bänken.",
+      "Håll blicken framåt, ryggen rak och bröstet ut.",
+      "Andas in och sänk tills främre låret är parallellt.",
+      "Andas ut och res dig.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Open_Palm_Kettlebell_Clean": {
+    "name_en": "Open Palm Kettlebell Clean",
+    "name_sv": "Frivändning till öppna händer med kettlebell",
+    "instructions_sv": [
+      "Ha en kettlebell mellan fötterna.",
+      "Frivänd med kraft från ben och höft mot axlarna.",
+      "Släpp på vägen upp och låt klotet landa i handflatorna.",
+      "Släpp den framåt och fånga handtaget med båda händerna.",
+      "Sänk och upprepa."
+    ]
   }
 }
