@@ -8463,5 +8463,388 @@
       "Böj båda knäna, lyft bakre hälen och pressa fram höger höft.",
       "Håll kvar och byt sida."
     ]
+  },
+  "Standing_Inner-Biceps_Curl": {
+    "name_en": "Standing Inner-Biceps Curl",
+    "name_sv": "Stående curl utåt för inre biceps",
+    "instructions_sv": [
+      "Stå axelbrett med hantlarna på raka armar, handflatorna mot varandra.",
+      "Andas ut och curla upp och utåt, vrid så att handflatorna hamnar uppåt.",
+      "Håll en sekund.",
+      "Andas in, sänk och vrid tillbaka.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Standing_Lateral_Stretch": {
+    "name_en": "Standing Lateral Stretch",
+    "name_sv": "Stående sidostretch",
+    "instructions_sv": [
+      "Stå lite bredare än höftbrett med lätt böjda knän.",
+      "Sätt höger hand på höften och vänster bakom huvudet.",
+      "Luta överkroppen åt höger.",
+      "Byt sida."
+    ],
+    "warning_sv": "Ha vikten jämnt på båda benen."
+  },
+  "Standing_Leg_Curl": {
+    "name_en": "Standing Leg Curl",
+    "name_sv": "Stående lårcurl",
+    "instructions_sv": [
+      "Luta överkroppen 30–45 grader framåt i maskinen med dynan bakom höger underben.",
+      "Håll i handtagen med benet utsträckt.",
+      "Andas ut och böj benet så långt du kan utan att lyfta låret.",
+      "Håll en sekund.",
+      "Andas in och återgå.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Standing_Long_Jump": {
+    "name_en": "Standing Long Jump",
+    "name_sv": "Stående längdhopp",
+    "instructions_sv": [
+      "Stå axelbrett i halv knäböj, helst vid sand eller mjukt underlag.",
+      "Sving armarna och hoppa så långt fram du kan.",
+      "Landa med fötterna långt fram.",
+      "Mät hoppet och följ resultaten."
+    ]
+  },
+  "Standing_Low-Pulley_Deltoid_Raise": {
+    "name_en": "Standing Low-Pulley Deltoid Raise",
+    "name_sv": "Stående deltalyft i låg trissa",
+    "instructions_sv": [
+      "Stå med höger sida mot trissan och greppa handtaget med vänster hand framför kroppen.",
+      "Håll dig i maskinen med höger.",
+      "Andas ut och dra armen utåt upp till axelhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Standing_Low-Pulley_One-Arm_Triceps_Extension": {
+    "name_en": "Standing Low-Pulley One-Arm Triceps Extension",
+    "name_sv": "Stående enarms tricepsextension i låg trissa",
+    "instructions_sv": [
+      "Vänd dig från trissan och lyft handtaget över huvudet, överarmen lodrätt.",
+      "Stöd armbågen med andra handen.",
+      "Andas in och sänk bakom huvudet.",
+      "Andas ut och sträck upp.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara underarmen ska röra sig."
+  },
+  "Standing_Olympic_Plate_Hand_Squeeze": {
+    "name_en": "Standing Olympic Plate Hand Squeeze",
+    "name_sv": "Handkläm med viktskivor",
+    "instructions_sv": [
+      "Stå axelbrett och håll en viktskiva i varje hand i kanten, handflatorna inåt.",
+      "Andas in och öppna fingrarna nästan helt utan att tappa.",
+      "Andas ut och knip ihop.",
+      "Upprepa."
+    ]
+  },
+  "Standing_One-Arm_Cable_Curl": {
+    "name_en": "Standing One-Arm Cable Curl",
+    "name_sv": "Stående enarms kabelcurl",
+    "instructions_sv": [
+      "Stå en bit från den låga trissan med handflatan framåt och andra handen i midjan.",
+      "Andas ut och curla upp med stilla överarm.",
+      "Håll och spänn biceps.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara underarmen ska röra sig."
+  },
+  "Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench": {
+    "name_en": "Standing One-Arm Dumbbell Curl Over Incline Bench",
+    "name_sv": "Stående enarms hantelcurl över lutande bänk",
+    "instructions_sv": [
+      "Stå bakom en lutande bänk med armen vilande mot ryggstödet, handflatan uppåt.",
+      "Tryck bröstet mot bänken och stå brett.",
+      "Andas ut och curla upp.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Standing_One-Arm_Dumbbell_Triceps_Extension": {
+    "name_en": "Standing One-Arm Dumbbell Triceps Extension",
+    "name_sv": "Stående enarms tricepsextension med hantel",
+    "instructions_sv": [
+      "Sträck hanteln över huvudet med lillfingret mot taket och handflatan framåt.",
+      "Håll överarmen nära huvudet, andas in och sänk bakom huvudet.",
+      "Andas ut och sträck upp.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara underarmen ska röra sig."
+  },
+  "Standing_Overhead_Barbell_Triceps_Extension": {
+    "name_en": "Standing Overhead Barbell Triceps Extension",
+    "name_sv": "Stående tricepsextension över huvudet med skivstång",
+    "instructions_sv": [
+      "Lyft stången eller EZ-stången till raka armar, greppet smalare än axelbrett.",
+      "Håll armbågarna in, andas in och sänk bakom huvudet.",
+      "Andas ut och sträck upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Standing_Palm-In_One-Arm_Dumbbell_Press": {
+    "name_en": "Standing Palm-In One-Arm Dumbbell Press",
+    "name_sv": "Stående enarms hantelpress med neutralt grepp",
+    "instructions_sv": [
+      "Håll i en lutande bänk för balans och hanteln i andra handen, handflatan inåt.",
+      "Börja med armen sträckt uppåt.",
+      "Andas in och sänk till 90 grader.",
+      "Gör en paus.",
+      "Andas ut och pressa upp.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Standing_Palms-In_Dumbbell_Press": {
+    "name_en": "Standing Palms-In Dumbbell Press",
+    "name_sv": "Stående hantelpress med neutralt grepp",
+    "instructions_sv": [
+      "Stå axelbrett med armbågarna i 90 grader och handflatorna mot varandra.",
+      "Pressa upp till raka armar.",
+      "Andas in och sänk till 90 grader.",
+      "Upprepa."
+    ]
+  },
+  "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl": {
+    "name_en": "Standing Palms-Up Barbell Behind The Back Wrist Curl",
+    "name_sv": "Handledscurl bakom ryggen med skivstång",
+    "instructions_sv": [
+      "Stå axelbrett och håll stången bakom sätet med handflatorna bakåt.",
+      "Andas ut och böj handlederna så att stången lyfts.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa och ställ ned med böjda knän."
+    ],
+    "warning_sv": "Bara handlederna ska röra sig."
+  },
+  "Standing_Pelvic_Tilt": {
+    "name_en": "Standing Pelvic Tilt",
+    "name_sv": "Stående bäckentippning",
+    "instructions_sv": [
+      "Stå höftbrett med mjuka knän.",
+      "Vicka bäckenet fram och bak några gånger.",
+      "Håll sedan svanskotan framskjuten för stretch."
+    ]
+  },
+  "Standing_Rope_Crunch": {
+    "name_en": "Standing Rope Crunch",
+    "name_sv": "Stående crunch med rep",
+    "instructions_sv": [
+      "Stå med ryggen mot en hög trissa och håll repet över axlarna mot övre bröstet.",
+      "Rulla ihop ryggen så långt du kan.",
+      "Håll en kort stund.",
+      "Återgå."
+    ]
+  },
+  "Standing_Soleus_And_Achilles_Stretch": {
+    "name_en": "Standing Soleus And Achilles Stretch",
+    "name_sv": "Stående stretch för soleus och hälsena",
+    "instructions_sv": [
+      "Stå höftbrett med ena foten lite framför.",
+      "Böj båda knäna med bakre hälen i golvet.",
+      "Håll kvar och byt sida."
+    ]
+  },
+  "Standing_Toe_Touches": {
+    "name_en": "Standing Toe Touches",
+    "name_sv": "Stående tåtouch",
+    "instructions_sv": [
+      "Stå med utrymme framför och bakom dig.",
+      "Fäll framåt med raka ben och låt överkroppen och armarna hänga avslappnat.",
+      "Håll 10–20 sekunder."
+    ]
+  },
+  "Standing_Towel_Triceps_Extension": {
+    "name_en": "Standing Towel Triceps Extension",
+    "name_sv": "Stående tricepsextension med handduk",
+    "instructions_sv": [
+      "Håll ena änden av en handduk över huvudet med båda händerna och raka armar.",
+      "Låt en partner hålla i andra änden och göra motstånd.",
+      "Andas in och sänk bakom huvudet.",
+      "Andas ut och sträck upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Standing_Two-Arm_Overhead_Throw": {
+    "name_en": "Standing Two-Arm Overhead Throw",
+    "name_sv": "Stående överhandskast med två händer",
+    "instructions_sv": [
+      "Stå axelbrett med en medicinboll.",
+      "För den långt bakom huvudet med lätt böjda knän och bakåtlutad kropp.",
+      "Kasta explosivt framåt med hela kroppen.",
+      "Kasta till en partner eller vägg och fånga."
+    ]
+  },
+  "Star_Jump": {
+    "name_en": "Star Jump",
+    "name_sv": "Stjärnhopp",
+    "instructions_sv": [
+      "Stå axelbrett med armarna nära kroppen.",
+      "Gå ner i halv knäböj.",
+      "Explodera upp och slå ut armar och ben.",
+      "Dra ihop och landa mjukt."
+    ]
+  },
+  "Step-up_with_Knee_Raise": {
+    "name_en": "Step-up with Knee Raise",
+    "name_sv": "Step-up med knälyft",
+    "instructions_sv": [
+      "Stå vänd mot en låda eller bänk.",
+      "Sätt upp vänster fot.",
+      "Res dig på lådan och lyft höger knä så högt du kan.",
+      "Kliv ned.",
+      "Upprepa med andra benet."
+    ]
+  },
+  "Step_Mill": {
+    "name_en": "Step Mill",
+    "name_sv": "Stepmill",
+    "instructions_sv": [
+      "Kliv upp och välj manuellt läge eller ett program.",
+      "Gå i trappan i jämn takt.",
+      "Håll i handtagen."
+    ],
+    "warning_sv": "Var försiktig så att du inte snubblar eller faller."
+  },
+  "Stiff-Legged_Barbell_Deadlift": {
+    "name_en": "Stiff-Legged Barbell Deadlift",
+    "name_sv": "Raka marklyft med skivstång",
+    "instructions_sv": [
+      "Stå axelbrett eller smalare och håll stången med överhandsgrepp, knäna lätt böjda.",
+      "Andas in och fäll i höften med rak rygg tills stången är vid fötterna och baksida lår stretchar.",
+      "Andas ut och res dig.",
+      "Upprepa."
+    ]
+  },
+  "Stiff-Legged_Dumbbell_Deadlift": {
+    "name_en": "Stiff-Legged Dumbbell Deadlift",
+    "name_sv": "Raka marklyft med hantlar",
+    "instructions_sv": [
+      "Stå axelbrett eller smalare med hantlarna längs sidorna och lätt böjda knän.",
+      "Andas ut och fäll med rak rygg tills hantlarna är vid fötterna och baksida lår stretchar.",
+      "Andas in och res dig.",
+      "Upprepa."
+    ]
+  },
+  "Stiff_Leg_Barbell_Good_Morning": {
+    "name_en": "Stiff Leg Barbell Good Morning",
+    "name_sv": "Good morning med raka ben",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen och lyft ur ställningen.",
+      "Stå axelbrett med rak rygg.",
+      "Andas in och fäll i höften tills överkroppen är parallell med golvet.",
+      "Andas ut och res dig.",
+      "Upprepa."
+    ]
+  },
+  "Stomach_Vacuum": {
+    "name_en": "Stomach Vacuum",
+    "name_sv": "Magvakuum",
+    "instructions_sv": [
+      "Stå axelbrett med händerna på höfterna.",
+      "Andas in så djupt du kan.",
+      "Andas ut helt och dra in magen så långt du kan.",
+      "Håll cirka 20 sekunder och andas lugnt.",
+      "Släpp.",
+      "Öka gärna till 40–60 sekunder."
+    ]
+  },
+  "Straight-Arm_Dumbbell_Pullover": {
+    "name_en": "Straight-Arm Dumbbell Pullover",
+    "name_sv": "Pullover med raka armar",
+    "instructions_sv": [
+      "Ställ hanteln på bänken och lägg dig tvärs över den med bara axlarna på, fötterna i golvet.",
+      "Håll hanteln rakt över bröstet med båda händerna.",
+      "Andas in och sänk i en båge bakom huvudet tills bröstet stretchar.",
+      "Andas ut och för tillbaka.",
+      "Upprepa."
+    ],
+    "warning_sv": "Se till att hanteln sitter ihop ordentligt. Lösa vikter kan falla i ansiktet."
+  },
+  "Straight-Arm_Pulldown": {
+    "name_en": "Straight-Arm Pulldown",
+    "name_sv": "Raka armdrag",
+    "instructions_sv": [
+      "Greppa den breda stången i övre trissan bredare än axelbrett.",
+      "Backa, fäll cirka 30 grader framåt med lätt böjda armbågar och spänn latsen.",
+      "Andas ut och dra raka armar ned till låren.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Straight_Bar_Bench_Mid_Rows": {
+    "name_en": "Straight Bar Bench Mid Rows",
+    "name_sv": "Rodd stående på bänk",
+    "instructions_sv": [
+      "Lägg stången på änden av en bänk, stå på bänken bakom den och greppa med överhandsgrepp.",
+      "Skjut höften bak med bröstet upp.",
+      "Dra stången mot överkroppen.",
+      "Gör en paus.",
+      "Sänk långsamt hela vägen."
+    ],
+    "warning_sv": "Ryck inte."
+  },
+  "Straight_Raises_on_Incline_Bench": {
+    "name_en": "Straight Raises on Incline Bench",
+    "name_sv": "Frontlyft på lutande bänk",
+    "instructions_sv": [
+      "Ligg på mage på en lutande bänk med stången på golvet bakom huvudändan.",
+      "Ta upp den med överhandsgrepp och låt den hänga rakt ned.",
+      "Lyft framåt förbi huvudet med raka armar.",
+      "Sänk tillbaka."
+    ]
+  },
+  "Stride_Jump_Crossover": {
+    "name_en": "Stride Jump Crossover",
+    "name_sv": "Utfallshopp över låda",
+    "instructions_sv": [
+      "Stå bredvid lådan med innerfoten på den.",
+      "Sving armarna och tryck upp så högt du kan med motsatt knä uppåt.",
+      "Landa på andra sidan lådan med andra foten på den.",
+      "Upprepa tillbaka."
+    ]
+  },
+  "Sumo_Deadlift": {
+    "name_en": "Sumo Deadlift",
+    "name_sv": "Sumomarklyft",
+    "instructions_sv": [
+      "Stå mycket brett med stången över mitten av fötterna.",
+      "Greppa rakt under axlarna, innanför benen.",
+      "Andas in och sänk höften med bröstet uppe.",
+      "Tryck ifrån och sträck höft och knän.",
+      "Efter knäna lutar du dig bak och för fram höften.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Sumo_Deadlift_with_Bands": {
+    "name_en": "Sumo Deadlift with Bands",
+    "name_sv": "Sumomarklyft med gummiband",
+    "instructions_sv": [
+      "Trä banden över stången och kliv i dem så att de ligger under bakre delen av foten.",
+      "Stå mycket brett och greppa rakt under axlarna.",
+      "Andas in och sänk höften med bröstet uppe.",
+      "Tryck ifrån och sträck höft och knän.",
+      "Efter knäna för du fram höften.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Sumo_Deadlift_with_Chains": {
+    "name_en": "Sumo Deadlift with Chains",
+    "name_sv": "Sumomarklyft med kedjor",
+    "instructions_sv": [
+      "Häng kedjor på stångens ändar eller mitt över stången, borta från skivorna.",
+      "Stå mycket brett och greppa rakt under axlarna.",
+      "Andas in och sänk höften med bröstet uppe.",
+      "Tryck ifrån och sträck höft och knän.",
+      "Efter knäna för du fram höften.",
+      "Sänk kontrollerat."
+    ]
   }
 }
