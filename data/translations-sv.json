@@ -2007,5 +2007,409 @@
       "Andas ut och pressa upp med triceps.",
       "Upprepa."
     ]
+  },
+  "Close-Grip_EZ_Bar_Curl": {
+    "name_en": "Close-Grip EZ Bar Curl",
+    "name_sv": "Smal EZ-stångscurl",
+    "instructions_sv": [
+      "Stå rak och håll EZ-stången i det inre greppet med armbågarna nära kroppen.",
+      "Håll överarmarna stilla, andas ut och curla upp till axelhöjd.",
+      "Håll en sekund och krama åt biceps.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Close-Grip_Front_Lat_Pulldown": {
+    "name_en": "Close-Grip Front Lat Pulldown",
+    "name_sv": "Latsdrag med smalt grepp",
+    "instructions_sv": [
+      "Sitt i latsdragsmaskinen, ställ in knädynan och greppa stången smalare än axelbrett med handflatorna framåt.",
+      "Luta överkroppen cirka 30 grader bakåt med bröstet fram.",
+      "Andas ut och dra stången till övre bröstet.",
+      "Håll en sekund och dra ihop skulderbladen.",
+      "Andas in och släpp upp till raka armar.",
+      "Upprepa."
+    ],
+    "warning_sv": "Dra med ryggen, inte med underarmarna."
+  },
+  "Close-Grip_Push-Up_off_of_a_Dumbbell": {
+    "name_en": "Close-Grip Push-Up off of a Dumbbell",
+    "name_sv": "Smal armhävning på hantel",
+    "instructions_sv": [
+      "Lägg händerna på en stående hantel och stå på tårna med rak kropp.",
+      "Andas in och sänk dig med armbågarna nära kroppen.",
+      "Andas ut och pressa upp.",
+      "Gör en paus och upprepa."
+    ],
+    "warning_sv": "Låt inte höften hänga eller skjuta upp."
+  },
+  "Close-Grip_Standing_Barbell_Curl": {
+    "name_en": "Close-Grip Standing Barbell Curl",
+    "name_sv": "Skivstångscurl med smalt grepp",
+    "instructions_sv": [
+      "Håll stången med handflatorna uppåt och några centimeter mellan händerna.",
+      "Stå rak med armbågarna nära kroppen.",
+      "Andas ut och curla upp tills underarmarna möter biceps.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte och böj inte ryggen."
+  },
+  "Cocoons": {
+    "name_en": "Cocoons",
+    "name_sv": "Cocoons",
+    "instructions_sv": [
+      "Ligg på rygg med raka ben och armarna bakom huvudet.",
+      "Dra knäna mot bröstet så att höften lyfter.",
+      "För samtidigt armarna framåt och cruncha upp.",
+      "Gör en kort paus och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Conans_Wheel": {
+    "name_en": "Conan's Wheel",
+    "name_sv": "Conans hjul",
+    "instructions_sv": [
+      "Håll redskapets ände i armvecken och greppa om din handled.",
+      "Lyft vikten från marken.",
+      "Gå i cirkel med korta, snabba steg, upprätt kropp och blicken uppåt.",
+      "Gör ett eller flera hela varv."
+    ],
+    "warning_sv": "Håll inte andan."
+  },
+  "Concentration_Curls": {
+    "name_en": "Concentration Curls",
+    "name_sv": "Koncentrationscurl",
+    "instructions_sv": [
+      "Sitt på en bänk med benen isär och en hantel i höger hand, överarmen mot insidan av höger lår.",
+      "Börja med rak arm och handflatan framåt.",
+      "Andas ut och curla upp med lillfingret högre än tummen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Gör alla repetitioner och byt arm."
+    ],
+    "warning_sv": "Sväng inte."
+  },
+  "Cross-Body_Crunch": {
+    "name_en": "Cross-Body Crunch",
+    "name_sv": "Korsvis crunch",
+    "instructions_sv": [
+      "Ligg på rygg med böjda knän och händerna löst bakom huvudet.",
+      "Andas ut och för höger axel mot vänster knä, som samtidigt dras in.",
+      "Andas in och sänk.",
+      "Byt sida och fortsätt växla."
+    ],
+    "warning_sv": "Spänn magen, flytta inte bara armbågen."
+  },
+  "Cross_Body_Hammer_Curl": {
+    "name_en": "Cross Body Hammer Curl",
+    "name_sv": "Hammercurl tvärs över kroppen",
+    "instructions_sv": [
+      "Stå rak med en hantel i varje hand, handflatorna mot kroppen.",
+      "Andas ut och curla höger hantel mot vänster axel utan att vrida armen.",
+      "Håll en sekund.",
+      "Andas in och sänk samma väg.",
+      "Byt arm och upprepa."
+    ]
+  },
+  "Cross_Over_-_With_Bands": {
+    "name_en": "Cross Over - With Bands",
+    "name_sv": "Cable crossover med gummiband",
+    "instructions_sv": [
+      "Fäst bandet runt en stolpe, stå vänd från den och ta ett steg fram.",
+      "Håll armarna rakt ut åt sidorna med lätt böjda armbågar och handflatorna framåt.",
+      "Andas ut och för ihop armarna framför bröstet.",
+      "Håll en sekund.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Crossover_Reverse_Lunge": {
+    "name_en": "Crossover Reverse Lunge",
+    "name_sv": "Bakåtutfall med rotation",
+    "instructions_sv": [
+      "Stå axelbrett.",
+      "Ta ett steg bakåt i utfall och rotera överkroppen över det främre benet.",
+      "Gör en kort paus och återgå.",
+      "Byt sida och fortsätt växla."
+    ]
+  },
+  "Crucifix": {
+    "name_en": "Crucifix",
+    "name_sv": "Krucifixet",
+    "instructions_sv": [
+      "Stå upp med ett redskap i varje hand, till exempel yxor, släggor eller hantlar.",
+      "Lyft armarna rakt ut åt sidorna, parallellt med marken.",
+      "Håll så länge du kan.",
+      "Välj en vikt som gör att du orkar 30–60 sekunder."
+    ]
+  },
+  "Crunch_-_Hands_Overhead": {
+    "name_en": "Crunch - Hands Overhead",
+    "name_sv": "Crunch med armarna över huvudet",
+    "instructions_sv": [
+      "Ligg på rygg med böjda knän och armarna sträckta över huvudet, händerna i kors.",
+      "Andas ut och rulla upp tills skulderbladen lyfter.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armarna i linje med huvudet, för dem inte framåt."
+  },
+  "Crunch_-_Legs_On_Exercise_Ball": {
+    "name_en": "Crunch - Legs On Exercise Ball",
+    "name_sv": "Crunch med benen på pilatesboll",
+    "instructions_sv": [
+      "Ligg på rygg med fötterna på bollen och knäna i 90 grader.",
+      "Håll händerna lätt vid huvudet och pressa ländryggen i golvet.",
+      "Andas ut och rulla upp axlarna cirka 10 cm.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäpp inte händerna bakom nacken."
+  },
+  "Crunches": {
+    "name_en": "Crunches",
+    "name_sv": "Crunches",
+    "instructions_sv": [
+      "Ligg på rygg med fötterna i golvet eller på en bänk.",
+      "Håll händerna lätt vid huvudet och pressa ländryggen i golvet.",
+      "Andas ut och rulla upp axlarna cirka 10 cm.",
+      "Spänn magen en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäpp inte händerna bakom nacken och ta inte fart."
+  },
+  "Cuban_Press": {
+    "name_en": "Cuban Press",
+    "name_sv": "Kubansk press",
+    "instructions_sv": [
+      "Stå med en hantel i varje hand, överarmarna ut åt sidorna parallellt med golvet och underarmarna hängande.",
+      "Rotera i axlarna tills underarmarna pekar rakt upp.",
+      "Pressa upp till raka armar.",
+      "Andas in och gå tillbaka samma väg.",
+      "Upprepa."
+    ]
+  },
+  "Dancers_Stretch": {
+    "name_en": "Dancer's Stretch",
+    "name_sv": "Dansarstretch",
+    "instructions_sv": [
+      "Sitt på golvet med vänster ben rakt och höger ben böjt över det.",
+      "Lägg vänster arm mot höger ben och höger hand i golvet.",
+      "Vrid överkroppen åt höger.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Dead_Bug": {
+    "name_en": "Dead Bug",
+    "name_sv": "Dead bug",
+    "instructions_sv": [
+      "Ligg på rygg med armarna mot taket och höfter och knän i 90 grader.",
+      "Andas ut kraftigt, pressa ländryggen i golvet och spänn sätet.",
+      "Sträck ut ett ben till strax ovanför golvet.",
+      "För tillbaka.",
+      "Byt ben och fortsätt växla."
+    ],
+    "warning_sv": "Låt inte ländryggen svanka."
+  },
+  "Deadlift_with_Bands": {
+    "name_en": "Deadlift with Bands",
+    "name_sv": "Marklyft med gummiband",
+    "instructions_sv": [
+      "Kliv i korta band som ligger över stången, eller förankra långa band i tunga hantlar eller en ställning.",
+      "Greppa, andas in och sänk höften tills skenbenen nuddar stången.",
+      "Håll bröstet uppe och ryggen svankad och tryck ifrån med hälarna.",
+      "Efter knäna drar du ihop skulderbladen och för fram höften.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Deadlift_with_Chains": {
+    "name_en": "Deadlift with Chains",
+    "name_sv": "Marklyft med kedjor",
+    "instructions_sv": [
+      "Fäst kedjor på stångens ändar eller häng dem över stången.",
+      "Stå höftbrett med stången över fötterna och greppa axelbrett.",
+      "Andas in och sänk höften tills skenbenen nuddar stången.",
+      "Tryck ifrån med hälarna med bröstet uppe.",
+      "Efter knäna drar du ihop skulderbladen och för fram höften.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Decline_Barbell_Bench_Press": {
+    "name_en": "Decline Barbell Bench Press",
+    "name_sv": "Bänkpress på nedåtlutande bänk",
+    "instructions_sv": [
+      "Fäst benen och lägg dig på bänken.",
+      "Greppa medelbrett och håll stången rakt upp.",
+      "Andas in och sänk långsamt till nedre bröstet.",
+      "Håll en sekund.",
+      "Andas ut och pressa upp.",
+      "Upprepa och lägg tillbaka stången."
+    ],
+    "warning_sv": "Ta gärna hjälp med att lyfta av stången, för axlarnas skull."
+  },
+  "Decline_Close-Grip_Bench_To_Skull_Crusher": {
+    "name_en": "Decline Close-Grip Bench To Skull Crusher",
+    "name_sv": "Smal bänkpress till skull crusher, nedåtlutad",
+    "instructions_sv": [
+      "Fäst benen på en nedåtlutande bänk och håll stången smalt med raka armar.",
+      "Sänk till nedre bröstet och pressa upp.",
+      "Andas in och sänk sedan stången mot pannan med stilla överarmar.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Ta gärna hjälp med att lyfta av stången, för axlarnas skull."
+  },
+  "Decline_Crunch": {
+    "name_en": "Decline Crunch",
+    "name_sv": "Crunch på nedåtlutande bänk",
+    "instructions_sv": [
+      "Fäst benen och lägg dig ner med händerna lätt vid huvudet.",
+      "Pressa ländryggen mot bänken.",
+      "Andas ut och rulla upp axlarna cirka 10 cm.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Knäpp inte händerna bakom nacken och ta inte fart."
+  },
+  "Decline_Dumbbell_Bench_Press": {
+    "name_en": "Decline Dumbbell Bench Press",
+    "name_sv": "Hantelpress på nedåtlutande bänk",
+    "instructions_sv": [
+      "Fäst benen och lägg dig ner med hantlarna på låren.",
+      "Håll dem axelbrett framför dig med handflatorna framåt.",
+      "Andas in och sänk långsamt mot bröstets sidor.",
+      "Andas ut och pressa upp.",
+      "Håll en sekund och upprepa."
+    ],
+    "warning_sv": "Håll underarmarna lodrätt."
+  },
+  "Decline_Dumbbell_Flyes": {
+    "name_en": "Decline Dumbbell Flyes",
+    "name_sv": "Hantelflyes på nedåtlutande bänk",
+    "instructions_sv": [
+      "Fäst benen och lägg dig ner med hantlarna rakt upp, handflatorna mot varandra.",
+      "Andas in och för armarna ut i en vid båge tills det sträcker i bröstet.",
+      "Andas ut och för ihop dem samma väg.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armbågarna lätt böjda för att skona bicepssenan."
+  },
+  "Decline_Dumbbell_Triceps_Extension": {
+    "name_en": "Decline Dumbbell Triceps Extension",
+    "name_sv": "Tricepsextension med hantlar, nedåtlutad",
+    "instructions_sv": [
+      "Fäst benen på en nedåtlutande bänk och håll hantlarna rakt upp, handflatorna mot varandra.",
+      "Andas in och böj armbågarna tills tummarna är vid öronen.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och armbågarna inåt."
+  },
+  "Decline_EZ_Bar_Triceps_Extension": {
+    "name_en": "Decline EZ Bar Triceps Extension",
+    "name_sv": "Tricepsextension med EZ-stång, nedåtlutad",
+    "instructions_sv": [
+      "Fäst benen på en nedåtlutande bänk och håll EZ-stången smalt med raka armar.",
+      "Andas in och sänk stången tills den lätt nuddar pannan.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla. Ta gärna hjälp med att lyfta av stången."
+  },
+  "Decline_Oblique_Crunch": {
+    "name_en": "Decline Oblique Crunch",
+    "name_sv": "Sned crunch på nedåtlutande bänk",
+    "instructions_sv": [
+      "Fäst benen och res överkroppen till cirka 40 grader.",
+      "Ha ena handen vid huvudet och den andra på låret.",
+      "Andas ut, cruncha och vrid tills höger armbåge når vänster knä.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Gör alla repetitioner och byt sida."
+    ]
+  },
+  "Decline_Push-Up": {
+    "name_en": "Decline Push-Up",
+    "name_sv": "Armhävning med fötterna högt",
+    "instructions_sv": [
+      "Sätt fötterna på en låda eller bänk och händerna brett i golvet.",
+      "Andas in och sänk tills bröstet nästan nuddar golvet.",
+      "Andas ut och pressa upp.",
+      "Gör en kort paus.",
+      "Upprepa."
+    ]
+  },
+  "Decline_Reverse_Crunch": {
+    "name_en": "Decline Reverse Crunch",
+    "name_sv": "Omvänd crunch på nedåtlutande bänk",
+    "instructions_sv": [
+      "Ligg på bänken och håll i toppen med båda händerna, benen parallella med golvet och lätt böjda.",
+      "Andas ut, för benen mot överkroppen och lyft höften tills knäna når bröstet.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Decline_Smith_Press": {
+    "name_en": "Decline Smith Press",
+    "name_sv": "Nedåtlutad press i smithmaskin",
+    "instructions_sv": [
+      "Ställ en nedåtlutande bänk under maskinen.",
+      "Greppa bredare än axelbrett och lossa stången.",
+      "Andas in och sänk tills den lätt nuddar bröstet.",
+      "Gör en kort paus.",
+      "Andas ut och pressa upp.",
+      "Upprepa och lås fast stången."
+    ]
+  },
+  "Deficit_Deadlift": {
+    "name_en": "Deficit Deadlift",
+    "name_sv": "Deficitmarklyft",
+    "instructions_sv": [
+      "Stå på en platta eller viktskivor, 3–8 cm höga, med stången över fötterna.",
+      "Greppa axelbrett, andas in och sänk höften tills skenbenen nuddar stången.",
+      "Tryck ifrån med hälarna med bröstet uppe.",
+      "Efter knäna drar du ihop skulderbladen och för fram höften.",
+      "Sänk kontrollerat."
+    ]
+  },
+  "Depth_Jump_Leap": {
+    "name_en": "Depth Jump Leap",
+    "name_sv": "Djuphopp till låda",
+    "instructions_sv": [
+      "Stå på en låda på 30–40 cm med en högre låda, 55–65 cm, en bit framför.",
+      "Kliv ner och landa på båda fötterna.",
+      "Studsa direkt upp på den höga lådan med hjälp av armarna.",
+      "Landa mjukt."
+    ]
+  },
+  "Dip_Machine": {
+    "name_en": "Dip Machine",
+    "name_sv": "Dipsmaskin",
+    "instructions_sv": [
+      "Sitt stadigt, välj vikt och greppa handtagen med armbågarna nära kroppen i 90 grader.",
+      "Andas ut och pressa ner.",
+      "Behåll en liten böj i armbågarna i botten.",
+      "Andas in och återgå långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Dips_-_Chest_Version": {
+    "name_en": "Dips - Chest Version",
+    "name_sv": "Dips för bröstet",
+    "instructions_sv": [
+      "Håll dig uppe på raka armar mellan två parallella stänger.",
+      "Andas in och sänk långsamt, lutad cirka 30 grader framåt med armbågarna lätt utåt.",
+      "Vänd när det sträcker i bröstet.",
+      "Andas ut, pressa upp och spänn bröstet en sekund.",
+      "Upprepa."
+    ]
   }
 }
