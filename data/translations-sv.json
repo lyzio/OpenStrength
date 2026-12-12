@@ -9,7 +9,8 @@
       "Andas in och sänk dig tills knävinkeln är strax under 90 grader.",
       "Tryck ifrån med hälarna och res dig, samtidigt som du andas ut.",
       "Upprepa."
-    ]
+    ],
+    "warning_sv": "Knäna ska inte gå förbi tårna."
   },
   "Barbell_Bench_Press_-_Medium_Grip": {
     "name_en": "Barbell Bench Press - Medium Grip",
@@ -32,7 +33,8 @@
       "Stå upprätt med bröstet fram och skulderbladen ihopdragna.",
       "Sänk stången kontrollerat till golvet med rak rygg.",
       "Upprepa."
-    ]
+    ],
+    "warning_sv": "Håll ryggen så rak du kan genom hela lyftet."
   },
   "Standing_Military_Press": {
     "name_en": "Standing Military Press",
@@ -60,7 +62,7 @@
   },
   "Pullups": {
     "name_en": "Pullups",
-    "name_sv": "Pullups",
+    "name_sv": "Chins",
     "instructions_sv": [
       "Greppa räckstången med handflatorna framåt, i valfri bredd.",
       "Häng med raka armar, skjut fram bröstet och svanka lätt.",
@@ -103,7 +105,8 @@
       "Andas in och sänk plattan till cirka 90 graders knävinkel.",
       "Andas ut och pressa upp, främst med hälarna.",
       "Upprepa och lås säkerhetsspärrarna när du är klar."
-    ]
+    ],
+    "warning_sv": "Lås inte knäna. Säkra spärrarna efteråt så att du inte får plattan över dig."
   },
   "Plank": {
     "name_en": "Plank",
