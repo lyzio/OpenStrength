@@ -4553,5 +4553,474 @@
       "Hoppa försiktigt ner på andra sidan.",
       "Fortsätt fram och tillbaka."
     ]
+  },
+  "Lateral_Cone_Hops": {
+    "name_en": "Lateral Cone Hops",
+    "name_sv": "Konhopp i sidled",
+    "instructions_sv": [
+      "Ställ koner i rad och stå vid änden med sidan mot dem.",
+      "Gör en snabb knäböjning och hoppa upp och i sidled över konen.",
+      "Dämpa landningen och studsa direkt vidare.",
+      "Fortsätt raden ut."
+    ]
+  },
+  "Lateral_Raise_-_With_Bands": {
+    "name_en": "Lateral Raise - With Bands",
+    "name_sv": "Sidolyft med gummiband",
+    "instructions_sv": [
+      "Stå på bandet och håll handtagen vid lårens sidor med lätt böjda armbågar.",
+      "Andas ut och lyft armarna åt sidorna till strax ovanför parallellt.",
+      "Tippa händerna lätt som när du häller vatten och håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Latissimus_Dorsi-SMR": {
+    "name_en": "Latissimus Dorsi-SMR",
+    "name_sv": "Foam rolling latsen",
+    "instructions_sv": [
+      "Ligg på golvet med en foam roller snett bakom under armhålan.",
+      "Håll armen bakåt och åt sidan och lägg vikten på latsen.",
+      "Håll 10–30 sekunder och byt sida."
+    ]
+  },
+  "Leg-Over_Floor_Press": {
+    "name_en": "Leg-Over Floor Press",
+    "name_sv": "Golvpress med benet över",
+    "instructions_sv": [
+      "Ligg på golvet med en kettlebell vid bröstet.",
+      "Lägg benet på arbetssidan över det andra och ha fria armen ut som stöd.",
+      "Pressa upp till rak arm.",
+      "Sänk tills armbågen nuddar golvet.",
+      "Upprepa."
+    ]
+  },
+  "Leg-Up_Hamstring_Stretch": {
+    "name_en": "Leg-Up Hamstring Stretch",
+    "name_sv": "Baksida lår-stretch liggande",
+    "instructions_sv": [
+      "Ligg på rygg med ena knät böjt och foten i golvet.",
+      "Lyft andra benet med fotsulan mot taket så gott du kan.",
+      "Sträck benet så mycket som möjligt och dra det mot näsan.",
+      "Byt ben."
+    ]
+  },
+  "Leg_Extensions": {
+    "name_en": "Leg Extensions",
+    "name_sv": "Benspark (leg extension)",
+    "instructions_sv": [
+      "Sitt i maskinen med vristerna under dynan, knäna i 90 grader och händerna om handtagen.",
+      "Andas ut och sträck benen.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sänk inte förbi 90 grader, det belastar knäna."
+  },
+  "Leg_Lift": {
+    "name_en": "Leg Lift",
+    "name_sv": "Stående bencurl utan maskin",
+    "instructions_sv": [
+      "Stå axelbrett och håll i något stadigt.",
+      "Andas ut och böj ena benet bakåt, gärna med ankelvikt.",
+      "Andas in och sänk långsamt.",
+      "Upprepa och byt ben."
+    ]
+  },
+  "Leg_Pull-In": {
+    "name_en": "Leg Pull-In",
+    "name_sv": "Liggande knäindrag",
+    "instructions_sv": [
+      "Ligg på en matta med raka ben och händerna vid sidorna eller under sätet.",
+      "Andas ut och dra knäna mot bröstet med underbenen parallella med golvet.",
+      "Håll en sekund och spänn magen.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Chest_Press": {
+    "name_en": "Leverage Chest Press",
+    "name_sv": "Bröstpress i hävarmsmaskin",
+    "instructions_sv": [
+      "Lasta vikten och ställ in sätet så att handtagen är vid nedre eller mitten av bröstet.",
+      "Håll bröstet upp och skulderbladen ihop.",
+      "Pressa framåt.",
+      "Gör en kort paus och återgå till strax över utgångsläget.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Deadlift": {
+    "name_en": "Leverage Deadlift",
+    "name_sv": "Marklyft i hävarmsmaskin",
+    "instructions_sv": [
+      "Lasta vikten och ställ dig mellan handtagen.",
+      "Greppa de nedre, andas in och sänk höften med bröstet uppe.",
+      "Res dig till upprätt.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Decline_Chest_Press": {
+    "name_en": "Leverage Decline Chest Press",
+    "name_sv": "Decline bröstpress i hävarmsmaskin",
+    "instructions_sv": [
+      "Lasta vikten och ställ in sätet så att handtagen är vid nedre bröstet.",
+      "Håll bröstet upp och skulderbladen ihop.",
+      "Pressa framåt.",
+      "Gör en kort paus och återgå nästan helt.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_High_Row": {
+    "name_en": "Leverage High Row",
+    "name_sv": "Hög rodd i hävarmsmaskin",
+    "instructions_sv": [
+      "Ställ in sätet så att du precis når handtagen och justera knädynan.",
+      "Greppa med överhandsgrepp.",
+      "Dra mot överkroppen och för ihop skulderbladen.",
+      "Gör en paus och släpp upp långsamt, utan att vila vikten.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Incline_Chest_Press": {
+    "name_en": "Leverage Incline Chest Press",
+    "name_sv": "Lutande bröstpress i hävarmsmaskin",
+    "instructions_sv": [
+      "Lasta vikten och ställ in sätet så att handtagen är vid övre bröstet.",
+      "Håll bröstet upp och skulderbladen ihop.",
+      "Pressa framåt.",
+      "Gör en kort paus och återgå nästan helt.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Iso_Row": {
+    "name_en": "Leverage Iso Row",
+    "name_sv": "Rodd i hävarmsmaskin",
+    "instructions_sv": [
+      "Ställ in sätet så att handtagen är i brösthöjd och greppa dem neutralt eller med överhandsgrepp.",
+      "Dra mot överkroppen och för ihop skulderbladen.",
+      "Gör en paus.",
+      "Återgå långsamt utan att vila vikten.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Shoulder_Press": {
+    "name_en": "Leverage Shoulder Press",
+    "name_sv": "Axelpress i hävarmsmaskin",
+    "instructions_sv": [
+      "Ställ in sätet så att handtagen är i höjd med axlarnas överkant.",
+      "Håll bröstet upp och greppa med överhandsgrepp.",
+      "Pressa uppåt.",
+      "Gör en kort paus och sänk till strax över utgångsläget.",
+      "Upprepa."
+    ]
+  },
+  "Leverage_Shrug": {
+    "name_en": "Leverage Shrug",
+    "name_sv": "Shrugs i hävarmsmaskin",
+    "instructions_sv": [
+      "Ställ dig mellan handtagen, greppa de övre och res dig med raka armar och axlarna bak.",
+      "Dra axlarna rakt upp mot öronen.",
+      "Gör en paus.",
+      "Sänk.",
+      "Upprepa."
+    ]
+  },
+  "Linear_3-Part_Start_Technique": {
+    "name_en": "Linear 3-Part Start Technique",
+    "name_sv": "Sprintstart i tre steg",
+    "instructions_sv": [
+      "Ställ båda fötterna på en linje, sätt sedan vänster tå vid höger ankel och höger fot 10–15 cm bakom.",
+      "Sätt höger hand på linjen och näsan nära vänster knä.",
+      "Luta fram med höften högre än huvudet och vikten på vänster ben.",
+      "Lyft vänster hand bakåt.",
+      "Explodera iväg."
+    ]
+  },
+  "Linear_Acceleration_Wall_Drill": {
+    "name_en": "Linear Acceleration Wall Drill",
+    "name_sv": "Accelerationsdrill mot vägg",
+    "instructions_sv": [
+      "Luta dig cirka 45 grader mot en vägg med fötterna ihop och spänt säte.",
+      "Lyft höger knä snabbt, pausa och stampa rakt ner.",
+      "Gör samma med vänster och en gång till med höger.",
+      "Växla sedan så snabbt du kan."
+    ]
+  },
+  "Linear_Depth_Jump": {
+    "name_en": "Linear Depth Jump",
+    "name_sv": "Djuphopp mellan lådor",
+    "instructions_sv": [
+      "Stå på en låda vänd mot en annan en bit bort.",
+      "Kliv försiktigt ner mellan dem och böj knän och höft.",
+      "Explodera upp på den andra lådan.",
+      "Landa mjukt."
+    ]
+  },
+  "Log_Lift": {
+    "name_en": "Log Lift",
+    "name_sv": "Stocklyft",
+    "instructions_sv": [
+      "Stå bakom stocken och greppa handtagen.",
+      "Dra upp den mot bröstet och res dig med höft och knän.",
+      "Luta huvudet bakåt och låt den vila på bröstet.",
+      "Gör en kort knäböj och driv den upp över huvudet.",
+      "För fram huvudet.",
+      "Sänk kontrollerat och upprepa så många gånger du kan."
+    ]
+  },
+  "London_Bridges": {
+    "name_en": "London Bridges",
+    "name_sv": "London bridges",
+    "instructions_sv": [
+      "Häng ett klätterrep högt och stå på en fastlåst smithstång eller säker låda under det.",
+      "Luta dig bakåt med rak kropp.",
+      "Sänk dig hand över hand tills du är vågrät.",
+      "Klättra tillbaka hand över hand."
+    ],
+    "warning_sv": "Se till att stången eller lådan inte kan röra sig."
+  },
+  "Looking_At_Ceiling": {
+    "name_en": "Looking At Ceiling",
+    "name_sv": "Titta mot taket (bakåtböj)",
+    "instructions_sv": [
+      "Stå på knä och håll i hälarna med båda händerna.",
+      "Lyft rumpan upp och framåt.",
+      "Luta huvudet bakåt och titta mot taket så att ryggen böjs."
+    ]
+  },
+  "Low_Cable_Crossover": {
+    "name_en": "Low Cable Crossover",
+    "name_sv": "Cable crossover från låg trissa",
+    "instructions_sv": [
+      "Ställ trissorna lågt och kliv fram så att det spänns, med raka armar under midjan och handflatorna framåt.",
+      "Dra händerna uppåt och in mot mitten med lätt böjda armar.",
+      "Möt framför bröstet med handflatorna upp.",
+      "Gör en kort paus och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Low_Cable_Triceps_Extension": {
+    "name_en": "Low Cable Triceps Extension",
+    "name_sv": "Liggande tricepsextension i låg trissa",
+    "instructions_sv": [
+      "Ligg på roddmaskinens bänk med huvudet mot trissan och håll repet, handflatorna mot varandra och armbågarna i 90 grader.",
+      "Andas ut och sträck armarna rakt upp.",
+      "Håll en sekund.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och armbågarna inåt."
+  },
+  "Low_Pulley_Row_To_Neck": {
+    "name_en": "Low Pulley Row To Neck",
+    "name_sv": "Kabelrodd mot halsen",
+    "instructions_sv": [
+      "Sitt i kabelrodden med rak rygg och greppa repet med överhandsgrepp.",
+      "Andas ut och dra mot halsen med överarmarna parallella med golvet och armbågarna utåt.",
+      "Håll en sekund.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ],
+    "warning_sv": "Överkroppen ska vara stilla."
+  },
+  "Lower_Back-SMR": {
+    "name_en": "Lower Back-SMR",
+    "name_sv": "Foam rolling ländryggen",
+    "instructions_sv": [
+      "Sitt med en foam roller under ländryggen och armarna i kors, axlarna framskjutna.",
+      "Lyft höften och luta dig bak.",
+      "Flytta vikten till musklerna på ena sidan.",
+      "Rulla och stanna 10–30 sekunder på ömma punkter.",
+      "Byt sida."
+    ],
+    "warning_sv": "Rulla inte direkt på ryggraden."
+  },
+  "Lower_Back_Curl": {
+    "name_en": "Lower Back Curl",
+    "name_sv": "Ryggresning på golv",
+    "instructions_sv": [
+      "Ligg på mage med armarna ut åt sidorna.",
+      "Lyft bröstet från golvet med ländryggen, utan att trycka med armarna.",
+      "Håll huvudet uppe.",
+      "Gör 10–20 repetitioner."
+    ]
+  },
+  "Lunge_Pass_Through": {
+    "name_en": "Lunge Pass Through",
+    "name_sv": "Utfall med växling mellan benen",
+    "instructions_sv": [
+      "Stå rak med en kettlebell i höger hand.",
+      "Kliv fram med vänster och sänk bakre knät nästan till golvet.",
+      "För vikten under främre benet till andra handen.",
+      "Tryck dig tillbaka.",
+      "Byt ben och upprepa."
+    ]
+  },
+  "Lunge_Sprint": {
+    "name_en": "Lunge Sprint",
+    "name_sv": "Utfallshopp i smithmaskin",
+    "instructions_sv": [
+      "Lägg stången på övre ryggen, lyft ur och stå med ena foten fram och andra bak.",
+      "Sänk bakre knät nästan till golvet.",
+      "Tryck explosivt med främre hälen, hoppa och byt ben i luften.",
+      "Upprepa."
+    ]
+  },
+  "Lying_Bent_Leg_Groin": {
+    "name_en": "Lying Bent Leg Groin",
+    "name_sv": "Ljumskstretch liggande med partner",
+    "instructions_sv": [
+      "Ligg på rygg med fotsulorna ihop medan en partner håller i knäna.",
+      "Pressa knäna ihop i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern försiktigt trycka knäna mot golvet."
+    ],
+    "warning_sv": "Säg till när det räcker, så undviker du skada."
+  },
+  "Lying_Cable_Curl": {
+    "name_en": "Lying Cable Curl",
+    "name_sv": "Liggande kabelcurl",
+    "instructions_sv": [
+      "Ligg på en matta framför en låg trissa med fötterna mot stativet och greppa stången med underhandsgrepp.",
+      "Håll armbågarna nära kroppen.",
+      "Andas ut och curla mot bröstet.",
+      "Håll en sekund.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Lying_Cambered_Barbell_Row": {
+    "name_en": "Lying Cambered Barbell Row",
+    "name_sv": "Liggande rodd med böjd stång",
+    "instructions_sv": [
+      "Ligg på mage på en bänk med en böjd stång under och greppa bredare än axelbrett.",
+      "Andas ut och ro mot bröstet för övre ryggen, eller mot magen för latsen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Lying_Close-Grip_Bar_Curl_On_High_Pulley": {
+    "name_en": "Lying Close-Grip Bar Curl On High Pulley",
+    "name_sv": "Liggande curl i hög trissa",
+    "instructions_sv": [
+      "Ligg på en bänk med huvudet vid änden mot en hög trissa och håll stången på raka armar, axelbrett underhandsgrepp.",
+      "Andas ut och curla ner mot hakan.",
+      "Håll en sekund.",
+      "Återgå långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Överarmarna ska vara stilla."
+  },
+  "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head": {
+    "name_en": "Lying Close-Grip Barbell Triceps Extension Behind The Head",
+    "name_sv": "Liggande tricepsextension bakom huvudet",
+    "instructions_sv": [
+      "Ligg på en bänk och håll en stång, för den med raka armar bakåt till ovanför huvudet.",
+      "Andas in och böj armbågarna tills underarmarna är lodräta.",
+      "Andas ut och sträck upp tills armarna är parallella med golvet igen.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och armbågarna inåt."
+  },
+  "Lying_Close-Grip_Barbell_Triceps_Press_To_Chin": {
+    "name_en": "Lying Close-Grip Barbell Triceps Press To Chin",
+    "name_sv": "Liggande tricepspress mot hakan",
+    "instructions_sv": [
+      "Ligg på en bänk med huvudet utanför änden och håll stången axelbrett på raka armar över bröstet.",
+      "Andas in och sänk i en båge tills den lätt nuddar hakan.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla. Sänk försiktigt mot hakan."
+  },
+  "Lying_Crossover": {
+    "name_en": "Lying Crossover",
+    "name_sv": "Liggande korsstretch med partner",
+    "instructions_sv": [
+      "Ligg på rygg och för ena böjda benet över kroppen medan en partner håller axeln och benet.",
+      "Försök lyfta knät i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern trycka knät mot golvet.",
+      "Byt sida."
+    ]
+  },
+  "Lying_Dumbbell_Tricep_Extension": {
+    "name_en": "Lying Dumbbell Tricep Extension",
+    "name_sv": "Liggande tricepsextension med hantlar",
+    "instructions_sv": [
+      "Ligg på en plan bänk med hantlarna på raka armar, handflatorna mot varandra.",
+      "Andas in och sänk långsamt mot öronen.",
+      "Andas ut och sträck armarna.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla och armbågarna inåt."
+  },
+  "Lying_Face_Down_Plate_Neck_Resistance": {
+    "name_en": "Lying Face Down Plate Neck Resistance",
+    "name_sv": "Nackträning på mage med viktskiva",
+    "instructions_sv": [
+      "Ligg på mage på en bänk med övre bröstet utanför och håll en viktskiva bakom huvudet.",
+      "Andas in och sänk huvudet långsamt, som en nickning.",
+      "Andas ut och lyft tillbaka.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll skivan stadigt och rör dig långsamt."
+  },
+  "Lying_Face_Up_Plate_Neck_Resistance": {
+    "name_en": "Lying Face Up Plate Neck Resistance",
+    "name_sv": "Nackträning på rygg med viktskiva",
+    "instructions_sv": [
+      "Ligg på rygg på en bänk med nacke och huvud utanför och håll en skiva på pannan.",
+      "Andas in och sänk huvudet långsamt bakåt.",
+      "Andas ut och lyft tillbaka.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll skivan stadigt och rör dig långsamt."
+  },
+  "Lying_Glute": {
+    "name_en": "Lying Glute",
+    "name_sv": "Sätesstretch med partner",
+    "instructions_sv": [
+      "Ligg på rygg och för ena foten över motsatt höft medan en partner håller knä och ankel.",
+      "Tryck benet mot partnern i 10–20 sekunder.",
+      "Slappna av och låt partnern föra benet mot bröstet."
+    ],
+    "warning_sv": "Säg till när det räcker, så undviker du skada."
+  },
+  "Lying_Hamstring": {
+    "name_en": "Lying Hamstring",
+    "name_sv": "Baksida lår-stretch med partner",
+    "instructions_sv": [
+      "Ligg på rygg och lyft ena benet medan en partner håller ankeln.",
+      "Försök böja knät i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern föra benet mot huvudet.",
+      "Byt ben."
+    ],
+    "warning_sv": "Säg till när det räcker, så undviker du skada."
+  },
+  "Lying_High_Bench_Barbell_Curl": {
+    "name_en": "Lying High Bench Barbell Curl",
+    "name_sv": "Skivstångscurl liggande på hög bänk",
+    "instructions_sv": [
+      "Ligg på mage på en hög bänk med övre bröstet utanför änden och stången hängande, underhandsgrepp.",
+      "Andas ut och curla upp med stilla överarmar.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte."
+  },
+  "Lying_Leg_Curls": {
+    "name_en": "Lying Leg Curls",
+    "name_sv": "Liggande lårcurl",
+    "instructions_sv": [
+      "Ligg på mage i maskinen med dynan strax under vaderna och håll i handtagen.",
+      "Andas ut och curla upp så långt du kan utan att lyfta låren.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
   }
 }
