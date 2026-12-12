@@ -2212,9 +2212,9 @@
       "Andas ut kraftigt, pressa ländryggen i golvet och spänn sätet.",
       "Sträck ut ett ben till strax ovanför golvet.",
       "För tillbaka.",
-      "Byt ben och fortsätt växla."
-    ],
-    "warning_sv": "Låt inte ländryggen svanka."
+      "Byt ben och fortsätt växla.",
+      "Låt inte ländryggen svanka."
+    ]
   },
   "Deadlift_with_Bands": {
     "name_en": "Deadlift with Bands",
@@ -2582,9 +2582,9 @@
       "Sänk tills överarmarna nuddar golvet.",
       "Gör en paus.",
       "Pressa upp och för ihop vikterna.",
-      "Upprepa."
-    ],
-    "warning_sv": "Armbågarna nära kroppen ger mer triceps, utåt mer bröst."
+      "Upprepa.",
+      "Armbågarna nära kroppen ger mer triceps, utåt mer bröst."
+    ]
   },
   "Dumbbell_Flyes": {
     "name_en": "Dumbbell Flyes",
@@ -3287,7 +3287,7 @@
   },
   "Front_Incline_Dumbbell_Raise": {
     "name_en": "Front Incline Dumbbell Raise",
-    "name_sv": "Frontlyft på lutande bänk",
+    "name_sv": "Frontlyft på lutande bänk med hantlar",
     "instructions_sv": [
       "Sitt på en bänk med 30–60 graders lutning med hantlarna strax ovanför låren, handflatorna nedåt.",
       "Andas ut och lyft raka armar till strax ovanför axlarna.",
@@ -6015,8 +6015,7 @@
       "Nyp ihop dem med fingrarna på ena sidan och tummen på andra.",
       "Håll så länge du kan.",
       "Byt hand och upprepa."
-    ],
-    "warning_sv": "Se upp så att skivorna inte faller på fötterna."
+    ]
   },
   "Plate_Twist": {
     "name_en": "Plate Twist",
@@ -8793,7 +8792,7 @@
   },
   "Straight_Raises_on_Incline_Bench": {
     "name_en": "Straight Raises on Incline Bench",
-    "name_sv": "Frontlyft på lutande bänk",
+    "name_sv": "Frontlyft på lutande bänk med skivstång",
     "instructions_sv": [
       "Ligg på mage på en lutande bänk med stången på golvet bakom huvudändan.",
       "Ta upp den med överhandsgrepp och låt den hänga rakt ned.",
