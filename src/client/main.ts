@@ -669,8 +669,11 @@ async function viewWorkout(w: Workout) {
   clearTimer();
   const lastSet = (e: WEx) => e.sets[e.sets.length - 1];
   const cards = w.exercises
-    .map((e) => {
+    .map((e, i) => {
       if (e.maxtest) return testCard(e);
+      // 0.13: only the current exercise takes new sets. A planned one stays open until its planned sets are logged,
+      // one added by hand until another exercise is added after it.
+      const open = e.planned ? e.planned.length === 0 || e.sets.length < e.planned.length : i === w.exercises.length - 1;
       const showLeft = rirOn || e.sets.some((s) => s.repsLeft !== null);
       const rows = e.sets
         .map(
@@ -691,14 +694,14 @@ async function viewWorkout(w: Workout) {
         <div class="row"><span class="muted">Lyft: <b>${fmtVolume(e.volume)}</b></span>${e.hint?.estimatedMax != null ? `<button class="linkbtn" data-act="mt-setup" data-id="${e.exerciseId}">Testa max</button>` : ""}</div>
         ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th>${showLeft ? "<th>Kvar</th>" : ""}<th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
         ${askIndex >= 0 ? rirPrompt(askIndex + 1, askRir!.setId) : ""}
-        ${goalChips(e)}
+        ${open ? `${goalChips(e)}
         ${hintBlock(e)}
         ${planNote}
         <div class="setform" data-we="${e.id}">
           <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${reps ?? ""}"></div>
           <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${weight === null ? "" : kg(weight).replace(",", ".")}"></div>
           <button class="btn p" style="align-self:end" data-act="add-set" data-id="${e.id}">+ Set</button>
-        </div></div>`;
+        </div>` : ""}</div>`;
     })
     .join("");
   app.innerHTML = `
@@ -1491,6 +1494,9 @@ actions["back-workout"] = async () => {
   else await viewHome();
 };
 actions["add-ex"] = async (el) => {
+  // 0.13: the next visit to the picker starts without the old search and muscle filter.
+  pickQ = "";
+  pickMuscle = "";
   if (plans.editing()) return plans.addExercise(Number(el.dataset.id));
   if (editing) {
     const w = await api<Workout>("POST", `/api/workouts/${editing.id}/exercises`, { exerciseId: Number(el.dataset.id) });
