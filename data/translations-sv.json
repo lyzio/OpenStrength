@@ -9600,5 +9600,29 @@
       "Upprepa."
     ],
     "warning_sv": "Knäna bör inte gå förbi tårna, det belastar knäna onödigt."
+  },
+  "Zottman_Curl": {
+    "name_en": "Zottman Curl",
+    "name_sv": "Zottman-curl",
+    "instructions_sv": [
+      "Stå rak med hantlarna på raka armar och handflatorna mot varandra.",
+      "Håll överarmarna stilla, andas ut och curla upp, vrid handflatorna uppåt.",
+      "Håll en sekund.",
+      "Vrid handflatorna nedåt.",
+      "Sänk långsamt.",
+      "Vrid tillbaka vid låren och upprepa."
+    ]
+  },
+  "Zottman_Preacher_Curl": {
+    "name_en": "Zottman Preacher Curl",
+    "name_sv": "Zottman preacher curl",
+    "instructions_sv": [
+      "Lägg överarmarna på preacherbänken med hantlarna i axelhöjd och handflatorna nedåt.",
+      "Andas in och sänk till raka armar.",
+      "Vrid handflatorna uppåt i bottenläget.",
+      "Andas ut och curla upp.",
+      "Håll en sekund och vrid handflatorna nedåt.",
+      "Upprepa."
+    ]
   }
 }
