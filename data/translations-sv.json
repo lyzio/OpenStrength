@@ -7002,5 +7002,374 @@
       "Upprepa."
     ],
     "warning_sv": "Sväng inte."
+  },
+  "Seated_Dumbbell_Curl": {
+    "name_en": "Seated Dumbbell Curl",
+    "name_sv": "Sittande hantelcurl",
+    "instructions_sv": [
+      "Sitt med hantlarna på raka armar och handflatorna mot kroppen.",
+      "Håll överarmarna stilla och andas ut när du curlar.",
+      "Vrid handflatorna framåt när hantlarna passerat låren.",
+      "Håll en sekund i axelhöjd.",
+      "Andas in, sänk och vrid tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Seated_Dumbbell_Inner_Biceps_Curl": {
+    "name_en": "Seated Dumbbell Inner Biceps Curl",
+    "name_sv": "Sittande hantelcurl utåt",
+    "instructions_sv": [
+      "Sitt med hantlarna på raka armar och handflatorna mot varandra.",
+      "Curla upp och utåt, vrid handflatorna utåt, med underarmarna i linje med yttre axeln.",
+      "Håll en sekund.",
+      "Andas in, sänk och vrid tillbaka.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara underarmarna ska röra sig."
+  },
+  "Seated_Dumbbell_Palms-Down_Wrist_Curl": {
+    "name_en": "Seated Dumbbell Palms-Down Wrist Curl",
+    "name_sv": "Sittande handledscurl med hantlar, handflatorna ned",
+    "instructions_sv": [
+      "Sitt på bänkkanten med underarmarna på låren, handflatorna nedåt och handlederna utanför knäna.",
+      "Andas ut och lyft handlederna.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Underarmarna ska ligga stilla."
+  },
+  "Seated_Dumbbell_Palms-Up_Wrist_Curl": {
+    "name_en": "Seated Dumbbell Palms-Up Wrist Curl",
+    "name_sv": "Sittande handledscurl med hantlar, handflatorna upp",
+    "instructions_sv": [
+      "Sitt på bänkkanten med underarmarna på låren, handflatorna uppåt och handlederna utanför knäna.",
+      "Andas ut och curla upp handlederna.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Underarmarna ska ligga stilla."
+  },
+  "Seated_Dumbbell_Press": {
+    "name_en": "Seated Dumbbell Press",
+    "name_sv": "Sittande hantelpress",
+    "instructions_sv": [
+      "Sitt på en bänk med ryggstöd och hantlarna på låren.",
+      "Få upp dem till axelhöjd en i taget med hjälp av låren, handflatorna framåt.",
+      "Andas ut och pressa upp tills de möts.",
+      "Gör en paus.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Seated_Flat_Bench_Leg_Pull-In": {
+    "name_en": "Seated Flat Bench Leg Pull-In",
+    "name_sv": "Sittande benindrag på plan bänk",
+    "instructions_sv": [
+      "Sitt på bänken, håll i sidorna, luta dig bakåt cirka 45 grader med benen utsträckta.",
+      "Andas ut och för knäna och överkroppen mot varandra.",
+      "Gör en paus.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Seated_Floor_Hamstring_Stretch": {
+    "name_en": "Seated Floor Hamstring Stretch",
+    "name_sv": "Sittande baksida lår-stretch på golvet",
+    "instructions_sv": [
+      "Sitt med höger ben utsträckt och vänster fot mot insidan av höger lår.",
+      "Fäll från höften mot ankeln tills det stretchar.",
+      "Håll 15 sekunder och byt sida."
+    ]
+  },
+  "Seated_Front_Deltoid": {
+    "name_en": "Seated Front Deltoid",
+    "name_sv": "Sittande stretch för främre axeln med partner",
+    "instructions_sv": [
+      "Sitt upprätt med armarna raka ut åt sidorna, partnern för dem bakåt i handlederna.",
+      "Försök föra armarna framåt i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern öka stretchen.",
+      "Håll 10–20 sekunder."
+    ]
+  },
+  "Seated_Glute": {
+    "name_en": "Seated Glute",
+    "name_sv": "Sittande sätesstretch med partner",
+    "instructions_sv": [
+      "Sitt med ena ankeln över andra knät och partnern bakom.",
+      "Fäll framåt med partnerns händer på axlarna.",
+      "Försök pressa bakåt i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern försiktigt trycka framåt 10–20 sekunder."
+    ]
+  },
+  "Seated_Good_Mornings": {
+    "name_en": "Seated Good Mornings",
+    "name_sv": "Sittande good morning",
+    "instructions_sv": [
+      "Ställ en låda i ställningen och pinnarna i passande höjd.",
+      "Lägg stången på övre ryggen, spänn bålen, lyft ur och sätt dig på lådan.",
+      "Fäll framåt i höften så långt du kan.",
+      "Vänd strax ovanför pinnarna och res överkroppen."
+    ]
+  },
+  "Seated_Hamstring": {
+    "name_en": "Seated Hamstring",
+    "name_sv": "Sittande baksida lår-stretch med partner",
+    "instructions_sv": [
+      "Sitt med benen utsträckta och partnern bakom.",
+      "Fäll framåt med partnerns händer på axlarna.",
+      "Försök pressa bakåt i 10–20 sekunder medan partnern håller emot.",
+      "Slappna av och låt partnern försiktigt trycka framåt 10–20 sekunder."
+    ]
+  },
+  "Seated_Hamstring_and_Calf_Stretch": {
+    "name_en": "Seated Hamstring and Calf Stretch",
+    "name_sv": "Sittande stretch för baksida lår och vad",
+    "instructions_sv": [
+      "Lägg ett band runt ena foten och sitt med benen utsträckta.",
+      "Luta dig lätt framåt och dra tårna mot dig.",
+      "Håll 10–20 sekunder och byt ben."
+    ]
+  },
+  "Seated_Head_Harness_Neck_Resistance": {
+    "name_en": "Seated Head Harness Neck Resistance",
+    "name_sv": "Sittande nackstyrka med huvudsele",
+    "instructions_sv": [
+      "Sitt på bänkänden med selen och vikterna på golvet, fötterna brett.",
+      "Fäll framåt och sätt på selen.",
+      "Res överkroppen nästan upprätt, lätt framåtlutad, med händerna på knäna.",
+      "Andas in och sänk hakan mot bröstet.",
+      "Andas ut och återgå.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sätt på selen medan vikterna ligger på golvet, så att nacken inte belastas."
+  },
+  "Seated_Leg_Curl": {
+    "name_en": "Seated Leg Curl",
+    "name_sv": "Sittande lårcurl",
+    "instructions_sv": [
+      "Ställ in maskinen, sitt med ryggen mot stödet, underbenen på kudden och lårdynan ovanför knäna.",
+      "Andas ut och böj knäna så långt du kan.",
+      "Håll en sekund.",
+      "Andas in och återgå långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Seated_Leg_Tucks": {
+    "name_en": "Seated Leg Tucks",
+    "name_sv": "Sittande knäindrag",
+    "instructions_sv": [
+      "Sitt på bänken, håll i sidorna, luta dig bakåt cirka 45 grader med benen utsträckta.",
+      "Andas ut och för knäna och överkroppen mot varandra.",
+      "Gör en paus.",
+      "Andas in och återgå.",
+      "Upprepa."
+    ]
+  },
+  "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl": {
+    "name_en": "Seated One-Arm Dumbbell Palms-Down Wrist Curl",
+    "name_sv": "Sittande enarms handledscurl, handflatan ned",
+    "instructions_sv": [
+      "Sitt med underarmen på låret, handflatan nedåt och handleden vid knät.",
+      "Andas in och sänk hanteln så långt du kan.",
+      "Andas ut och lyft så högt du kan.",
+      "Håll en sekund.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara handleden ska röra sig."
+  },
+  "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl": {
+    "name_en": "Seated One-Arm Dumbbell Palms-Up Wrist Curl",
+    "name_sv": "Sittande enarms handledscurl, handflatan upp",
+    "instructions_sv": [
+      "Sitt med underarmen på låret, handflatan uppåt och handleden vid knät.",
+      "Andas in och sänk hanteln så långt du kan.",
+      "Andas ut och curla upp så högt du kan.",
+      "Håll en sekund.",
+      "Upprepa och byt arm."
+    ],
+    "warning_sv": "Bara handleden ska röra sig."
+  },
+  "Seated_One-arm_Cable_Pulley_Rows": {
+    "name_en": "Seated One-arm Cable Pulley Rows",
+    "name_sv": "Sittande enarms kabelrodd",
+    "instructions_sv": [
+      "Sitt med fötterna på plattan och lätt böjda knän, och greppa handtaget med en hand, handflatan nedåt.",
+      "Sitt upprätt med armen sträckt.",
+      "Andas ut och dra mot magen, vrid så att handflatan vänds mot kroppen.",
+      "Håll en sekund.",
+      "Andas in, sträck ut och vrid tillbaka.",
+      "Upprepa och byt arm."
+    ]
+  },
+  "Seated_Overhead_Stretch": {
+    "name_en": "Seated Overhead Stretch",
+    "name_sv": "Sittande sidostretch",
+    "instructions_sv": [
+      "Sitt med fotsulorna mot varandra.",
+      "Sätt ena handen i golvet och den andra bakom huvudet.",
+      "Lyft armbågen mot taket och luta åt andra sidan.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Seated_Palm-Up_Barbell_Wrist_Curl": {
+    "name_en": "Seated Palm-Up Barbell Wrist Curl",
+    "name_sv": "Sittande handledscurl med skivstång, handflatorna upp",
+    "instructions_sv": [
+      "Sitt med underarmarna på låren, handflatorna uppåt och handlederna vid knäna, axelbrett grepp.",
+      "Andas in och sänk stången så långt du kan.",
+      "Andas ut och curla upp så högt du kan.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara handlederna ska röra sig."
+  },
+  "Seated_Palms-Down_Barbell_Wrist_Curl": {
+    "name_en": "Seated Palms-Down Barbell Wrist Curl",
+    "name_sv": "Sittande handledscurl med skivstång, handflatorna ned",
+    "instructions_sv": [
+      "Sitt med underarmarna på låren, handflatorna nedåt och handlederna vid knäna, axelbrett grepp.",
+      "Andas in och sänk stången så långt du kan.",
+      "Andas ut och lyft så högt du kan.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara handlederna ska röra sig."
+  },
+  "Seated_Side_Lateral_Raise": {
+    "name_en": "Seated Side Lateral Raise",
+    "name_sv": "Sittande sidolyft",
+    "instructions_sv": [
+      "Sitt på bänkänden med hantlarna längs sidorna, handflatorna inåt.",
+      "Andas ut och lyft ut åt sidorna till parallellt, lätt böjda armar och händerna som när du häller ur ett glas.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte med överkroppen."
+  },
+  "Seated_Triceps_Press": {
+    "name_en": "Seated Triceps Press",
+    "name_sv": "Sittande tricepspress med hantel",
+    "instructions_sv": [
+      "Sitt med ryggstöd och håll en hantel över huvudet med båda händerna.",
+      "Håll överarmarna lodrätt nära huvudet, andas in och sänk bakom huvudet.",
+      "Andas ut och sträck upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Låt gärna någon räcka dig hanteln om den är tung."
+  },
+  "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl": {
+    "name_en": "Seated Two-Arm Palms-Up Low-Pulley Wrist Curl",
+    "name_sv": "Sittande handledscurl i låg trissa",
+    "instructions_sv": [
+      "Ställ en bänk framför en låg trissa, greppa stången axelbrett med handflatorna uppåt och sätt dig.",
+      "Lägg underarmarna på låren med handlederna vid knäna.",
+      "Andas in och sänk.",
+      "Curla upp så högt du kan.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara handlederna ska röra sig, inte underarmarna."
+  },
+  "See-Saw_Press_Alternating_Side_Press": {
+    "name_en": "See-Saw Press (Alternating Side Press)",
+    "name_sv": "Gungbrädepress (växelvis sidopress)",
+    "instructions_sv": [
+      "Stå med hantlarna vid axlarna, handflatorna mot dig.",
+      "Pressa upp vänster arm, vrid handflatan framåt och fäll samtidigt i sidan åt höger.",
+      "Andas ut på vägen upp och in i toppen.",
+      "För över till andra sidan.",
+      "Upprepa."
+    ]
+  },
+  "Shotgun_Row": {
+    "name_en": "Shotgun Row",
+    "name_sv": "Shotgun-rodd",
+    "instructions_sv": [
+      "Fäst ett handtag i en låg trissa och stå brett i utfall en bit bort.",
+      "Börja med rak arm och axeln framåt.",
+      "Dra axeln bakåt och böj armbågen, vrid handflatan uppåt.",
+      "Gör en paus.",
+      "Återgå."
+    ]
+  },
+  "Shoulder_Circles": {
+    "name_en": "Shoulder Circles",
+    "name_sv": "Axelcirklar",
+    "instructions_sv": [
+      "Slappna av med armarna längs sidorna eller i knät.",
+      "Rulla axlarna framåt, upp, bakåt och ned.",
+      "Byt riktning.",
+      "Ta en axel i taget eller båda samtidigt."
+    ]
+  },
+  "Shoulder_Press_-_With_Bands": {
+    "name_en": "Shoulder Press - With Bands",
+    "name_sv": "Axelpress med gummiband",
+    "instructions_sv": [
+      "Stå på bandet och håll handtagen vid axlarna med handflatorna framåt.",
+      "Andas ut och pressa upp till raka armar.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Shoulder_Raise": {
+    "name_en": "Shoulder Raise",
+    "name_sv": "Axellyft",
+    "instructions_sv": [
+      "Låt armarna hänga avslappnat.",
+      "Lyft axlarna mot öronen.",
+      "Sänk dem igen."
+    ]
+  },
+  "Shoulder_Stretch": {
+    "name_en": "Shoulder Stretch",
+    "name_sv": "Axelstretch",
+    "instructions_sv": [
+      "För vänster arm tvärs över kroppen och håll den rak.",
+      "Håll kvar.",
+      "Byt arm."
+    ]
+  },
+  "Side-Lying_Floor_Stretch": {
+    "name_en": "Side-Lying Floor Stretch",
+    "name_sv": "Liggande sidostretch på golvet",
+    "instructions_sv": [
+      "Ligg på vänster sida med vänster knä böjt framför dig.",
+      "Sträck höger ben och sätt foten bakom det vänstra.",
+      "Sträck höger arm över huvudet och dra försiktigt i handleden.",
+      "Byt sida."
+    ]
+  },
+  "Side_Bridge": {
+    "name_en": "Side Bridge",
+    "name_sv": "Sidoplanka",
+    "instructions_sv": []
+  },
+  "Side_Hop-Sprint": {
+    "name_en": "Side Hop-Sprint",
+    "name_sv": "Sidohopp med sprint",
+    "instructions_sv": [
+      "Stå bredvid en kon eller häck.",
+      "Hoppa sidledes över och studsa direkt tillbaka.",
+      "Gör antalet hopp så snabbt du kan.",
+      "Avsluta med en kort sprint."
+    ]
+  },
+  "Side_Jackknife": {
+    "name_en": "Side Jackknife",
+    "name_sv": "Sidojackknife",
+    "instructions_sv": []
+  },
+  "Side_Lateral_Raise": {
+    "name_en": "Side Lateral Raise",
+    "name_sv": "Sidolyft med hantlar",
+    "instructions_sv": [
+      "Stå rak med hantlarna längs sidorna, handflatorna inåt.",
+      "Andas ut och lyft ut åt sidorna till parallellt, lätt böjda armar och händerna som när du häller ur ett glas.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ],
+    "warning_sv": "Sväng inte med överkroppen."
   }
 }
