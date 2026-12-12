@@ -10,6 +10,8 @@ import * as cal from "./calories.ts";
 import * as iv from "./intervals.ts";
 import { muscleBalance, muscleStats } from "./stats.ts";
 import * as tr from "./training.ts";
+import * as plans from "./plans.ts";
+import { isGoal, MAX_PLAN_PERCENT, MIN_PLAN_PERCENT } from "../shared/goals.ts";
 import { MAX_REPS_LEFT, MAX_TARGET_PERCENT, MIN_TARGET_PERCENT } from "../shared/strength.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
 import { isWarmupType, MAX_WARMUP_MINUTES, MAX_WINDOW_MINUTES, MIN_WINDOW_MINUTES } from "../shared/warmup.ts";
@@ -298,6 +300,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     db.prepare(
       "UPDATE workouts SET finished_at = ?, effort = ?, duration_sec = ?, weight_kg = ?, warmup_effort = ?, warmup_state = NULLIF(warmup_state, 'ask') WHERE id = ?",
     ).run(now, effort, duration, effort ? weight : null, warmupEffort, id);
+    plans.planUsed(db, c.userId!, id);
     return wk.getWorkout(db, c.userId!, id);
   });
   // 0.6: change a finished workout: start time (the finish time moves with it), effort and trained minutes.
@@ -507,6 +510,85 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     db.prepare("UPDATE sets SET reps = ?, weight_kg = ? WHERE id = ?").run(reps, weight, row.id);
     const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
     return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+
+  // ---------- 0.11: training goal and planned workouts ----------
+  const goalValue = (v: unknown) => {
+    if (v === null || v === undefined) return null;
+    if (!isGoal(v)) throw new HttpError(400, "Ogiltigt värde: träningsmål");
+    return v;
+  };
+  add("PUT", "/api/workout-exercises/:id/goal", "user", (c) => {
+    const weId = Number(c.params[0]);
+    const own = wk.ownsWorkoutExercise(db, c.userId!, weId);
+    if (!own || own.finished) throw new HttpError(404, "Hittades inte.");
+    db.prepare("UPDATE workout_exercises SET goal = ? WHERE id = ?").run(goalValue(c.body.goal), weId);
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+  const record = (v: unknown, what: string): Record<string, unknown> => {
+    if (v === null || typeof v !== "object" || Array.isArray(v)) throw new HttpError(400, `Ogiltigt värde: ${what}`);
+    return v as Record<string, unknown>;
+  };
+  const list = (v: unknown, max: number, what: string): unknown[] => {
+    if (!Array.isArray(v) || v.length > max) throw new HttpError(400, `Ogiltigt värde: ${what}`);
+    return v;
+  };
+  const planInput = (b: Record<string, unknown>): plans.PlanInput => {
+    const name = str(b.name, 60, "namn på passet");
+    let date: string | null = null;
+    if (b.date !== null && b.date !== undefined && b.date !== "") {
+      const d = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? new Date(`${b.date}T00:00:00Z`) : null;
+      if (!d || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== b.date) throw new HttpError(400, "Ogiltigt värde: datum");
+      date = b.date as string;
+    }
+    let warmup: plans.PlanInput["warmup"] = null;
+    if (b.warmup !== null && b.warmup !== undefined) {
+      const w = record(b.warmup, "uppvärmning");
+      if (!isWarmupType(w.type)) throw new HttpError(400, "Välj typ av uppvärmning.");
+      warmup = { type: w.type, minutes: int(w.minutes, 1, MAX_WARMUP_MINUTES, "uppvärmningens längd i minuter") };
+    }
+    const exercises = list(b.exercises, 30, "övningar").map((raw) => {
+      const e = record(raw, "övning");
+      const exerciseId = int(e.exerciseId, 1, Number.MAX_SAFE_INTEGER, "övning");
+      visibleExercise(exerciseId);
+      const sets = list(e.sets, 30, "set").map((rawSet) => {
+        const s = record(rawSet, "set");
+        return {
+          reps: int(s.reps, 1, 1000, "reps"),
+          percent: s.percent === null || s.percent === undefined ? null : int(s.percent, MIN_PLAN_PERCENT, MAX_PLAN_PERCENT, "procent av max"),
+          weightKg: s.weightKg === null || s.weightKg === undefined ? null : num(s.weightKg, 0, 2000, "kg"),
+        };
+      });
+      return { exerciseId, goal: goalValue(e.goal), sets };
+    });
+    return { name, date, keep: b.keep === true, warmup, exercises };
+  };
+  const planOr404 = (userId: number, id: number) => {
+    const p = plans.getPlan(db, userId, id, nowSec());
+    if (!p) throw new HttpError(404, "Planen finns inte.");
+    return p;
+  };
+  add("GET", "/api/plans", "user", (c) => plans.listPlans(db, c.userId!));
+  add("GET", "/api/plans/:id", "user", (c) => planOr404(c.userId!, Number(c.params[0])));
+  add("POST", "/api/plans", "user", (c) => {
+    const id = plans.savePlan(db, c.userId!, null, planInput(c.body), nowSec())!;
+    return planOr404(c.userId!, id);
+  });
+  add("PUT", "/api/plans/:id", "user", (c) => {
+    const id = Number(c.params[0]);
+    planOr404(c.userId!, id);
+    plans.savePlan(db, c.userId!, id, planInput(c.body), nowSec());
+    return planOr404(c.userId!, id);
+  });
+  add("DELETE", "/api/plans/:id", "user", (c) => {
+    if (!plans.deletePlan(db, c.userId!, Number(c.params[0]))) throw new HttpError(404, "Planen finns inte.");
+    return { ok: true };
+  });
+  add("POST", "/api/plans/:id/start", "user", (c) => {
+    const r = plans.startPlan(db, c.userId!, Number(c.params[0]), nowSec());
+    if (r.status === "missing") throw new HttpError(404, "Planen finns inte.");
+    if (r.status === "busy") throw new HttpError(409, "Du har redan ett pågående pass. Avsluta eller släng det först.");
+    return wk.getWorkout(db, c.userId!, r.workoutId);
   });
 
   // ---------- admin ----------

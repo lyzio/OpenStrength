@@ -1,6 +1,6 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.9. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
+A Swedish, mobile-first web app for logging strength workouts. Version 0.11. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
@@ -14,6 +14,8 @@ A Swedish, mobile-first web app for logging strength workouts. Version 0.9. Font
 - Favorite exercises (a star) and the most used exercises of the last 90 days at the top of the exercise picker.
 - While logging a set: what you did last time, an estimated max (NASM formula, best set of 10 reps or fewer in the last 90 days), and a recommended weight at a target percent of that max (default 75 %, changeable per exercise). It is an estimate, never a tested one-rep max.
 - Reps in reserve: after each set the app can ask how many reps were left (it can be skipped or switched off on the profile page). The answers suggest an effort level on the finish page, next to the heart rate suggestion; you still choose.
+- Planned workouts: set one up in advance (optional date, warm-up, exercises, sets with kg or percent of the estimated max) and start it later.
+- Training goals per exercise (suggested percent, reps and rest time) and a rest timer that starts after every set.
 - Exercise list and a page per exercise: muscles on the body drawing, equipment and what you did last time.
 - Admin area at `/admin` (desktop-oriented): add users, reset PINs, edit/hide exercises, add custom exercises.
 - Light and dark theme. UI language: Swedish.
