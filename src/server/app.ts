@@ -14,6 +14,9 @@ import * as plans from "./plans.ts";
 import { isGoal, MAX_PLAN_PERCENT, MIN_PLAN_PERCENT } from "../shared/goals.ts";
 import { MAX_REPS_LEFT, MAX_TARGET_PERCENT, MIN_TARGET_PERCENT } from "../shared/strength.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
+import { addTest, readTest, testOut } from "./maxtest.ts";
+import { MAX_TEST_REPS, MIN_TEST_REPS } from "../shared/maxtest.ts";
+import { displayName } from "../shared/names.ts";
 import { isWarmupType, MAX_WARMUP_MINUTES, MAX_WINDOW_MINUTES, MIN_WINDOW_MINUTES } from "../shared/warmup.ts";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -151,10 +154,12 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const sql = `SELECT * FROM exercises ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY name_sv COLLATE NOCASE LIMIT 300`;
     return (db.prepare(sql).all(...args) as Record<string, unknown>[]).map(exerciseOut);
   };
+  // 0.12: in the user app the English name is shown next to the Swedish one; the admin edits the Swedish name alone.
+  const shown = <T extends { nameSv: unknown; nameEn: unknown }>(e: T) => ({ ...e, nameSv: displayName(String(e.nameSv), e.nameEn as string | null) });
   // 0.8: every exercise answer for a user says whether it is one of the user's favorites.
   const withFavorite = (userId: number, list: ReturnType<typeof exerciseOut>[]) => {
     const fav = tr.favoriteIds(db, userId);
-    return list.map((e) => ({ ...e, favorite: fav.has(Number(e.id)) }));
+    return list.map((e) => ({ ...shown(e), favorite: fav.has(Number(e.id)) }));
   };
   add("GET", "/api/exercises", "user", (c) =>
     withFavorite(c.userId!, searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false)),
@@ -169,7 +174,9 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const row = db.prepare("SELECT * FROM exercises WHERE id = ?").get(id) as Record<string, unknown> | undefined;
     if (!row) throw new HttpError(404, "Övningen finns inte.");
     return {
-      ...exerciseOut(row),
+      ...shown(exerciseOut(row)),
+      instructions: row.instructions_sv ? (JSON.parse(String(row.instructions_sv)) as string[]) : [],
+      warning: (row.warning_sv as string | null) ?? null,
       favorite: tr.favoriteIds(db, c.userId!).has(id),
       last: wk.lastPerformed(db, c.userId!, id),
       ...tr.trainingInfo(db, c.userId!, id, nowSec()),
@@ -287,6 +294,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
         duration = int(c.body.minutes, 1, Math.ceil(openFor / 60), "minuter") * 60;
       }
     }
+    if (open.warmup_state === "running") throw new HttpError(400, "Tryck Starta styrkan först.");
     let warmupEffort: cal.Effort | null = null;
     if (open.warmup_state === "yes" && effort) {
       const given = c.body.warmupEffort ?? "normal";
@@ -410,6 +418,20 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     }
     return wk.getWorkout(db, c.userId!, id);
   });
+  // 0.12: "Starta uppvärmning". The type can be changed while the stopwatch goes; the start time stays.
+  add("POST", "/api/workouts/:id/warmup/start", "user", (c) => {
+    const id = Number(c.params[0]);
+    const w = ownedWorkout(c.userId!, id);
+    if (w.finished_at !== null || (w.warmup_state !== "ask" && w.warmup_state !== "running")) {
+      throw new HttpError(400, "Uppvärmningen kan inte startas nu.");
+    }
+    if (!isWarmupType(c.body.type)) throw new HttpError(400, "Välj typ av uppvärmning.");
+    db.prepare(
+      `UPDATE workouts SET warmup_started_at = CASE warmup_state WHEN 'running' THEN warmup_started_at ELSE ? END,
+        warmup_state = 'running', warmup_type = ?, warmup_length_sec = NULL WHERE id = ?`,
+    ).run(nowSec(), c.body.type, id);
+    return wk.getWorkout(db, c.userId!, id);
+  });
   add("DELETE", "/api/workouts/:id/warmup", "user", (c) => {
     const id = Number(c.params[0]);
     const w = ownedWorkout(c.userId!, id);
@@ -426,7 +448,13 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const id = Number(c.params[0]);
     const w = ownedWorkout(c.userId!, id);
     if (w.finished_at !== null) throw new HttpError(400, "Passet är redan avslutat.");
-    db.prepare("UPDATE workouts SET strength_started_at = COALESCE(strength_started_at, ?) WHERE id = ?").run(nowSec(), id);
+    const now = nowSec();
+    // 0.12: a running warm-up stopwatch stops here and fills in the minutes (whole minutes, at least 1).
+    db.prepare(
+      `UPDATE workouts SET warmup_state = 'yes', warmup_length_sec = 60 * MIN(?, MAX(1, CAST(ROUND((? - warmup_started_at) / 60.0) AS INTEGER)))
+       WHERE id = ? AND warmup_state = 'running'`,
+    ).run(MAX_WARMUP_MINUTES, now, id);
+    db.prepare("UPDATE workouts SET strength_started_at = COALESCE(strength_started_at, ?) WHERE id = ?").run(now, id);
     return wk.getWorkout(db, c.userId!, id);
   });
   // Fetches the watch's calories for a finished workout. "Nothing found yet" is a normal answer.
@@ -509,6 +537,42 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const weight = num(c.body.weightKg, 0, 2000, "kg");
     db.prepare("UPDATE sets SET reps = ?, weight_kg = ? WHERE id = ?").run(reps, weight, row.id);
     const own = wk.ownsWorkoutExercise(db, c.userId!, row.we_id)!;
+    return wk.getWorkout(db, c.userId!, own.workoutId);
+  });
+
+  // ---------- 0.12: max strength test ----------
+  add("POST", "/api/maxtest", "user", (c) => {
+    const exerciseId = int(c.body.exerciseId, 1, Number.MAX_SAFE_INTEGER, "övning");
+    visibleExercise(exerciseId);
+    const kind = c.body.kind;
+    if (kind !== "one" && kind !== "reps") throw new HttpError(400, "Ogiltigt värde: sorts test");
+    const reps = kind === "reps" ? int(c.body.reps, MIN_TEST_REPS, MAX_TEST_REPS, "reps") : null;
+    const base = tr.estimatedMaxFor(db, c.userId!, exerciseId, nowSec());
+    if (base === null) throw new HttpError(400, "Testet kräver en uppskattad max för övningen.");
+    const workoutId = wk.startWorkout(db, c.userId!, nowSec());
+    addTest(db, workoutId, exerciseId, { kind, base, reps, done: false });
+    return wk.getWorkout(db, c.userId!, workoutId);
+  });
+  // "ok" logs the lift as a set; "miss" and "stop" end the test.
+  add("POST", "/api/workout-exercises/:id/maxtest", "user", (c) => {
+    const weId = Number(c.params[0]);
+    const own = wk.ownsWorkoutExercise(db, c.userId!, weId);
+    if (!own || own.finished) throw new HttpError(404, "Hittades inte.");
+    const row = db.prepare("SELECT maxtest FROM workout_exercises WHERE id = ?").get(weId) as { maxtest: string | null };
+    const state = readTest(row.maxtest);
+    if (!state || state.done) throw new HttpError(400, "Inget test pågår.");
+    const result = c.body.result;
+    if (result !== "ok" && result !== "miss" && result !== "stop") throw new HttpError(400, "Ogiltigt värde: resultat");
+    if (result === "ok") {
+      const sets = db.prepare("SELECT reps, weight_kg AS weightKg FROM sets WHERE workout_exercise_id = ? ORDER BY position").all(weId) as
+        { reps: number; weightKg: number }[];
+      const reps = state.kind === "one" ? testOut(state, sets).next!.reps : int(c.body.reps, 1, 1000, "reps");
+      const weight = num(c.body.weightKg, 0.5, 2000, "kg");
+      db.prepare("INSERT INTO sets (workout_exercise_id, reps, weight_kg, position) VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM sets WHERE workout_exercise_id = ?))").run(weId, reps, weight, weId);
+    }
+    if (result !== "ok" || state.kind === "reps") {
+      db.prepare("UPDATE workout_exercises SET maxtest = ? WHERE id = ?").run(JSON.stringify({ ...state, done: true }), weId);
+    }
     return wk.getWorkout(db, c.userId!, own.workoutId);
   });
 

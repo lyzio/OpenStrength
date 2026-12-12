@@ -142,7 +142,7 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["users", "rir_enabled", "INTEGER NOT NULL DEFAULT 1"],
   ["sets", "reps_left", "INTEGER"],
   // 0.10: the warm-up, its own watch activity, the start of the strength part, and the time setting for finding watch data.
-  // warmup_state: NULL = no warm-up, 'ask' = not answered yet, 'yes' = there is one.
+  // warmup_state: NULL = no warm-up, 'ask' = not answered yet, 'running' = the stopwatch is going (0.12), 'yes' = there is one.
   ["workouts", "warmup_state", "TEXT"],
   ["workouts", "warmup_type", "TEXT"],
   ["workouts", "warmup_length_sec", "INTEGER"],
@@ -162,6 +162,10 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["workouts", "plan_id", "INTEGER"],
   ["workout_exercises", "goal", "TEXT"],
   ["workout_exercises", "planned", "TEXT"],
+  // 0.12: Swedish instructions (a JSON list) and the "Obs!" note, and the state of a max strength test.
+  ["exercises", "instructions_sv", "TEXT"],
+  ["exercises", "warning_sv", "TEXT"],
+  ["workout_exercises", "maxtest", "TEXT"],
 ];
 
 function migrate(db: Db): void {

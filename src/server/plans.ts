@@ -1,3 +1,4 @@
+import { displayName } from "../shared/names.ts";
 import type { Db } from "./db.ts";
 import { activeWorkoutId } from "./workouts.ts";
 import { estimatedMaxFor, targetPercent } from "./training.ts";
@@ -36,10 +37,10 @@ export function listPlans(db: Db, userId: number) {
 const planExercises = (db: Db, planId: number) =>
   db
     .prepare(
-      `SELECT pe.id, pe.exercise_id, pe.goal, e.name_sv FROM plan_exercises pe
+      `SELECT pe.id, pe.exercise_id, pe.goal, e.name_sv, e.name_en FROM plan_exercises pe
        JOIN exercises e ON e.id = pe.exercise_id WHERE pe.plan_id = ? ORDER BY pe.position`,
     )
-    .all(planId) as { id: number; exercise_id: number; goal: Goal | null; name_sv: string }[];
+    .all(planId) as { id: number; exercise_id: number; goal: Goal | null; name_sv: string; name_en: string | null }[];
 
 const planSets = (db: Db, planExerciseId: number): PlanSet[] =>
   (
@@ -64,7 +65,7 @@ export function getPlan(db: Db, userId: number, id: number, now: number) {
     warmup: warmupOf(p),
     exercises: planExercises(db, id).map((pe) => ({
       exerciseId: pe.exercise_id,
-      nameSv: pe.name_sv,
+      nameSv: displayName(pe.name_sv, pe.name_en),
       goal: pe.goal,
       estimatedMax: estimatedMaxFor(db, userId, pe.exercise_id, now),
       targetPercent: targetPercent(db, userId, pe.exercise_id).percent,

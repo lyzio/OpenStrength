@@ -620,7 +620,7 @@ test("0.8 estimated max, last time and recommended weight while logging a set", 
   // No history yet: nothing is shown
   const w0 = (await u.call("POST", "/api/workouts")).data;
   const added0 = (await u.call("POST", `/api/workouts/${w0.id}/exercises`, { exerciseId: ex })).data;
-  assert.deepEqual(added0.exercises[0].hint, { last: null, estimatedMax: null, targetPercent: 75, targetIsCustom: false, recommendedKg: null });
+  assert.deepEqual(added0.exercises[0].hint, { last: null, estimatedMax: null, targetPercent: 75, targetIsCustom: false, recommendedKg: null, maxIsTested: false });
   await u.call("DELETE", `/api/workouts/${w0.id}`);
 
   oldWorkout(id, 5, ex, [[10, 60], [12, 100]]); // the 12 reps do not count: estimate 60 + 60 x 10 / 30.48
@@ -821,4 +821,55 @@ test("0.10 warm-up: skipping leaves the workout as before, others cannot touch i
   assert.equal((await u.call("GET", "/api/profile")).data.watchWindowMin, 10);
   for (const minutes of [0, 61, 2.5, "10"]) assert.equal((await u.call("PUT", "/api/profile/watch-window", { minutes })).status, 400);
   assert.equal((await u.call("PUT", "/api/profile/watch-window", { minutes: 25 })).data.watchWindowMin, 25);
+});
+
+test("0.12 warm-up stopwatch: Starta styrkan stops the clock and fills in the minutes", async () => {
+  const { u } = await newUser("clockuser");
+  const w = (await u.call("POST", "/api/workouts")).data;
+  assert.equal((await u.call("POST", `/api/workouts/${w.id}/warmup/start`, {})).status, 400);
+  const running = (await u.call("POST", `/api/workouts/${w.id}/warmup/start`, { type: "running" })).data;
+  assert.equal(running.warmupState, "running");
+  assert.equal(running.strengthStartedAt, null);
+  assert.equal((await u.call("POST", `/api/workouts/${w.id}/finish`, { effort: "normal" })).status, 400);
+  db.prepare("UPDATE workouts SET warmup_started_at = warmup_started_at - 600 WHERE id = ?").run(w.id);
+  const started = (await u.call("POST", `/api/workouts/${w.id}/strength-start`)).data;
+  assert.equal(started.warmupState, "yes");
+  assert.equal(started.warmup.lengthSec, 600);
+  assert.ok(started.strengthStartedAt);
+  assert.equal((await u.call("POST", `/api/workouts/${w.id}/warmup/start`, { type: "running" })).status, 400);
+});
+
+test("0.12 max test: needs history, runs as a ladder, and the tested max counts when it is highest", async () => {
+  const { u, id } = await newUser("testmax");
+  const [ex] = someExercises(1);
+  assert.equal((await u.call("POST", "/api/maxtest", { exerciseId: ex, kind: "one" })).status, 400);
+  oldWorkout(id, 5, ex, [[1, 100]]); // estimate 103.28
+  const w = (await u.call("POST", "/api/maxtest", { exerciseId: ex, kind: "one" })).data;
+  const weId = w.exercises[0].id;
+  assert.equal(w.exercises[0].maxtest.next.weightKg, 52.5);
+  const lift = async (body: object) => (await u.call("POST", `/api/workout-exercises/${weId}/maxtest`, body)).data.exercises[0];
+  await lift({ result: "ok", weightKg: 52.5 });
+  const after = await lift({ result: "ok", weightKg: 110 });
+  assert.equal(after.maxtest.next.weightKg, 112.5);
+  const ended = await lift({ result: "miss" });
+  assert.equal(ended.maxtest.done, true);
+  assert.equal((await u.call("POST", `/api/workout-exercises/${weId}/maxtest`, { result: "ok", weightKg: 120 })).status, 400);
+  await u.call("POST", `/api/workouts/${w.id}/finish`, { effort: "normal" });
+  // The second step was 3 reps, so it is not a tested max, and test sets are not part of the estimate.
+  const page = (await u.call("GET", `/api/exercises/${ex}`)).data;
+  assert.equal(page.maxIsTested, false);
+  assert.ok(Math.abs(page.estimatedMax - (100 + 100 / 30.48)) < 1e-9);
+});
+
+test("0.12 max test with several reps: the set gives the tested max", async () => {
+  const { u, id } = await newUser("testreps");
+  const [ex] = someExercises(1);
+  oldWorkout(id, 5, ex, [[5, 80]]);
+  const w = (await u.call("POST", "/api/maxtest", { exerciseId: ex, kind: "reps", reps: 5 })).data;
+  const done = (await u.call("POST", `/api/workout-exercises/${w.exercises[0].id}/maxtest`, { result: "ok", weightKg: 100, reps: 6 })).data;
+  assert.equal(done.exercises[0].maxtest.done, true);
+  await u.call("POST", `/api/workouts/${w.id}/finish`, { effort: "normal" });
+  const page = (await u.call("GET", `/api/exercises/${ex}`)).data;
+  assert.equal(page.maxIsTested, true);
+  assert.ok(Math.abs(page.estimatedMax - (100 + 600 / 30.48)) < 1e-9);
 });
