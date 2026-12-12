@@ -3668,5 +3668,458 @@
       "Återgå.",
       "Upprepa."
     ]
+  },
+  "Hip_Flexion_with_Band": {
+    "name_en": "Hip Flexion with Band",
+    "name_sv": "Höftflexion med gummiband",
+    "instructions_sv": [
+      "Fäst bandet lågt i en stolpe och runt ena ankeln, stå vänd från fästet.",
+      "Lyft knät till 90 grader med huvud och bröst högt.",
+      "Gör en paus.",
+      "Sänk tillbaka.",
+      "Upprepa."
+    ]
+  },
+  "Hip_Lift_with_Band": {
+    "name_en": "Hip Lift with Band",
+    "name_sv": "Höftlyft med gummiband",
+    "instructions_sv": [
+      "Förankra bandet på båda sidor och ligg mellan fästena med bandet över höften.",
+      "Böj knäna med fötterna i golvet.",
+      "Håll axlarna i golvet och lyft höften mot bandet med tryck från hälarna.",
+      "Gör en paus.",
+      "Sänk och upprepa."
+    ],
+    "warning_sv": "Se till att bandfästena inte kan rubbas."
+  },
+  "Hug_A_Ball": {
+    "name_en": "Hug A Ball",
+    "name_sv": "Kramstretch med boll",
+    "instructions_sv": [
+      "Sitt på huk på golvet med en pilatesboll mellan benen.",
+      "Krama om bollen.",
+      "Ställ fötterna platt med knäna över anklarna.",
+      "Håll kvar."
+    ],
+    "warning_sv": "Håll ordentligt i bollen så att du inte tippar bakåt."
+  },
+  "Hug_Knees_To_Chest": {
+    "name_en": "Hug Knees To Chest",
+    "name_sv": "Knän mot bröstet",
+    "instructions_sv": [
+      "Ligg på rygg och dra båda knäna mot bröstet.",
+      "Håll armarna under knäna.",
+      "Dra långsamt knäna mot axlarna."
+    ],
+    "warning_sv": "Håll inte över knäna, det belastar lederna."
+  },
+  "Hurdle_Hops": {
+    "name_en": "Hurdle Hops",
+    "name_sv": "Häckhopp",
+    "instructions_sv": [
+      "Ställ häckar eller små hinder i rad.",
+      "Hoppa jämfota över den första och sving med armarna.",
+      "Dämpa med knäna och studsa direkt över nästa.",
+      "Fortsätt raden ut."
+    ]
+  },
+  "Hyperextensions_Back_Extensions": {
+    "name_en": "Hyperextensions (Back Extensions)",
+    "name_sv": "Ryggresningar",
+    "instructions_sv": [
+      "Ligg i ryggresningsbänken med anklarna under dynorna och höften fri att böja.",
+      "Korsa armarna framför dig eller ha händerna bakom huvudet, gärna med en viktskiva.",
+      "Andas in och fäll långsamt framåt med rak rygg tills det sträcker i baksida lår.",
+      "Res dig till rak linje.",
+      "Upprepa."
+    ],
+    "warning_sv": "Runda aldrig ryggen, svanka inte förbi rak linje och sväng inte."
+  },
+  "Hyperextensions_With_No_Hyperextension_Bench": {
+    "name_en": "Hyperextensions With No Hyperextension Bench",
+    "name_sv": "Ryggresningar på plan bänk",
+    "instructions_sv": [
+      "Ligg på en plan bänk med höften utanför kanten medan någon håller i benen.",
+      "Korsa armarna framför dig eller ha händerna bakom huvudet.",
+      "Andas in och fäll långsamt framåt med rak rygg.",
+      "Andas ut och res dig till rak linje.",
+      "Upprepa."
+    ],
+    "warning_sv": "Runda aldrig ryggen och sväng inte."
+  },
+  "IT_Band_and_Glute_Stretch": {
+    "name_en": "IT Band and Glute Stretch",
+    "name_sv": "IT-band- och sätesstretch",
+    "instructions_sv": [
+      "Ligg på rygg med ett band runt ena foten.",
+      "För det raka benet över kroppen till motsatt sida.",
+      "Dra i bandet så att tårna går uppåt.",
+      "Håll 10–20 sekunder och byt sida."
+    ]
+  },
+  "Iliotibial_Tract-SMR": {
+    "name_en": "Iliotibial Tract-SMR",
+    "name_sv": "Foam rolling IT-band",
+    "instructions_sv": [
+      "Ligg på sidan med undre lårets utsida på en foam roller, andra benet framför.",
+      "Lägg så mycket vikt på rullen som du klarar och slappna av i benet.",
+      "Rulla från höft till knä.",
+      "Stanna 10–30 sekunder på ömma punkter.",
+      "Byt ben."
+    ]
+  },
+  "Inchworm": {
+    "name_en": "Inchworm",
+    "name_sv": "Inchworm",
+    "instructions_sv": [
+      "Stå med fötterna ihop och sätt händerna i golvet med raka ben.",
+      "Vandra fram med händerna till armhävningsläge.",
+      "Gå sedan in fötterna mot händerna med små steg och raka ben.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Barbell_Triceps_Extension": {
+    "name_en": "Incline Barbell Triceps Extension",
+    "name_sv": "Lutande tricepsextension med skivstång",
+    "instructions_sv": [
+      "Ligg på en bänk med 45–75 graders lutning, greppa smalt med överhandsgrepp och håll stången över huvudet.",
+      "Andas in och sänk bakom huvudet tills underarmarna möter biceps.",
+      "Andas ut och sträck armarna.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll överarmarna stilla nära huvudet."
+  },
+  "Incline_Bench_Pull": {
+    "name_en": "Incline Bench Pull",
+    "name_sv": "Bench pull med hantlar på lutande bänk",
+    "instructions_sv": [
+      "Ligg på mage på en bänk med cirka 30 graders lutning, hantlarna hängande med överhandsgrepp och armbågarna utåt.",
+      "Andas ut och dra upp tills överarmarna är i höjd med ryggen.",
+      "Håll en sekund.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Cable_Chest_Press": {
+    "name_en": "Incline Cable Chest Press",
+    "name_sv": "Lutande bröstpress i kabel",
+    "instructions_sv": [
+      "Sitt och greppa handtagen med armbågarna i 90 grader och överarmarna 45 grader ut.",
+      "Pressa handtagen ihop framför dig med skulderbladen bak.",
+      "Gör en paus.",
+      "Återgå med spänning kvar i kablarna.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Cable_Flye": {
+    "name_en": "Incline Cable Flye",
+    "name_sv": "Lutande kabelflyes",
+    "instructions_sv": [
+      "Ställ en 45 graders bänk mellan två låga trissor och för ihop handtagen ovanför ansiktet.",
+      "Andas in och för armarna ut i en vid båge tills det sträcker i bröstet.",
+      "Andas ut och för ihop dem.",
+      "Håll en sekund.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armbågarna lätt böjda för att skona bicepssenan."
+  },
+  "Incline_Dumbbell_Bench_With_Palms_Facing_In": {
+    "name_en": "Incline Dumbbell Bench With Palms Facing In",
+    "name_sv": "Lutande hantelpress, handflatorna mot varandra",
+    "instructions_sv": [
+      "Ligg på en lutande bänk och för upp hantlarna en i taget med hjälp av låren.",
+      "Håll dem med handflatorna mot varandra och armbågarna utåt i 90 grader.",
+      "Andas in och sänk långsamt.",
+      "Andas ut och pressa upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Lägg tillbaka hantlarna på låren innan du släpper ner dem."
+  },
+  "Incline_Dumbbell_Curl": {
+    "name_en": "Incline Dumbbell Curl",
+    "name_sv": "Lutande hantelcurl",
+    "instructions_sv": [
+      "Sitt bakåtlutad på bänken med armarna hängande och handflatorna framåt.",
+      "Håll överarmarna stilla, andas ut och curla upp till axelhöjd.",
+      "Håll en sekund.",
+      "Andas in och sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Dumbbell_Flyes": {
+    "name_en": "Incline Dumbbell Flyes",
+    "name_sv": "Lutande hantelflyes",
+    "instructions_sv": [
+      "Ligg på en bänk med högst 30 graders lutning, armarna sträckta och lillfingrarna mot varandra.",
+      "Andas in och sänk ut åt sidorna medan du vrider handflatorna mot varandra.",
+      "Andas ut, för upp och vrid tillbaka.",
+      "Upprepa."
+    ],
+    "warning_sv": "Bara axlar och handleder ska röra sig, inte armbågarna."
+  },
+  "Incline_Dumbbell_Flyes_-_With_A_Twist": {
+    "name_en": "Incline Dumbbell Flyes - With A Twist",
+    "name_sv": "Lutande hantelflyes med vridning",
+    "instructions_sv": [
+      "Ligg på en bänk med högst 30 graders lutning och håll hantlarna rakt upp, lillfingrarna mot varandra.",
+      "Andas in och sänk i en båge med vridning till neutralt grepp.",
+      "Andas ut och vrid tillbaka på vägen upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Håll armbågarnas vinkel oförändrad."
+  },
+  "Incline_Dumbbell_Press": {
+    "name_en": "Incline Dumbbell Press",
+    "name_sv": "Lutande hantelpress",
+    "instructions_sv": [
+      "Ligg på en lutande bänk och för upp hantlarna en i taget med hjälp av låren.",
+      "Håll dem axelbrett med handflatorna framåt.",
+      "Andas ut och pressa upp.",
+      "Håll en sekund.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ],
+    "warning_sv": "Lägg tillbaka hantlarna på låren innan du släpper ner dem."
+  },
+  "Incline_Hammer_Curls": {
+    "name_en": "Incline Hammer Curls",
+    "name_sv": "Lutande hammercurl",
+    "instructions_sv": [
+      "Sitt stadigt mot en lutande bänk med hantlarna hängande, handflatorna mot varandra.",
+      "Curla upp med stilla överarmar.",
+      "Gör en paus.",
+      "Sänk långsamt.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Inner_Biceps_Curl": {
+    "name_en": "Incline Inner Biceps Curl",
+    "name_sv": "Lutande curl utåt för inre biceps",
+    "instructions_sv": [
+      "Ligg på en lutande bänk med armarna hängande och handflatorna utåt.",
+      "Andas ut och curla upp och utåt till axelhöjd vid sidan av axlarna.",
+      "Håll en sekund.",
+      "Andas in och sänk samma väg.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Push-Up": {
+    "name_en": "Incline Push-Up",
+    "name_sv": "Lutande armhävning",
+    "instructions_sv": [
+      "Sätt händerna på en bänk eller upphöjning, lite bredare än axelbrett.",
+      "Backa med fötterna så att kroppen är rak.",
+      "Sänk bröstet mot kanten.",
+      "Pressa upp till raka armar.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Push-Up_Close-Grip": {
+    "name_en": "Incline Push-Up Close-Grip",
+    "name_sv": "Lutande armhävning, smalt grepp",
+    "instructions_sv": [
+      "Sätt händerna tätt ihop på en stång i smithmaskin eller en upphöjning.",
+      "Backa med fötterna så att kroppen är rak.",
+      "Sänk bröstet mot stången.",
+      "Pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Push-Up_Depth_Jump": {
+    "name_en": "Incline Push-Up Depth Jump",
+    "name_sv": "Plyometrisk lutande armhävning",
+    "instructions_sv": [
+      "Ha fötterna på en cirka 30 cm hög låda och händerna mellan två mattor eller stepbrädor.",
+      "Sänk kroppen och tryck explosivt ifrån.",
+      "Landa med händerna på brädorna och dämpa med armbågarna.",
+      "Gå tillbaka på samma sätt och upprepa."
+    ]
+  },
+  "Incline_Push-Up_Medium": {
+    "name_en": "Incline Push-Up Medium",
+    "name_sv": "Lutande armhävning, medelbrett grepp",
+    "instructions_sv": [
+      "Sätt händerna axelbrett på en stång i smithmaskin eller en upphöjning.",
+      "Backa med fötterna så att kroppen är rak.",
+      "Sänk bröstet mot stången.",
+      "Pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Push-Up_Reverse_Grip": {
+    "name_en": "Incline Push-Up Reverse Grip",
+    "name_sv": "Lutande armhävning, omvänt grepp",
+    "instructions_sv": [
+      "Sätt händerna axelbrett på en stång med handflatorna uppåt.",
+      "Backa med fötterna så att kroppen är rak.",
+      "Sänk bröstet mot stången.",
+      "Pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Incline_Push-Up_Wide": {
+    "name_en": "Incline Push-Up Wide",
+    "name_sv": "Lutande armhävning, brett grepp",
+    "instructions_sv": [
+      "Sätt händerna bredare än axelbrett på en stång i smithmaskin eller en upphöjning.",
+      "Backa med fötterna så att kroppen är rak.",
+      "Sänk bröstet mot stången.",
+      "Pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Intermediate_Groin_Stretch": {
+    "name_en": "Intermediate Groin Stretch",
+    "name_sv": "Ljumskstretch med band",
+    "instructions_sv": [
+      "Ligg på rygg med raka ben och ett band runt ena foten.",
+      "För benet så långt åt sidan du kan.",
+      "Dra försiktigt tills det sträcker i ljumske och baksida lår.",
+      "Håll 10–20 sekunder och byt ben."
+    ]
+  },
+  "Intermediate_Hip_Flexor_and_Quad_Stretch": {
+    "name_en": "Intermediate Hip Flexor and Quad Stretch",
+    "name_sv": "Höftböjar- och framsida lår-stretch",
+    "instructions_sv": [
+      "Ligg på mage med ett band runt ena foten.",
+      "Böj knät och dra i bandet med båda händerna så att knä och höft lyfter från golvet.",
+      "Håll 10–20 sekunder och byt ben."
+    ]
+  },
+  "Internal_Rotation_with_Band": {
+    "name_en": "Internal Rotation with Band",
+    "name_sv": "Inåtrotation med gummiband",
+    "instructions_sv": [
+      "Fäst bandet i armbågshöjd och stå med höger sida mot fästet.",
+      "Greppa med höger hand, armbågen mot sidan i 90 grader och handen ut från kroppen.",
+      "Rotera armen in mot magen.",
+      "Gör en paus och återgå."
+    ],
+    "warning_sv": "Håll gärna en handduk mellan armbåge och sida."
+  },
+  "Inverted_Row": {
+    "name_en": "Inverted Row",
+    "name_sv": "Inverterad rodd",
+    "instructions_sv": [
+      "Ställ en stång i midjehöjd i en ställning eller smithmaskin.",
+      "Häng under den med brett grepp, rak kropp, raka armar och hälarna i golvet.",
+      "Dra bröstet mot stången och för ihop skulderbladen.",
+      "Gör en paus och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Inverted_Row_with_Straps": {
+    "name_en": "Inverted Row with Straps",
+    "name_sv": "Inverterad rodd i band",
+    "instructions_sv": [
+      "Häng rep eller slingor i en stadig ställning.",
+      "Häng under dem med rak kropp, raka armar och hälarna i golvet.",
+      "Dra bröstet mot händerna och för ihop skulderbladen.",
+      "Gör en paus och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Iron_Cross": {
+    "name_en": "Iron Cross",
+    "name_sv": "Järnkorset",
+    "instructions_sv": []
+  },
+  "Iron_Crosses_stretch": {
+    "name_en": "Iron Crosses (stretch)",
+    "name_sv": "Iron crosses (stretch)",
+    "instructions_sv": [
+      "Ligg på mage med armarna rakt ut och handflatorna mot golvet.",
+      "Böj ena knät och för benet bakom kroppen mot motsatt hand.",
+      "För tillbaka och byt ben direkt.",
+      "Gör 10–20 gånger."
+    ]
+  },
+  "Isometric_Chest_Squeezes": {
+    "name_en": "Isometric Chest Squeezes",
+    "name_sv": "Isometrisk bröstpress med händerna",
+    "instructions_sv": [
+      "Sitt eller stå med armbågarna i 90 grader och handflatorna ihop framför bröstet.",
+      "Pressa händerna mot varandra och öka spänningen långsamt.",
+      "Andas normalt och håll önskad tid.",
+      "Släpp långsamt, vila och upprepa."
+    ]
+  },
+  "Isometric_Neck_Exercise_-_Front_And_Back": {
+    "name_en": "Isometric Neck Exercise - Front And Back",
+    "name_sv": "Isometrisk nackträning, fram och bak",
+    "instructions_sv": [
+      "Håll huvudet rakt och lägg händerna mot pannan.",
+      "Pressa huvudet framåt utan att det rör sig.",
+      "Öka långsamt, andas normalt och håll.",
+      "Släpp, vila och gör samma sak med händerna mot bakhuvudet."
+    ],
+    "warning_sv": "Öka spänningen försiktigt."
+  },
+  "Isometric_Neck_Exercise_-_Sides": {
+    "name_en": "Isometric Neck Exercise - Sides",
+    "name_sv": "Isometrisk nackträning, sidorna",
+    "instructions_sv": [
+      "Håll huvudet rakt och lägg vänster hand mot vänster sida av huvudet.",
+      "Pressa åt vänster utan att huvudet rör sig.",
+      "Öka långsamt, andas normalt och håll.",
+      "Släpp, vila och byt sida."
+    ],
+    "warning_sv": "Öka spänningen försiktigt."
+  },
+  "Isometric_Wipers": {
+    "name_en": "Isometric Wipers",
+    "name_sv": "Isometric wipers",
+    "instructions_sv": [
+      "Stå i armhävningsläge med händerna strax utanför axelbrett.",
+      "För vikten så långt åt ena sidan du kan och böj den armbågen.",
+      "Pressa upp och sänk dig åt andra sidan.",
+      "Upprepa."
+    ]
+  },
+  "JM_Press": {
+    "name_en": "JM Press",
+    "name_sv": "JM-press",
+    "instructions_sv": [
+      "Ligg på en plan bänk och håll stången med raka armar ovanför övre bröstet, armbågarna inåt.",
+      "Andas in och sänk som i en liggande tricepsextension.",
+      "Halvvägs för du överarmarna mot benen så att stången rullar cirka 2–3 cm.",
+      "Andas ut och pressa upp.",
+      "Upprepa."
+    ]
+  },
+  "Jackknife_Sit-Up": {
+    "name_en": "Jackknife Sit-Up",
+    "name_sv": "Jackknife situps",
+    "instructions_sv": [
+      "Ligg på rygg med armarna sträckta bakom huvudet och raka ben.",
+      "Andas ut och lyft armar och ben samtidigt så att de möts.",
+      "Andas in och sänk.",
+      "Upprepa."
+    ]
+  },
+  "Janda_Sit-Up": {
+    "name_en": "Janda Sit-Up",
+    "name_sv": "Janda situps",
+    "instructions_sv": [
+      "Ligg i situpsläge med knäna i 90 grader och fötterna i golvet.",
+      "Spänn säte och baksida lår hårt.",
+      "Res dig långsamt på 3–6 sekunder medan du andas ut.",
+      "Andas in och sänk kontrollerat.",
+      "Upprepa."
+    ]
+  },
+  "Jefferson_Squats": {
+    "name_en": "Jefferson Squats",
+    "name_sv": "Jeffersonböj",
+    "instructions_sv": [
+      "Stå grensle över en skivstång, greppa framför med höger hand och bakom med vänster, handflatorna åt motsatta håll.",
+      "Res dig med stången, fötterna axelbrett.",
+      "Andas in och sätt dig tills låren är parallella, med upprätt rygg.",
+      "Tryck upp.",
+      "Upprepa."
+    ],
+    "warning_sv": "Lyft med benen, inte armarna. Knäna ska inte gå förbi tårna."
   }
 }
