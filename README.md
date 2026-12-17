@@ -1,6 +1,6 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.14. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
+A mobile-first web app for logging strength workouts, in Swedish and English. Version 0.15. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
@@ -21,7 +21,7 @@ A Swedish, mobile-first web app for logging strength workouts. Version 0.14. Fon
 - The back gesture on the phone goes one step back in the app instead of closing it (0.14).
 - Exercise list and a page per exercise: muscles on the body drawing, equipment and what you did last time.
 - Admin area at `/admin` (desktop-oriented): add users, reset PINs, edit/hide exercises, add custom exercises.
-- Light and dark theme. UI language: Swedish.
+- Light and dark theme. UI language: English or Swedish (0.15), chosen on the profile page and saved on the account; new and existing accounts start in English. The admin page is Swedish for now.
 
 Not yet included: charts over time.
 
@@ -29,7 +29,7 @@ Stack: TypeScript, Node 24 (runs `.ts` directly, built-in `node:sqlite`), SQLite
 
 ## Guides
 
-The setup guide, the user guide and the admin guide are on the project site (in Swedish):
+The setup guide, the user guide and the admin guide are on the project site, in Swedish and English (a language link is at the top of every page):
 
 **https://lyzio.github.io/OpenStrength/**
 

@@ -37,3 +37,6 @@ table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:6px 0 24px}
+.langbar{background:var(--bg);border-bottom:1px solid var(--line,#8884);font-size:.9rem}
+.langbar .wrap{display:flex;gap:14px;justify-content:flex-end;padding-top:6px;padding-bottom:6px}
+.langbar a[aria-current]{font-weight:700;text-decoration:none}

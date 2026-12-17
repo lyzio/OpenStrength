@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start – OpenStrength</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="langbar"><div class="wrap"><a href="../index.html" lang="sv" hreflang="sv">Svenska</a><a href="index.html" lang="en" hreflang="en" aria-current="true">English</a></div></div>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Main menu"><a href="index.html" aria-current="page">Start</a><a href="installation.html">Installation</a><a href="userguide.html">User guide</a><a href="adminguide.html">Admin guide</a><a href="https://github.com/lyzio/OpenStrength">Source code</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>OpenStrength</h1>
+<p class="lead">A mobile-friendly web app for logging strength training, in Swedish and English. You run it yourself on your own server.</p>
+
+<div class="cards">
+<div class="card"><h3><a href="installation.html">Installation</a></h3><p>How to run OpenStrength on your own server with Podman and Caddy, with Caddy directly on the server or in a container.</p></div>
+<div class="card"><h3><a href="userguide.html">User guide</a></h3><p>How to log workouts, see statistics, connect your watch through Intervals.icu and edit a finished workout.</p></div>
+<div class="card"><h3><a href="adminguide.html">Admin guide</a></h3><p>How to add users, change a PIN and manage the exercise list.</p></div>
+</div>
+
+<h2>What the app can do</h2>
+<ul>
+<li>Log workouts with exercises and sets (reps and kg) and see how many kilos you have lifted in total.</li>
+<li>Muscle statistics on a body picture, with a balance hint on the start page.</li>
+<li>Approximate calories based on how heavy the workout was, your weight and the time.</li>
+<li>Optional: calories and heart rate from your watch through Intervals.icu (the app only reads).</li>
+<li>Edit a finished workout afterwards.</li>
+<li>Swedish or English, chosen on the profile page and saved on your account.</li>
+<li>Light and dark theme, and you can install the app from Chrome.</li>
+</ul>
+
+<h2>Free software</h2>
+<p>OpenStrength is released under the licence AGPL-3.0-or-later. You may use, change and share it. If you run a changed version for others, they must be able to get the source code of that very version. The app therefore shows a link, <em>Source code</em>, on the profile page. If you run a changed copy, set where your source code is with the setting <code>SOURCE_URL</code> (see <a href="installation.html#configuration">Installation</a>). Read the licence text for the exact terms.</p>
+<p>The source code is on <a href="https://github.com/lyzio/OpenStrength">GitHub</a>.</p>
+
+<h2>Exercise data</h2>
+<p>The exercise list comes from <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a> (public domain). In English the original names and instructions are shown as they are. The Swedish names are a rough word-for-word translation. As an admin you can correct them, see the <a href="adminguide.html">Admin guide</a>.</p>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength is free software under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Source code on GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>

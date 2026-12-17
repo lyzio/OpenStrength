@@ -1,6 +1,7 @@
 // 0.11: the rest timer. It counts from a point in time, so it stays right after the app has been in the background.
 // The screen is kept on while it counts; at zero the phone vibrates and beeps if the app is in front.
 import { fmtRest } from "../shared/goals.ts";
+import { tr } from "./i18n.ts";
 
 const STEP_SEC = 15;
 let endsAt = 0;
@@ -54,10 +55,10 @@ function signal() {
 }
 
 function inner(): string {
-  const clock = `<div class="muted">Vila</div><div class="rest-clock" role="timer">${fmtRest(left())}</div>`;
-  if (done) return `${clock}<div style="margin-bottom:8px"><b>Vilan är slut: set ${setNo}</b></div><button class="btn p block" data-rest="close">Stäng</button>`;
+  const clock = `<div class="muted">${tr("Vila")}</div><div class="rest-clock" role="timer">${fmtRest(left())}</div>`;
+  if (done) return `${clock}<div style="margin-bottom:8px"><b>${tr("Vilan är slut: set {n}", { n: setNo })}</b></div><button class="btn p block" data-rest="close">${tr("Stäng")}</button>`;
   return `${clock}<div class="zbar"><i style="width:${Math.min(100, (left() / totalSec) * 100)}%"></i></div>
-    <div class="restbtns"><button class="btn sm" data-rest="less">−${STEP_SEC} s</button><button class="btn sm" data-rest="more">+${STEP_SEC} s</button><button class="btn sm" data-rest="close">Hoppa över</button></div>`;
+    <div class="restbtns"><button class="btn sm" data-rest="less">−${STEP_SEC} ${tr("s")}</button><button class="btn sm" data-rest="more">+${STEP_SEC} ${tr("s")}</button><button class="btn sm" data-rest="close">${tr("Hoppa över")}</button></div>`;
 }
 const element = () => document.getElementById("rest");
 function draw() {

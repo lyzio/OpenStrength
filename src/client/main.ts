@@ -11,6 +11,8 @@ import { effectiveGoal, fmtRest, GOAL_ROWS, goalForReps, type Goal } from "../sh
 import { initPlans, type PlanListItem } from "./plans.ts";
 import { restCard, startRest, stopRest } from "./rest.ts";
 import { initBack } from "./back.ts";
+import { dateLocale, forceLang, goalLabel, initLang, lang, setLang, tr, warmupLabel } from "./i18n.ts";
+import { isLang, type Lang } from "../shared/lang.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
 /** 0.8: what is shown while logging sets: last time, the estimated max, the target percent and the recommended weight. */
@@ -74,18 +76,23 @@ interface Meta { muscles: Record<string, string>; equipment: Record<string, stri
 
 const app = document.getElementById("app")!;
 const isAdminPage = location.pathname.startsWith("/admin");
+// 0.15: the language of this device until the account is known. The admin page stays Swedish for now.
+initLang();
+if (isAdminPage) forceLang("sv");
 
 // ---------- helpers ----------
 const esc = (s: unknown): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const kg = (n: number) => `${Math.round(n * 10) / 10}`.replace(".", ",");
 const fmtVolume = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kg`;
-const fmtKcal = (n: number) => `ca ${(Math.round(n / 10) * 10).toLocaleString("sv-SE")} kcal`;
+const fmtKcal = (n: number) => tr("ca {kcal} kcal", { kcal: (Math.round(n / 10) * 10).toLocaleString("sv-SE") });
 /** The watch's own number is exact, so no "ca" and no rounding to tens. */
 const fmtWatchKcal = (n: number) => `${Math.round(n).toLocaleString("sv-SE")} kcal`;
 const fmtTime = (s: number) => new Date(s * 1000).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
-const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" });
 /** Seconds as minutes:seconds, for the time spent in a heart rate zone. */
+/** "1 övning" / "3 övningar". */
+const exCount = (n: number) => (n === 1 ? tr("1 övning") : tr("{n} övningar", { n }));
 const fmtMinSec = (secs: number) => {
   const t = Math.round(secs);
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
@@ -105,14 +112,15 @@ class ApiError extends Error {
 async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method,
-    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    // 0.15: the language of this device, used by the server for the login page and for key-less answers.
+    headers: { "X-Language": lang(), ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "Något gick fel.");
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? tr("Något gick fel."));
   return data as T;
 }
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Något gick fel.");
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : tr("Något gick fel."));
 
 // theme
 function applyTheme() {
@@ -143,7 +151,7 @@ function toast(msg: string) {
   else alert(msg);
 }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const themeBtn = `<button class="linkbtn" data-act="theme">Ljust/mörkt</button>`;
+const themeBtn = () => `<button class="linkbtn" data-act="theme">${tr("Ljust/mörkt")}</button>`;
 actions.theme = () => toggleTheme();
 
 let timer: number | undefined;
@@ -161,7 +169,7 @@ function clearTimer() {
 interface InstallPrompt extends Event { prompt(): Promise<unknown> }
 let installPrompt: InstallPrompt | null = null;
 const installButton = () =>
-  `<button class="btn block" id="install" data-act="install" style="margin:12px 0" ${installPrompt ? "" : "hidden"}>Spara som app</button>`;
+  `<button class="btn block" id="install" data-act="install" style="margin:12px 0" ${installPrompt ? "" : "hidden"}>${tr("Spara som app")}</button>`;
 const showInstall = () => {
   const el = document.getElementById("install");
   if (el) el.hidden = !installPrompt;
@@ -203,14 +211,14 @@ function viewLogin() {
     .map((k) => (k === "" ? "<div></div>" : `<button data-act="key" data-k="${k}">${k}</button>`))
     .join("");
   app.innerHTML = `
-    <h1 style="margin-top:40px">OpenStrength</h1>
-    <p class="muted">Logga in</p>
-    <input id="u" placeholder="Användarnamn" autocomplete="username" autocapitalize="none" value="${esc(loginName)}">
+    <h1 style="margin-top:40px">${tr("OpenStrength")}</h1>
+    <p class="muted">${tr("Logga in")}</p>
+    <input id="u" placeholder="${tr("Användarnamn")}" autocomplete="username" autocapitalize="none" value="${esc(loginName)}">
     <div class="pindots">${dots}</div>
     <div class="error" id="err" role="alert">${esc(loginErr)}</div>
     <div class="pad">${keys}</div>
     ${installButton()}
-    <div style="text-align:center">${themeBtn}</div>`;
+    <div style="text-align:center">${themeBtn()}</div>`;
   $<HTMLInputElement>("u").addEventListener("input", (e) => {
     loginName = (e.target as HTMLInputElement).value;
   });
@@ -224,8 +232,9 @@ actions.key = async (el) => {
   const attempt = pin;
   pin = "";
   try {
-    const r = await api<{ username: string }>("POST", "/api/login", { username: loginName.trim(), pin: attempt });
+    const r = await api<{ username: string; language: Lang }>("POST", "/api/login", { username: loginName.trim(), pin: attempt });
     username = r.username;
+    setLang(r.language);
     localStorage.setItem("lastUser", r.username);
     await viewHome();
   } catch (e) {
@@ -249,28 +258,28 @@ async function viewHome() {
   const names = (list: string[]) => esc(list.map(muscleName).join(", "));
   const hint =
     balance && (balance.needsMore.length || balance.gettingMost.length)
-      ? `<div class="hint"><div class="muted">Muskelbalans, senaste 30 dagarna</div>
-        ${balance.needsMore.length ? `<div><b>Behöver mer:</b> ${names(balance.needsMore)}</div>` : ""}
-        ${balance.gettingMost.length ? `<div><b>Får mest:</b> ${names(balance.gettingMost)}</div>` : ""}</div>`
+      ? `<div class="hint"><div class="muted">${tr("Muskelbalans, senaste 30 dagarna")}</div>
+        ${balance.needsMore.length ? `<div><b>${tr("Behöver mer:")}</b> ${names(balance.needsMore)}</div>` : ""}
+        ${balance.gettingMost.length ? `<div><b>${tr("Får mest:")}</b> ${names(balance.gettingMost)}</div>` : ""}</div>`
       : "";
   const recent = history
     .slice(0, 3)
     .map(
       (h) => `<div class="card" data-act="open-workout" data-id="${h.id}" style="cursor:pointer">
-        <div class="row"><b>Pass ${fmtDate(h.startedAt)}</b><span class="muted">${fmtDate(h.startedAt)}</span></div>
-        <div class="muted">${h.exerciseCount} övningar · ${fmtVolume(h.totalVolume)}</div></div>`,
+        <div class="row"><b>${tr("Pass {date}", { date: fmtDate(h.startedAt) })}</b><span class="muted">${fmtDate(h.startedAt)}</span></div>
+        <div class="muted">${exCount(h.exerciseCount)} · ${fmtVolume(h.totalVolume)}</div></div>`,
     )
     .join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Hej ${esc(username)}</h2><div><button class="linkbtn" data-act="profile">Profil</button>${themeBtn}<button class="linkbtn" data-act="logout">Logga ut</button></div></div>
-    <button class="btn p big block" data-act="start">${active ? "Fortsätt pass" : "Starta pass"}</button>
-    <button class="btn block second" data-act="plan-new">Planera pass</button>
+    <div class="topbar"><h2>${tr("Hej {name}", { name: esc(username) })}</h2><div><button class="linkbtn" data-act="profile">${tr("Profil")}</button>${themeBtn()}<button class="linkbtn" data-act="logout">${tr("Logga ut")}</button></div></div>
+    <button class="btn p big block" data-act="start">${active ? tr("Fortsätt pass") : tr("Starta pass")}</button>
+    <button class="btn block second" data-act="plan-new">${tr("Planera pass")}</button>
     ${plans.homeList(planList)}
-    <button class="btn block second" data-act="stats">Muskelstatistik</button>
-    <button class="btn block second" data-act="exercises">Övningar</button>
+    <button class="btn block second" data-act="stats">${tr("Muskelstatistik")}</button>
+    <button class="btn block second" data-act="exercises">${tr("Övningar")}</button>
     ${hint}
-    <div class="row" style="margin-top:18px"><span class="muted">Senaste passen</span>${history.length > 3 ? `<button class="linkbtn" data-act="history">Visa alla</button>` : ""}</div>
-    ${recent || `<div class="card muted">Inga pass än. Starta ditt första!</div>`}
+    <div class="row" style="margin-top:18px"><span class="muted">${tr("Senaste passen")}</span>${history.length > 3 ? `<button class="linkbtn" data-act="history">${tr("Visa alla")}</button>` : ""}</div>
+    ${recent || `<div class="card muted">${tr("Inga pass än. Starta ditt första!")}</div>`}
     ${installButton()}
     <div id="err" class="error"></div>`;
 }
@@ -295,15 +304,15 @@ async function viewHistory() {
   clearTimer();
   const history = await api<HistoryItem[]>("GET", "/api/workouts");
   app.innerHTML = `
-    <div class="topbar"><h2>Historik</h2><button class="linkbtn" data-act="home">Tillbaka</button></div>
+    <div class="topbar"><h2>${tr("Historik")}</h2><button class="linkbtn" data-act="home">${tr("Tillbaka")}</button></div>
     ${
       history
         .map(
           (h) => `<div class="card" data-act="open-workout" data-id="${h.id}" style="cursor:pointer">
         <div class="row"><b>${fmtDate(h.startedAt)}</b><span class="tag">${fmtVolume(h.totalVolume)}</span></div>
-        <div class="muted">${h.exerciseCount} övningar</div></div>`,
+        <div class="muted">${exCount(h.exerciseCount)}</div></div>`,
         )
-        .join("") || `<div class="card muted">Inga pass än.</div>`
+        .join("") || `<div class="card muted">${tr("Inga pass än.")}</div>`
     }`;
 }
 actions.home = () => viewHome();
@@ -311,8 +320,8 @@ actions.home = () => viewHome();
 // Calorie box; before a body weight is saved it leads to the profile page.
 const calorieBox = (value: string | null, source = "") =>
   value === null
-    ? `<button class="card stat" data-act="profile-from-workout"><span class="muted">Kalorier</span><span class="stat-value link">Lägg till vikt</span></button>`
-    : `<div class="card stat"><span class="muted">Kalorier${source ? ` · ${source}` : ""}</span><span class="stat-value" id="kcal">${value}</span></div>`;
+    ? `<button class="card stat" data-act="profile-from-workout"><span class="muted">${tr("Kalorier")}</span><span class="stat-value link">${tr("Lägg till vikt")}</span></button>`
+    : `<div class="card stat"><span class="muted">${tr("Kalorier")}${source ? ` · ${source}` : ""}</span><span class="stat-value" id="kcal">${value}</span></div>`;
 const elapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - w.startedAt);
 /** Time since lifting began: the whole workout, or since "Starta styrkan" when there was a warm-up. */
 const strengthElapsed = (w: Workout) => Math.max(0, Math.floor(Date.now() / 1000) - (w.strengthStartedAt ?? w.startedAt));
@@ -328,30 +337,30 @@ let askRir: { setId: number; restSec: number; setNo: number } | null = null;
 const repsLeftButtons = [0, 1, 2, 3, 4, 5];
 /** The question after a set. A set that is never answered counts as skipped. */
 const rirPrompt = (setNo: number, setId: number) =>
-  `<div class="rirask"><div><b>Hur många reps hade du kvar?</b> <span class="muted">Set ${setNo}</span></div>
+  `<div class="rirask"><div><b>${tr("Hur många reps hade du kvar?")}</b> <span class="muted">Set ${setNo}</span></div>
     <div class="rirbtns">${repsLeftButtons
       .map((n) => `<button class="btn" data-act="rir" data-set="${setId}" data-n="${n}">${n === 5 ? "5+" : n}</button>`)
       .join("")}</div>
-    <button class="linkbtn" data-act="rir-skip">Hoppa över</button></div>`;
+    <button class="linkbtn" data-act="rir-skip">${tr("Hoppa över")}</button></div>`;
 
 /** Last time, the estimated max and the recommended weight for one exercise in the ongoing workout. Nothing for a new exercise. */
 function hintBlock(e: WEx): string {
   const h = e.hint;
   if (!h || (!h.last && h.estimatedMax === null && !e.goal)) return `<div data-hint="${e.id}"></div>`;
   const last = h.last
-    ? `<div>Förra gången (${fmtDate(h.last.startedAt)}): ${h.last.sets.map((s) => `${s.reps} × ${kg(s.weightKg)}`).join(", ")} kg</div>`
+    ? `<div>${tr("Förra gången ({date}): {sets} kg", { date: fmtDate(h.last.startedAt), sets: h.last.sets.map((s) => `${s.reps} × ${kg(s.weightKg)}`).join(", ") })}</div>`
     : "";
   const max = e.goal
-    ? `<div>${h.estimatedMax === null ? "" : `${h.maxIsTested ? "Testat max" : "Uppskattad max"}: <b>ca ${kg(h.estimatedMax)} kg</b>`}</div>
+    ? `<div>${h.estimatedMax === null ? "" : `${h.maxIsTested ? tr("Testat max") : tr("Uppskattad max")}: <b>${tr("ca {kg} kg", { kg: kg(h.estimatedMax) })}</b>`}</div>
         <div data-goalhint="${e.id}">${goalText(e, nextReps(e))}</div>
         <div class="muted typed" data-typed="${e.id}"></div>`
     : h.estimatedMax === null
       ? ""
-      : `<div>${h.maxIsTested ? "Testat max" : "Uppskattad max"}: <b>ca ${kg(h.estimatedMax)} kg</b></div>
-        <div>Förslag: <b>${h.recommendedKg === null ? "–" : `${kg(h.recommendedKg)} kg`}</b></div>
-        <div class="pctrow"><label class="muted">Mål <input type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1"
-            data-pct="${h.targetIsCustom ? "own" : "default"}" data-ctx="workout" data-ex="${e.exerciseId}" value="${h.targetPercent}" aria-label="Mål i procent av max"> % av max</label>
-          ${h.targetIsCustom ? `<button class="linkbtn" data-act="pct-reset" data-ctx="workout" data-ex="${e.exerciseId}">Använd standard</button>` : `<span class="muted">(standard)</span>`}</div>
+      : `<div>${h.maxIsTested ? tr("Testat max") : tr("Uppskattad max")}: <b>${tr("ca {kg} kg", { kg: kg(h.estimatedMax) })}</b></div>
+        <div>${tr("Förslag:")} <b>${h.recommendedKg === null ? "–" : `${kg(h.recommendedKg)} kg`}</b></div>
+        <div class="pctrow"><label class="muted">${tr("Mål")} <input type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1"
+            data-pct="${h.targetIsCustom ? "own" : "default"}" data-ctx="workout" data-ex="${e.exerciseId}" value="${h.targetPercent}" aria-label="${tr("Mål i procent av max")}"> ${tr("% av max")}</label>
+          ${h.targetIsCustom ? `<button class="linkbtn" data-act="pct-reset" data-ctx="workout" data-ex="${e.exerciseId}">${tr("Använd standard")}</button>` : `<span class="muted">${tr("(standard)")}</span>`}</div>
         <div class="muted typed" data-typed="${e.id}"></div>`;
   return `<div class="lifthint" data-hint="${e.id}">${last}${max}</div>`;
 }
@@ -369,11 +378,11 @@ function goalText(e: WEx, reps: number | null): string {
   if (!g) return "";
   const row = GOAL_ROWS[g];
   const weight = recommendedWeight(e.hint?.estimatedMax ?? null, row.percent);
-  return `Förslag: <b>${row.percent} %${weight === null ? "" : ` · ${kg(weight)} kg`}</b> · ${row.reps} reps · vila ${fmtRest(row.restSec)}${g === e.goal ? "" : ` <span class="muted">(${reps} reps: ${row.label})</span>`}`;
+  return `${tr("Förslag:")} <b>${row.percent} %${weight === null ? "" : ` · ${kg(weight)} kg`}</b> · ${row.reps} reps · ${tr("vila {time}", { time: fmtRest(row.restSec) })}${g === e.goal ? "" : ` <span class="muted">(${tr("{reps} reps: {goal}", { reps: reps ?? 0, goal: goalLabel(g) })})</span>`}`;
 }
 const goalChips = (e: WEx) =>
-  `<div class="muted" style="margin-top:8px">Träningsmål</div><div class="chips goals">${(Object.keys(GOAL_ROWS) as Goal[])
-    .map((g) => `<button class="tag ${e.goal === g ? "on" : ""}" data-act="goal" data-we="${e.id}" data-g="${g}" aria-pressed="${e.goal === g}">${GOAL_ROWS[g].label}</button>`)
+  `<div class="muted" style="margin-top:8px">${tr("Träningsmål")}</div><div class="chips goals">${(Object.keys(GOAL_ROWS) as Goal[])
+    .map((g) => `<button class="tag ${e.goal === g ? "on" : ""}" data-act="goal" data-we="${e.id}" data-g="${g}" aria-pressed="${e.goal === g}">${goalLabel(g)}</button>`)
     .join("")}</div>`;
 /** Shows how far the kg typed in a set form is from the estimated max. */
 function updateTyped(weId: number) {
@@ -383,7 +392,7 @@ function updateTyped(weId: number) {
   const input = document.querySelector<HTMLInputElement>(`.setform[data-we="${weId}"] [data-f="kg"]`);
   const typed = input ? parseDecimal(input.value || "0") : 0;
   const p = e?.hint ? percentOfMax(typed, e.hint.estimatedMax) : null;
-  out.textContent = p === null ? "" : `${kg(typed)} kg är ${p} % av uppskattad max.`;
+  out.textContent = p === null ? "" : tr("{kg} kg är {p} % av uppskattad max.", { kg: kg(typed), p });
 }
 app.addEventListener("input", (ev) => {
   const t = ev.target as HTMLElement;
@@ -400,9 +409,9 @@ app.addEventListener("input", (ev) => {
 
 /** Which tab is shown on "Avsluta pass" and "Passet klart" when there is a warm-up. */
 let tab: Part = "warmup";
-const TAB_LABELS: [Part, string][] = [["warmup", "Uppvärmning"], ["strength", "Styrka"]];
+const tabLabels = (): [Part, string][] => [["warmup", tr("Uppvärmning")], ["strength", tr("Styrka")]];
 const tabBar = () =>
-  `<div class="tabs" role="tablist">${TAB_LABELS.map(
+  `<div class="tabs" role="tablist">${tabLabels().map(
     ([k, label]) => `<button role="tab" data-act="part-tab" data-tab="${k}" aria-selected="${k === tab}">${label}</button>`,
   ).join("")}</div>`;
 const panel = (part: Part, html: string) => `<div data-panel="${part}" ${part === tab ? "" : "hidden"}>${html}</div>`;
@@ -412,7 +421,7 @@ actions["part-tab"] = (el) => {
   for (const b of app.querySelectorAll<HTMLElement>('[data-act="part-tab"]')) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   for (const p of app.querySelectorAll<HTMLElement>("[data-panel]")) p.hidden = p.dataset.panel !== tab;
 };
-const fmtMin = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
+const fmtMin = (sec: number) => tr("{n} min", { n: Math.max(1, Math.round(sec / 60)) });
 
 /** The warm-up form: the question when a workout starts, and changing it later (during or after the workout). */
 let warmupForm: { w: Workout; from: "workout" | "edit"; type: WarmupType | null } | null = null;
@@ -422,24 +431,24 @@ function viewWarmup(w: Workout, from: "workout" | "edit") {
   const startedAt = w.warmup?.startedAt ?? w.warmupRunning?.startedAt ?? w.startedAt;
   const finished = w.finishedAt !== null;
   const types = WARMUP_TYPES.map(
-    (t) => `<button class="btn ${t === warmupForm!.type ? "p" : ""}" data-act="wu-type" data-t="${t}" aria-pressed="${t === warmupForm!.type}">${WARMUP_LABELS[t]}</button>`,
+    (t) => `<button class="btn ${t === warmupForm!.type ? "p" : ""}" data-act="wu-type" data-t="${t}" aria-pressed="${t === warmupForm!.type}">${warmupLabel(t)}</button>`,
   ).join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Uppvärmning</h2>${w.warmupState === "ask" && !finished ? "" : `<button class="linkbtn" data-act="wu-back">Tillbaka</button>`}</div>
-    <div class="card"><div class="muted" style="margin-bottom:8px">Typ</div><div class="types">${types}</div></div>
-    ${w.warmupState === "ask" && !finished ? `<button class="btn p block big" style="margin-bottom:10px" data-act="wu-start-clock">Starta uppvärmning</button>
-    <p class="muted" style="text-align:center">Klockan stoppar när du trycker Starta styrkan. Eller skriv minuterna själv här nedanför.</p>` : ""}
-    <div class="card"><label class="muted" for="wu-min">Längd (minuter)</label>
+    <div class="topbar"><h2>${tr("Uppvärmning")}</h2>${w.warmupState === "ask" && !finished ? "" : `<button class="linkbtn" data-act="wu-back">${tr("Tillbaka")}</button>`}</div>
+    <div class="card"><div class="muted" style="margin-bottom:8px">${tr("Typ")}</div><div class="types">${types}</div></div>
+    ${w.warmupState === "ask" && !finished ? `<button class="btn p block big" style="margin-bottom:10px" data-act="wu-start-clock">${tr("Starta uppvärmning")}</button>
+    <p class="muted" style="text-align:center">${tr("Klockan stoppar när du trycker Starta styrkan. Eller skriv minuterna själv här nedanför.")}</p>` : ""}
+    <div class="card"><label class="muted" for="wu-min">${tr("Längd (minuter)")}</label>
       <input id="wu-min" type="number" inputmode="numeric" min="1" max="${MAX_WARMUP_MINUTES}" autocomplete="off" value="${w.warmup ? Math.round(w.warmup.enteredSec / 60) : (w.warmupPlan?.minutes ?? "")}">
-      ${w.warmup && w.warmup.caloriesSource === "watch" && w.warmup.lengthSec !== w.warmup.enteredSec ? `<div class="muted" style="margin:4px 0 8px">Klockans längd (${fmtMin(w.warmup.lengthSec)}) visas i stället för den du skriver.</div>` : ""}
-      <label class="muted" for="wu-start" style="display:block;margin-top:8px">Starttid</label>
+      ${w.warmup && w.warmup.caloriesSource === "watch" && w.warmup.lengthSec !== w.warmup.enteredSec ? `<div class="muted" style="margin:4px 0 8px">${tr("Klockans längd ({time}) visas i stället för den du skriver.", { time: fmtMin(w.warmup.lengthSec) })}</div>` : ""}
+      <label class="muted" for="wu-start" style="display:block;margin-top:8px">${tr("Starttid")}</label>
       <input id="wu-start" type="${finished ? "datetime-local" : "time"}" value="${finished ? toLocalInput(startedAt) : fmtTime(startedAt)}">
     </div>
     <div id="err" class="error" role="alert"></div>
-    <button class="btn ${w.warmupState === "ask" && !finished ? "" : "p"} block big" data-act="wu-save">Spara uppvärmning</button>
-    ${(w.warmupState === "ask" || w.warmupState === "running") && !finished ? `<button class="btn block big second" data-act="wu-skip">Hoppa över</button>` : ""}
-    ${w.warmup ? `<div class="row"><span></span><button class="linkbtn danger" data-act="wu-remove">Ta bort uppvärmningen</button></div>` : ""}
-    ${finished ? "" : `<div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>`}`;
+    <button class="btn ${w.warmupState === "ask" && !finished ? "" : "p"} block big" data-act="wu-save">${tr("Spara uppvärmning")}</button>
+    ${(w.warmupState === "ask" || w.warmupState === "running") && !finished ? `<button class="btn block big second" data-act="wu-skip">${tr("Hoppa över")}</button>` : ""}
+    ${w.warmup ? `<div class="row"><span></span><button class="linkbtn danger" data-act="wu-remove">${tr("Ta bort uppvärmningen")}</button></div>` : ""}
+    ${finished ? "" : `<div class="row"><button class="linkbtn" data-act="home">${tr("Till startsidan")}</button><button class="linkbtn danger" data-act="discard">${tr("Släng pass")}</button></div>`}`;
   scrollTo(0, 0);
 }
 /** Back to where the warm-up form was opened from. */
@@ -477,25 +486,25 @@ function warmupStart(w: Workout, value: string): number | null {
 actions["wu-save"] = async () => {
   if (!warmupForm) return;
   const { w, type } = warmupForm;
-  if (!type) return toast("Välj typ av uppvärmning.");
+  if (!type) return toast(tr("Välj typ av uppvärmning."));
   const minutes = Number((inputValue("wu-min") ?? "").trim());
-  if (!Number.isInteger(minutes) || minutes < 1) return toast("Ange hur många minuter.");
+  if (!Number.isInteger(minutes) || minutes < 1) return toast(tr("Ange hur många minuter."));
   const startedAt = warmupStart(w, inputValue("wu-start") ?? "");
-  if (startedAt === null) return toast("Ange en starttid.");
-  await leaveWarmup(await api<Workout>("PUT", `/api/workouts/${w.id}/warmup`, { type, minutes, startedAt }), "Uppvärmningen är sparad.");
+  if (startedAt === null) return toast(tr("Ange en starttid."));
+  await leaveWarmup(await api<Workout>("PUT", `/api/workouts/${w.id}/warmup`, { type, minutes, startedAt }), tr("Uppvärmningen är sparad."));
 };
 actions["wu-start-clock"] = async () => {
   if (!warmupForm) return;
   const { w, type } = warmupForm;
-  if (!type) return toast("Välj typ av uppvärmning.");
+  if (!type) return toast(tr("Välj typ av uppvärmning."));
   await leaveWarmup(await api<Workout>("POST", `/api/workouts/${w.id}/warmup/start`, { type }));
 };
 actions["wu-skip"] = async () => {
   if (warmupForm) await leaveWarmup(await api<Workout>("DELETE", `/api/workouts/${warmupForm.w.id}/warmup`));
 };
 actions["wu-remove"] = async () => {
-  if (warmupForm && confirm("Ta bort uppvärmningen?")) {
-    await leaveWarmup(await api<Workout>("DELETE", `/api/workouts/${warmupForm.w.id}/warmup`), "Uppvärmningen är borttagen.");
+  if (warmupForm && confirm(tr("Ta bort uppvärmningen?"))) {
+    await leaveWarmup(await api<Workout>("DELETE", `/api/workouts/${warmupForm.w.id}/warmup`), tr("Uppvärmningen är borttagen."));
   }
 };
 actions["wu-back"] = async () => {
@@ -506,21 +515,21 @@ actions["wu-change"] = async () => {
 };
 
 const warmupCard = (u: Warmup, button: string) =>
-  `<div class="card"><div class="muted">Uppvärmning</div><div class="stat-value">${WARMUP_LABELS[u.type]} · ${fmtMin(u.lengthSec)}</div>
-    <div class="muted" style="margin-bottom:8px">Start ${fmtTime(u.startedAt)}</div>${button}</div>`;
+  `<div class="card"><div class="muted">${tr("Uppvärmning")}</div><div class="stat-value">${warmupLabel(u.type)} · ${fmtMin(u.lengthSec)}</div>
+    <div class="muted" style="margin-bottom:8px">${tr("Start {time}", { time: fmtTime(u.startedAt) })}</div>${button}</div>`;
 
 /** 0.12: the warm-up stopwatch. It counts from the start time, so it stays right after the app has been in the background. */
 function viewWarmupRunning(w: Workout) {
   clearTimer();
   const u = w.warmupRunning!;
   app.innerHTML = `
-    <h2>Pågående pass</h2>
-    <div class="card" style="text-align:center"><div class="muted">Uppvärmning · ${WARMUP_LABELS[u.type]}</div>
-      <div class="rest-clock" role="timer" id="wu-clock"></div><div class="muted" style="margin-bottom:8px">Start ${fmtTime(u.startedAt)}</div>
-      <button class="btn block" data-act="wu-change">Ändra</button></div>
-    <button class="btn p block big" data-act="strength-start">Starta styrkan</button>
-    <p class="muted" style="text-align:center">Stoppar klockan och fyller i minuterna.</p>
-    <div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>
+    <h2>${tr("Pågående pass")}</h2>
+    <div class="card" style="text-align:center"><div class="muted">${tr("Uppvärmning")} · ${warmupLabel(u.type)}</div>
+      <div class="rest-clock" role="timer" id="wu-clock"></div><div class="muted" style="margin-bottom:8px">${tr("Start {time}", { time: fmtTime(u.startedAt) })}</div>
+      <button class="btn block" data-act="wu-change">${tr("Ändra")}</button></div>
+    <button class="btn p block big" data-act="strength-start">${tr("Starta styrkan")}</button>
+    <p class="muted" style="text-align:center">${tr("Stoppar klockan och fyller i minuterna.")}</p>
+    <div class="row"><button class="linkbtn" data-act="home">${tr("Till startsidan")}</button><button class="linkbtn danger" data-act="discard">${tr("Släng pass")}</button></div>
     <div id="err" class="error" role="alert"></div>`;
   const tick = () => ($("wu-clock").textContent = fmtMinSec(Math.max(0, Date.now() / 1000 - u.startedAt)));
   tick();
@@ -531,11 +540,11 @@ function viewWarmupRunning(w: Workout) {
 function viewStrengthStart(w: Workout) {
   clearTimer();
   app.innerHTML = `
-    <h2>Pågående pass</h2>
-    ${warmupCard(w.warmup!, `<button class="btn block" data-act="wu-change">Ändra</button>`)}
-    <button class="btn p block big" data-act="strength-start">Starta styrkan</button>
-    <p class="muted" style="text-align:center">Tryck när du börjar lyfta.</p>
-    <div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>
+    <h2>${tr("Pågående pass")}</h2>
+    ${warmupCard(w.warmup!, `<button class="btn block" data-act="wu-change">${tr("Ändra")}</button>`)}
+    <button class="btn p block big" data-act="strength-start">${tr("Starta styrkan")}</button>
+    <p class="muted" style="text-align:center">${tr("Tryck när du börjar lyfta.")}</p>
+    <div class="row"><button class="linkbtn" data-act="home">${tr("Till startsidan")}</button><button class="linkbtn danger" data-act="discard">${tr("Släng pass")}</button></div>
     <div id="err" class="error" role="alert"></div>`;
   scrollTo(0, 0);
 }
@@ -549,27 +558,27 @@ function testCard(e: WEx): string {
   const t = e.maxtest!;
   const rows = e.sets
     .map((s, i) => `<tr><td>${i + 1}</td><td>${s.reps}</td><td>${kg(s.weightKg)}</td>
-      <td style="text-align:right"><button class="linkbtn" data-act="del-set" data-id="${s.id}" aria-label="Ta bort set">✕</button></td></tr>`)
+      <td style="text-align:right"><button class="linkbtn" data-act="del-set" data-id="${s.id}" aria-label="${tr("Ta bort set")}">✕</button></td></tr>`)
     .join("");
   const n = t.next;
   const step = !n
-    ? `<div class="lifthint"><b>${t.resultKg === null ? "Testet gav inget resultat." : `${t.kind === "one" ? "Testat max" : "Beräknat max"}: ${t.kind === "one" ? "" : "ca "}${kg(t.resultKg)} kg`}</b>
-        <div class="muted">${t.resultKg === null ? "Ett resultat kräver ett klarat lyft på 1 rep, eller ett set på högst 10 reps." : "Räknas i viktförslagen när passet är avslutat."}</div></div>`
+    ? `<div class="lifthint"><b>${t.resultKg === null ? tr("Testet gav inget resultat.") : `${t.kind === "one" ? tr("Testat max") : tr("Beräknat max")}: ${t.kind === "one" ? `${kg(t.resultKg)} kg` : tr("ca {kg} kg", { kg: kg(t.resultKg) })}`}</b>
+        <div class="muted">${t.resultKg === null ? tr("Ett resultat kräver ett klarat lyft på 1 rep, eller ett set på högst 10 reps.") : tr("Räknas i viktförslagen när passet är avslutat.")}</div></div>`
     : `<div class="lifthint">${
         t.kind === "one"
-          ? `<b>Steg ${n.number}: ${n.reps} ${n.reps === 1 ? "rep" : "reps"}</b> <span class="muted">${n.percent === null ? "över 100 %" : `${n.percent} %`} · vila sedan ${fmtRest(n.restSec)}</span>`
-          : `<b>Lyft så många reps du kan</b> <span class="muted">siktet är ${n.reps}</span>`
+          ? `<b>${tr("Steg {number}: {reps}", { number: n.number, reps: n.reps === 1 ? tr("1 rep") : tr("{n} reps", { n: n.reps }) })}</b> <span class="muted">${n.percent === null ? tr("över 100 %") : `${n.percent} %`} · ${tr("vila sedan {time}", { time: fmtRest(n.restSec) })}</span>`
+          : `<b>${tr("Lyft så många reps du kan")}</b> <span class="muted">${tr("siktet är {n}", { n: n.reps })}</span>`
       }</div>
       <div class="setform" data-mt="${e.id}" style="grid-template-columns:${t.kind === "one" ? "1fr" : "1fr 1fr"}">
-        ${t.kind === "one" ? "" : `<div><label>Klarade reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${n.reps}"></div>`}
-        <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${kg(n.weightKg).replace(",", ".")}"></div>
+        ${t.kind === "one" ? "" : `<div><label>${tr("Klarade reps")}</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${n.reps}"></div>`}
+        <div><label>${tr("Kg")}</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${kg(n.weightKg).replace(",", ".")}"></div>
       </div>
-      <div class="restbtns"><button class="btn p" data-act="mt-ok" data-id="${e.id}" data-rest-sec="${n.restSec}">Klarade</button><button class="btn" data-act="mt-miss" data-id="${e.id}">Missade</button></div>
-      <button class="linkbtn" data-act="mt-stop" data-id="${e.id}">Avsluta testet</button>`;
+      <div class="restbtns"><button class="btn p" data-act="mt-ok" data-id="${e.id}" data-rest-sec="${n.restSec}">${tr("Klarade")}</button><button class="btn" data-act="mt-miss" data-id="${e.id}">${tr("Missade")}</button></div>
+      <button class="linkbtn" data-act="mt-stop" data-id="${e.id}">${tr("Avsluta testet")}</button>`;
   return `<div class="card"${n ? " data-test-active" : ""}>
-    <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
-    <div class="muted">Maxtest · ${t.kind === "one" ? "1 rep" : `${t.reps} reps`} · utgår från ${kg(t.base)} kg</div>
-    ${e.sets.length ? `<table><tr><th>Lyft</th><th>Reps</th><th>Kg</th><th></th></tr>${rows}</table>` : ""}
+    <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">${tr("Ta bort")}</button></div>
+    <div class="muted">${tr("Maxtest")} · ${t.kind === "one" ? tr("1 rep") : tr("{n} reps", { n: t.reps ?? 0 })} · ${tr("utgår från {kg} kg", { kg: kg(t.base) })}</div>
+    ${e.sets.length ? `<table><tr><th>${tr("Lyft")}</th><th>${tr("Reps")}</th><th>${tr("Kg")}</th><th></th></tr>${rows}</table>` : ""}
     ${step}</div>`;
 }
 const testAnswer = async (weId: string, body: object) =>
@@ -578,8 +587,8 @@ actions["mt-ok"] = async (el) => {
   const form = app.querySelector<HTMLElement>(`[data-mt="${el.dataset.id}"]`)!;
   const weightKg = parseDecimal(form.querySelector<HTMLInputElement>('[data-f="kg"]')!.value);
   const reps = Number(form.querySelector<HTMLInputElement>('[data-f="reps"]')?.value ?? 1);
-  if (!(weightKg > 0)) return toast("Ange vikten.");
-  if (!Number.isInteger(reps) || reps < 1) return toast("Ange hur många reps du klarade.");
+  if (!(weightKg > 0)) return toast(tr("Ange vikten."));
+  if (!Number.isInteger(reps) || reps < 1) return toast(tr("Ange hur många reps du klarade."));
   // Started during the tap, so the browser allows the sound at the end. The several-reps test is one set: no rest.
   const restSec = Number(el.dataset.restSec);
   const lifted = current?.exercises.find((e) => e.id === Number(el.dataset.id))?.sets.length ?? 0;
@@ -608,15 +617,15 @@ function viewTestSetup() {
   const kind = (k: "one" | "reps", label: string, info: string) =>
     `<button class="btn block ${s.kind === k ? "p" : ""}" style="margin-bottom:8px" data-act="mt-kind" data-k="${k}" aria-pressed="${s.kind === k}"><b>${label}</b><br><small>${info}</small></button>`;
   app.innerHTML = `
-    <div class="topbar"><h2>Testa din maxstyrka</h2><button class="linkbtn" data-act="mt-back">Tillbaka</button></div>
-    <div class="card">${kind("one", "Riktigt max, 1 rep", "En trappa från 50 till 100 % och uppåt.")}
-      ${kind("reps", "Flera reps", "Ett tungt set, appen räknar ut max.")}
-      ${s.kind === "reps" ? `<label class="muted" for="mt-reps">Antal reps</label><select id="mt-reps">${Array.from({ length: MAX_TEST_REPS - MIN_TEST_REPS + 1 }, (_, i) => i + MIN_TEST_REPS)
+    <div class="topbar"><h2>${tr("Testa din maxstyrka")}</h2><button class="linkbtn" data-act="mt-back">${tr("Tillbaka")}</button></div>
+    <div class="card">${kind("one", tr("Riktigt max, 1 rep"), tr("En trappa från 50 till 100 % och uppåt."))}
+      ${kind("reps", tr("Flera reps"), tr("Ett tungt set, appen räknar ut max."))}
+      ${s.kind === "reps" ? `<label class="muted" for="mt-reps">${tr("Antal reps")}</label><select id="mt-reps">${Array.from({ length: MAX_TEST_REPS - MIN_TEST_REPS + 1 }, (_, i) => i + MIN_TEST_REPS)
         .map((r) => `<option value="${r}" ${r === s.reps ? "selected" : ""}>${r}</option>`)
         .join("")}</select>` : ""}</div>
-    <div class="hint"><b>Obs! Håll koll på detta</b><div>Värm upp först. ${s.kind === "one" ? "Testa aldrig max ensam: ha passare, helst två." : "Ha gärna en passare."} Känns vikten för tung så är den det.</div></div>
+    <div class="hint"><b>${tr("Obs! Håll koll på detta")}</b><div>${tr("Värm upp först.")} ${s.kind === "one" ? tr("Testa aldrig max ensam: ha passare, helst två.") : tr("Ha gärna en passare.")} ${tr("Känns vikten för tung så är den det.")}</div></div>
     <div id="err" class="error" role="alert"></div>
-    <button class="btn p block big" data-act="mt-begin">Starta testet</button>`;
+    <button class="btn p block big" data-act="mt-begin">${tr("Starta testet")}</button>`;
   app.querySelector("#mt-reps")?.addEventListener("change", (ev) => (s.reps = Number((ev.target as HTMLSelectElement).value)));
   scrollTo(0, 0);
 }
@@ -681,7 +690,7 @@ async function viewWorkout(w: Workout) {
       const rows = e.sets
         .map(
           (s, i) => `<tr><td>${i + 1}</td><td>${s.reps}</td><td>${kg(s.weightKg)}</td>${showLeft ? `<td>${s.repsLeft ?? "–"}</td>` : ""}
-          <td style="text-align:right"><button class="linkbtn" data-act="del-set" data-id="${s.id}" aria-label="Ta bort set">✕</button></td></tr>`,
+          <td style="text-align:right"><button class="linkbtn" data-act="del-set" data-id="${s.id}" aria-label="${tr("Ta bort set")}">✕</button></td></tr>`,
         )
         .join("");
       const ls = lastSet(e);
@@ -689,34 +698,34 @@ async function viewWorkout(w: Workout) {
       const reps = nextReps(e);
       const weight = planned ? planned.weightKg : (ls?.weightKg ?? null);
       const planNote = planned
-        ? `<div class="muted" style="margin-top:8px">Nästa enligt planen: set ${e.sets.length + 1}, ${planned.reps} reps${planned.percent === null ? "" : `, ${planned.percent} %`}</div>`
+        ? `<div class="muted" style="margin-top:8px">${tr("Nästa enligt planen: set {n}, {reps} reps", { n: e.sets.length + 1, reps: planned.reps })}${planned.percent === null ? "" : `, ${planned.percent} %`}</div>`
         : "";
       const askIndex = rirOn && askRir ? e.sets.findIndex((s) => s.id === askRir!.setId) : -1;
       return `<div class="card">
-        <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">Ta bort</button></div>
-        <div class="row"><span class="muted">Lyft: <b>${fmtVolume(e.volume)}</b></span>${e.hint?.estimatedMax != null ? `<button class="linkbtn" data-act="mt-setup" data-id="${e.exerciseId}">Testa max</button>` : ""}</div>
-        ${e.sets.length ? `<table><tr><th>Set</th><th>Reps</th><th>Kg</th>${showLeft ? "<th>Kvar</th>" : ""}<th></th></tr>${rows}</table>` : `<div class="muted">Inga set än</div>`}
+        <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="del-ex" data-id="${e.id}">${tr("Ta bort")}</button></div>
+        <div class="row"><span class="muted">${tr("Lyft:")} <b>${fmtVolume(e.volume)}</b></span>${e.hint?.estimatedMax != null ? `<button class="linkbtn" data-act="mt-setup" data-id="${e.exerciseId}">${tr("Testa max")}</button>` : ""}</div>
+        ${e.sets.length ? `<table><tr><th>${tr("Set")}</th><th>${tr("Reps")}</th><th>${tr("Kg")}</th>${showLeft ? `<th>${tr("Kvar")}</th>` : ""}<th></th></tr>${rows}</table>` : `<div class="muted">${tr("Inga set än")}</div>`}
         ${askIndex >= 0 ? rirPrompt(askIndex + 1, askRir!.setId) : ""}
         ${open ? `${goalChips(e)}
         ${hintBlock(e)}
         ${planNote}
         <div class="setform" data-we="${e.id}">
-          <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${reps ?? ""}"></div>
-          <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${weight === null ? "" : kg(weight).replace(",", ".")}"></div>
-          <button class="btn p" style="align-self:end" data-act="add-set" data-id="${e.id}">+ Set</button>
+          <div><label>${tr("Reps")}</label><input type="number" inputmode="numeric" min="1" data-f="reps" value="${reps ?? ""}"></div>
+          <div><label>${tr("Kg")}</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${weight === null ? "" : kg(weight).replace(",", ".")}"></div>
+          <button class="btn p" style="align-self:end" data-act="add-set" data-id="${e.id}">${tr("+ Set")}</button>
         </div>` : ""}</div>`;
     })
     .join("");
   app.innerHTML = `
-    <div class="row"><h2>Pågående pass</h2><span class="tag" id="timer"></span></div>
-    <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
+    <div class="row"><h2>${tr("Pågående pass")}</h2><span class="tag" id="timer"></span></div>
+    <div class="stats"><div class="card stat"><span class="muted">${tr("Totalt lyft")}</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
       ${calorieBox(liveKcal())}</div>
-    ${warm ? warmupCard(warm, `<button class="btn block" data-act="wu-change">Ändra uppvärmningen</button>`) : ""}
+    ${warm ? warmupCard(warm, `<button class="btn block" data-act="wu-change">${tr("Ändra uppvärmningen")}</button>`) : ""}
     ${restCard()}
     ${cards}
-    <button class="btn block" style="margin-bottom:8px" data-act="pick">+ Lägg till övning</button>
-    <button class="btn p block" data-act="finish">Avsluta pass</button>
-    <div class="row"><button class="linkbtn" data-act="home">Till startsidan</button><button class="linkbtn danger" data-act="discard">Släng pass</button></div>
+    <button class="btn block" style="margin-bottom:8px" data-act="pick">${tr("+ Lägg till övning")}</button>
+    <button class="btn p block" data-act="finish">${tr("Avsluta pass")}</button>
+    <div class="row"><button class="linkbtn" data-act="home">${tr("Till startsidan")}</button><button class="linkbtn danger" data-act="discard">${tr("Släng pass")}</button></div>
     <div id="err" class="error"></div>`;
   const tick = () => {
     $("timer").textContent = fmtClock(elapsed(w));
@@ -803,10 +812,10 @@ app.addEventListener("change", (ev) => {
 actions["pct-reset"] = (el) => savePercent(el, null);
 actions["del-set"] = async (el) => viewWorkout(await api<Workout>("DELETE", `/api/sets/${el.dataset.id}`));
 actions["del-ex"] = async (el) => {
-  if (confirm("Ta bort övningen och dess set?")) await viewWorkout(await api<Workout>("DELETE", `/api/workout-exercises/${el.dataset.id}`));
+  if (confirm(tr("Ta bort övningen och dess set?"))) await viewWorkout(await api<Workout>("DELETE", `/api/workout-exercises/${el.dataset.id}`));
 };
 actions.discard = async () => {
-  if (current && confirm("Släng hela passet?")) {
+  if (current && confirm(tr("Släng hela passet?"))) {
     await api("DELETE", `/api/workouts/${current.id}`);
     stopRest();
     await viewHome();
@@ -814,12 +823,13 @@ actions.discard = async () => {
 };
 actions.finish = async () => {
   if (!current) return;
-  if (current.exercises.every((e) => e.sets.length === 0) && !confirm("Passet saknar set. Avsluta ändå?")) return;
+  if (current.exercises.every((e) => e.sets.length === 0) && !confirm(tr("Passet saknar set. Avsluta ändå?"))) return;
   stopRest();
   await viewFinish(current);
 };
 
-const EFFORTS: [Effort, string][] = [["light", "Lätt"], ["normal", "Normal"], ["hard", "Tungt"], ["veryHard", "Mycket tungt"]];
+const efforts = (): [Effort, string][] => [["light", tr("Lätt")], ["normal", tr("Normal")], ["hard", tr("Tungt")], ["veryHard", tr("Mycket tungt")]];
+const effortLabel = (k: Effort) => efforts().find(([e]) => e === k)![1];
 let effort: Effort = "normal";
 /** The effort the watch's heart rate suggests (0.7). It is only marked on the buttons; the user's own choice is never replaced. */
 let suggestedEffort: Effort | null = null;
@@ -849,8 +859,8 @@ async function viewFinish(w: Workout) {
   const repsNote = !profile.rirEnabled
     ? ""
     : fromReps.suggestion === null
-      ? "Inga svar på reps kvar, så inget förslag därifrån."
-      : `Förslag från reps kvar: ${EFFORTS.find(([k]) => k === fromReps.suggestion)![1]}, förvald. I snitt ${kg(fromReps.average!)} reps kvar (${answers.length} av ${allSets.length} set besvarade). Du väljer själv.`;
+      ? tr("Inga svar på reps kvar, så inget förslag därifrån.")
+      : tr("Förslag från reps kvar: {level}, förvald. I snitt {avg} reps kvar ({answered} av {total} set besvarade). Du väljer själv.", { level: effortLabel(fromReps.suggestion), avg: kg(fromReps.average!), answered: answers.length, total: allSets.length });
   effort = repsSuggestedEffort ?? "normal";
   suggestedEffort = null;
   warmupEffort = "normal";
@@ -860,56 +870,56 @@ async function viewFinish(w: Workout) {
   finishHadNoWeight = profile.weightKg === null;
   const openFor = strengthElapsed(w);
   const askDuration = openFor > ASK_DURATION_AFTER_SECONDS;
-  const openText = `${Math.floor(openFor / 3600)} tim ${Math.floor((openFor % 3600) / 60)} min`;
-  const buttons = EFFORTS.map(
+  const openText = tr("{h} tim {m} min", { h: Math.floor(openFor / 3600), m: Math.floor((openFor % 3600) / 60) });
+  const buttons = efforts().map(
     ([k, label]) =>
-      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span><small class="sug" data-sug="${k}" hidden>Förslag från pulsen</small><small class="sug" data-sugr="${k}" hidden>Förslag från reps kvar</small></button>`,
+      `<button class="btn effort" data-act="effort" data-e="${k}"><b>${label}</b><span data-kcal="${k}"></span><small class="sug" data-sug="${k}" hidden>${tr("Förslag från pulsen")}</small><small class="sug" data-sugr="${k}" hidden>${tr("Förslag från reps kvar")}</small></button>`,
   ).join("");
-  const strengthCard = `<div class="card"><b>${warm ? "Hur tung var styrkan?" : "Hur tungt var passet?"}</b><div class="efforts">${buttons}</div>${
+  const strengthCard = `<div class="card"><b>${warm ? tr("Hur tung var styrkan?") : tr("Hur tungt var passet?")}</b><div class="efforts">${buttons}</div>${
     repsNote ? `<div class="muted" id="rir-note" role="status" style="margin-top:8px">${esc(repsNote)}</div>` : ""
   }${
-    connected ? `<div class="muted" id="hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""
+    connected ? `<div class="muted" id="hr-note" role="status" style="margin-top:8px">${tr("Letar efter pulsdata från klockan…")}</div>` : ""
   }</div>`;
   const warmupPanel = () =>
-    `<div class="card"><b>Hur tung var uppvärmningen?</b><div class="muted">${WARMUP_LABELS[warm!.type]} · ${fmtMin(warm!.lengthSec)}</div>
-      <div class="efforts">${EFFORTS.map(
+    `<div class="card"><b>${tr("Hur tung var uppvärmningen?")}</b><div class="muted">${warmupLabel(warm!.type)} · ${fmtMin(warm!.lengthSec)}</div>
+      <div class="efforts">${efforts().map(
         ([k, label]) =>
-          `<button class="btn effort wu" data-act="wu-effort" data-e="${k}"><b>${label}</b><span data-wkcal="${k}"></span><small data-wsug="${k}" hidden>Förslag från pulsen</small></button>`,
+          `<button class="btn effort wu" data-act="wu-effort" data-e="${k}"><b>${label}</b><span data-wkcal="${k}"></span><small data-wsug="${k}" hidden>${tr("Förslag från pulsen")}</small></button>`,
       ).join("")}</div>
-      ${connected ? `<div class="muted" id="wu-hr-note" role="status" style="margin-top:8px">Letar efter pulsdata från klockan…</div>` : ""}</div>`;
+      ${connected ? `<div class="muted" id="wu-hr-note" role="status" style="margin-top:8px">${tr("Letar efter pulsdata från klockan…")}</div>` : ""}</div>`;
   app.innerHTML = `
-    <div class="topbar"><h2>Avsluta pass</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
-    ${warm ? `${tabBar()}${panel("warmup", warmupPanel())}${panel("strength", strengthCard)}<p class="muted" style="text-align:center">Välj nivå på båda flikarna.</p>` : strengthCard}
+    <div class="topbar"><h2>${tr("Avsluta pass")}</h2><button class="linkbtn" data-act="back-workout">${tr("Tillbaka")}</button></div>
+    ${warm ? `${tabBar()}${panel("warmup", warmupPanel())}${panel("strength", strengthCard)}<p class="muted" style="text-align:center">${tr("Välj nivå på båda flikarna.")}</p>` : strengthCard}
     ${
       askDuration
-        ? `<div class="card"><b>Hur länge tränade du?</b><div class="muted">Passet har varit öppet i ${openText}.</div>
-          <label class="muted" for="minutes">Minuter</label><input id="minutes" inputmode="numeric" autocomplete="off" value="${Math.floor(openFor / 60)}"></div>`
+        ? `<div class="card"><b>${tr("Hur länge tränade du?")}</b><div class="muted">${tr("Passet har varit öppet i {time}.", { time: openText })}</div>
+          <label class="muted" for="minutes">${tr("Minuter")}</label><input id="minutes" inputmode="numeric" autocomplete="off" value="${Math.floor(openFor / 60)}"></div>`
         : ""
     }
     ${
       connected
-        ? `<div class="card"><b>Kroppsvikt</b><div class="muted" id="weight-note" role="status">Hämtar vikt från Intervals.icu…</div>
-          <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off" value="${profile.weightKg === null ? "" : kg(profile.weightKg)}"></div>`
+        ? `<div class="card"><b>${tr("Kroppsvikt")}</b><div class="muted" id="weight-note" role="status">${tr("Hämtar vikt från Intervals.icu…")}</div>
+          <label class="muted" for="weight">${tr("Kg")}</label><input id="weight" inputmode="decimal" autocomplete="off" value="${profile.weightKg === null ? "" : kg(profile.weightKg)}"></div>`
         : profile.weightKg === null
-        ? `<div class="card"><b>Kroppsvikt</b><div class="muted">Fyll i din vikt för att se kalorier. Den sparas på din profil.</div>
-          <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off"></div>`
+        ? `<div class="card"><b>${tr("Kroppsvikt")}</b><div class="muted">${tr("Fyll i din vikt för att se kalorier. Den sparas på din profil.")}</div>
+          <label class="muted" for="weight">${tr("Kg")}</label><input id="weight" inputmode="decimal" autocomplete="off"></div>`
         : profile.needsConfirm
-          ? `<div class="card"><b>Stämmer din kroppsvikt?</b><div class="muted">Senast uppdaterad för över en månad sedan.</div>
-          <label class="muted" for="weight">Kg</label><input id="weight" inputmode="decimal" autocomplete="off" value="${kg(profile.weightKg)}"></div>`
+          ? `<div class="card"><b>${tr("Stämmer din kroppsvikt?")}</b><div class="muted">${tr("Senast uppdaterad för över en månad sedan.")}</div>
+          <label class="muted" for="weight">${tr("Kg")}</label><input id="weight" inputmode="decimal" autocomplete="off" value="${kg(profile.weightKg)}"></div>`
           : ""
     }
     <div id="err" class="error" role="alert"></div>
-    <button class="btn p block" data-act="save-finish">Spara och avsluta</button>`;
+    <button class="btn p block" data-act="save-finish">${tr("Spara och avsluta")}</button>`;
   updateEffortButtons = () => {
     const typedWeight = inputValue("weight");
     const weight = typedWeight === undefined ? profile.weightKg : parseDecimal(typedWeight) || null;
     const seconds = askDuration ? Number(inputValue("minutes")) * 60 : openFor;
-    for (const [k] of EFFORTS) {
+    for (const [k] of efforts()) {
       const out = app.querySelector<HTMLElement>(`[data-kcal="${k}"]`)!;
       out.textContent = weight !== null && seconds > 0 ? fmtKcal(kcal(k, weight, seconds)) : "";
     }
     if (warm) {
-      for (const [k] of EFFORTS) {
+      for (const [k] of efforts()) {
         app.querySelector<HTMLElement>(`[data-wkcal="${k}"]`)!.textContent =
           weight !== null ? fmtKcal(warmupKcal(warm.type, k, weight, warm.lengthSec)) : "";
       }
@@ -938,19 +948,19 @@ async function viewFinish(w: Workout) {
   if (connected) {
     // The latest weight from Intervals.icu fills the field unless the user has already typed. It is saved when the workout is finished.
     const note = document.getElementById("weight-note")!;
-    const stale = profile.needsConfirm ? " Din sparade vikt är över en månad gammal." : "";
+    const stale = profile.needsConfirm ? ` ${tr("Din sparade vikt är över en månad gammal.")}` : "";
     let text: string;
     try {
       const r = await api<{ status: string; weightKg?: number; date?: string; message?: string }>("GET", "/api/profile/intervals-weight");
       if (document.getElementById("weight-note") !== note) return; // the user has left the page
       if (r.status === "found" && r.weightKg !== undefined) {
         if (!weightTouched) $<HTMLInputElement>("weight").value = kg(r.weightKg);
-        text = weightTouched ? "Ändrad av dig." : `Hämtad från Intervals.icu (${r.date}). Ändra vid behov.`;
+        text = weightTouched ? tr("Ändrad av dig.") : tr("Hämtad från Intervals.icu ({date}). Ändra vid behov.", { date: r.date ?? "" });
         updateEffortButtons();
-      } else if (r.status === "none") text = `Ingen vikt hittades i Intervals.icu de senaste 30 dagarna.${stale}`;
-      else text = `${r.message ?? "Kunde inte hämta vikten."}${stale}`;
+      } else if (r.status === "none") text = `${tr("Ingen vikt hittades i Intervals.icu de senaste 30 dagarna.")}${stale}`;
+      else text = `${r.message ?? tr("Kunde inte hämta vikten.")}${stale}`;
     } catch {
-      text = `Kunde inte hämta vikten.${stale}`;
+      text = `${tr("Kunde inte hämta vikten.")}${stale}`;
     }
     if (document.getElementById("weight-note") === note) note.textContent = text;
   }
@@ -966,21 +976,21 @@ async function loadSuggestion(workoutId: number, part: Part) {
     const r = await api<EffortSuggestion>("GET", `/api/workouts/${workoutId}/effort-suggestion?part=${part}`);
     if (r.status === "found" && r.suggestion) {
       suggestion = r.suggestion;
-      const label = EFFORTS.find(([k]) => k === r.suggestion)![1];
-      text = `Förslag från pulsen: ${label}. ${Math.floor((r.share ?? 0) * 100)} % av pulstiden låg i zon 2 eller högre. Du väljer själv.`;
+      const label = effortLabel(r.suggestion);
+      text = tr("Förslag från pulsen: {level}. {pct} % av pulstiden låg i zon 2 eller högre. Du väljer själv.", { level: label, pct: Math.floor((r.share ?? 0) * 100) });
     } else if (r.status === "found") {
       text = r.hasHeart
-        ? "Klockan har pulsdata men inga zontider, så inget förslag. Du väljer själv."
-        : "Aktiviteten på klockan saknar pulsdata, så inget förslag. Du väljer själv.";
+        ? tr("Klockan har pulsdata men inga zontider, så inget förslag. Du väljer själv.")
+        : tr("Aktiviteten på klockan saknar pulsdata, så inget förslag. Du väljer själv.");
     } else if (r.status === "choose") {
       text = part === "warmup"
-        ? "Klockans aktivitet behöver väljas för uppvärmningen (efter passet), så inget förslag."
-        : "Flera styrkepass på klockan startade nära det här passet, så inget förslag.";
+        ? tr("Klockans aktivitet behöver väljas för uppvärmningen (efter passet), så inget förslag.")
+        : tr("Flera styrkepass på klockan startade nära det här passet, så inget förslag.");
     }
-    else if (r.status === "error") text = `${r.message ?? "Kunde inte hämta pulsdata."} Inget förslag.`;
-    else text = "Ingen pulsdata från klockan än, så inget förslag. Du väljer själv.";
+    else if (r.status === "error") text = `${r.message ?? tr("Kunde inte hämta pulsdata.")} ${tr("Inget förslag.")}`;
+    else text = tr("Ingen pulsdata från klockan än, så inget förslag. Du väljer själv.");
   } catch {
-    text = "Kunde inte hämta pulsdata, så inget förslag.";
+    text = tr("Kunde inte hämta pulsdata, så inget förslag.");
   }
   if (document.getElementById(noteId) !== note) return; // the user has left the page
   note.textContent = text;
@@ -1002,7 +1012,7 @@ actions["save-finish"] = async () => {
   if (current.warmup) body.warmupEffort = warmupEffort;
   const minutes = inputValue("minutes");
   if (minutes !== undefined) {
-    if (!minutes.trim()) return toast("Ange hur länge du tränade.");
+    if (!minutes.trim()) return toast(tr("Ange hur länge du tränade."));
     body.minutes = Number(minutes);
   }
   const weight = inputValue("weight");
@@ -1030,25 +1040,25 @@ async function viewSummary(w: Workout) {
 
 const kcalText = (calories: number | null, source: "watch" | "estimate" | null) =>
   calories === null ? null : source === "watch" ? fmtWatchKcal(calories) : fmtKcal(calories);
-const sourceText = (source: "watch" | "estimate" | null) => (source === "watch" ? "från klockan" : source === "estimate" ? "uppskattning" : "");
+const sourceText = (source: "watch" | "estimate" | null) => (source === "watch" ? tr("från klockan") : source === "estimate" ? tr("uppskattning") : "");
 const activityLabel = (type: string) =>
-  WARMUP_TYPES.filter((t) => WARMUP_ACTIVITY_TYPES[t].includes(type)).map((t) => WARMUP_LABELS[t])[0] ??
-  (type === "WeightTraining" ? "Styrketräning" : type || "Okänd typ");
+  WARMUP_TYPES.filter((t) => WARMUP_ACTIVITY_TYPES[t].includes(type)).map((t) => warmupLabel(t))[0] ??
+  (type === "WeightTraining" ? tr("Styrketräning") : type || tr("Okänd typ"));
 
 /** Calories of the warm-up and the strength part together. A part without a number is named. */
 function totalCalorieBox(w: Workout): string {
   const u = w.warmup!;
   const have = [
-    { name: "uppvärmningen", calories: u.calories, source: u.caloriesSource },
-    { name: "styrkan", calories: w.calories, source: w.caloriesSource },
+    { name: tr("uppvärmningen"), calories: u.calories, source: u.caloriesSource },
+    { name: tr("styrkan"), calories: w.calories, source: w.caloriesSource },
   ].filter((p) => p.calories !== null);
   if (!have.length) {
     // Before a body weight is saved there is nothing to estimate from.
-    return w.effort !== null ? calorieBox(null) : `<div class="card stat"><span class="muted">Kalorier totalt</span><span class="stat-value">–</span></div>`;
+    return w.effort !== null ? calorieBox(null) : `<div class="card stat"><span class="muted">${tr("Kalorier totalt")}</span><span class="stat-value">–</span></div>`;
   }
   const sum = have.reduce((n, p) => n + p.calories!, 0);
   const text = have.every((p) => p.source === "watch") ? fmtWatchKcal(sum) : fmtKcal(sum);
-  return `<div class="card stat"><span class="muted">Kalorier totalt${have.length === 1 ? ` · bara ${have[0].name}` : ""}</span><span class="stat-value">${text}</span></div>`;
+  return `<div class="card stat"><span class="muted">${tr("Kalorier totalt")}${have.length === 1 ? ` · ${tr("bara {part}", { part: have[0].name })}` : ""}</span><span class="stat-value">${text}</span></div>`;
 }
 
 /** The watch box of one part: fetching, choosing between activities, or the button. */
@@ -1056,28 +1066,28 @@ function watchCard(st: SummaryState, part: Part): string {
   const p = st.parts[part];
   const source = part === "warmup" ? st.w.warmup!.caloriesSource : st.w.caloriesSource;
   const startedAt = part === "warmup" ? st.w.warmup!.watchStartedAt : st.w.watchStartedAt;
-  if (p.busy) return `<div class="card muted" role="status">Hämtar från klockan…</div>`;
+  if (p.busy) return `<div class="card muted" role="status">${tr("Hämtar från klockan…")}</div>`;
   if (p.candidates) {
     const rows = p.candidates
       .map(
         (c) => `<div class="row" style="padding:6px 0"><span>${part === "warmup" ? `${esc(activityLabel(c.type))} · ` : ""}Start ${fmtTime(c.startedAt)} · <b>${fmtWatchKcal(c.calories)}</b></span>
-          <button class="btn sm p" data-act="watch-pick" data-part="${part}" data-id="${esc(c.id)}">Använd</button></div>`,
+          <button class="btn sm p" data-act="watch-pick" data-part="${part}" data-id="${esc(c.id)}">${tr("Använd")}</button></div>`,
       )
       .join("");
     const why =
       part === "warmup"
-        ? `Appen hittade inte en tydlig aktivitet av typen ${WARMUP_LABELS[st.w.warmup!.type].toLowerCase()}. Välj vilken som är uppvärmningen, om någon.`
-        : "Flera styrkepass på klockan startade nära det här passet. Välj vilket som är rätt.";
-    return `<div class="card"><b>Välj aktivitet</b><div class="muted">${why}</div>${rows}</div>`;
+        ? tr("Appen hittade inte en tydlig aktivitet av typen {type}. Välj vilken som är uppvärmningen, om någon.", { type: warmupLabel(st.w.warmup!.type).toLowerCase() })
+        : tr("Flera styrkepass på klockan startade nära det här passet. Välj vilket som är rätt.");
+    return `<div class="card"><b>${tr("Välj aktivitet")}</b><div class="muted">${why}</div>${rows}</div>`;
   }
   const text =
     source === "watch" && startedAt !== null
-      ? `Kalorierna kommer från klockan (passet startade ${fmtTime(startedAt)}).`
+      ? tr("Kalorierna kommer från klockan (passet startade {time}).", { time: fmtTime(startedAt) })
       : !st.connected
-        ? "Lägg till Intervals.icu på profilsidan för att hämta kalorier från klockan."
+        ? tr("Lägg till Intervals.icu på profilsidan för att hämta kalorier från klockan.")
         : p.note;
   return `<div class="card">${text ? `<div class="muted" role="status" style="margin-bottom:8px">${esc(text)}</div>` : ""}
-    <button class="btn block" data-act="watch-fetch" data-part="${part}">${source === "watch" ? "Hämta igen" : "Hämta från klockan"}</button></div>`;
+    <button class="btn block" data-act="watch-fetch" data-part="${part}">${source === "watch" ? tr("Hämta igen") : tr("Hämta från klockan")}</button></div>`;
 }
 
 function renderSummary(st: SummaryState) {
@@ -1086,13 +1096,13 @@ function renderSummary(st: SummaryState) {
   const showCalories = w.effort !== null || w.caloriesSource === "watch";
   const exercises = `<div class="card">${
     w.exercises.map((e) => `<div class="row" style="padding:3px 0"><span>${esc(e.nameSv)}</span><b>${fmtVolume(e.volume)}</b></div>`).join("") ||
-    `<span class="muted">Inga övningar</span>`
+    `<span class="muted">${tr("Inga övningar")}</span>`
   }</div>`;
   const strength = `${exercises}${watchCard(st, "strength")}${heartCard(w.heart)}`;
   const partInfo = (calories: number | null, source: "watch" | "estimate" | null, level: Effort | null) => {
     const line = (label: string, value: string) => `<div class="row" style="padding:3px 0"><span>${label}</span><b>${value}</b></div>`;
-    return `${line(`Kalorier${source ? ` (${sourceText(source)})` : ""}`, kcalText(calories, source) ?? "–")}
-      ${level ? line("Nivå", EFFORTS.find(([k]) => k === level)![1]) : ""}`;
+    return `${line(`${tr("Kalorier")}${source ? ` (${sourceText(source)})` : ""}`, kcalText(calories, source) ?? "–")}
+      ${level ? line(tr("Nivå"), effortLabel(level)) : ""}`;
   };
   const top = u
     ? totalCalorieBox(w)
@@ -1103,20 +1113,20 @@ function renderSummary(st: SummaryState) {
     ? `${tabBar()}
       ${panel(
         "warmup",
-        `<div class="card"><b>${WARMUP_LABELS[u.type]} · ${fmtMin(u.lengthSec)}</b><div class="muted">Start ${fmtTime(u.startedAt)}</div>
+        `<div class="card"><b>${warmupLabel(u.type)} · ${fmtMin(u.lengthSec)}</b><div class="muted">${tr("Start {time}", { time: fmtTime(u.startedAt) })}</div>
           ${partInfo(u.calories, u.caloriesSource, u.effort)}</div>${watchCard(st, "warmup")}${heartCard(u.heart)}`,
       )}
       ${panel("strength", `<div class="card">${partInfo(w.calories, w.caloriesSource, w.effort)}</div>${strength}`)}`
     : strength;
   app.innerHTML = `
-    <h2>Passet klart</h2>
+    <h2>${tr("Passet klart")}</h2>
     <div class="muted" style="margin:-8px 0 8px">${fmtDate(w.startedAt)}</div>
-    <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
+    <div class="stats"><div class="card stat"><span class="muted">${tr("Totalt lyft")}</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
       ${top}</div>
     ${body}
-    <button class="btn block" style="margin-bottom:8px" data-act="edit-workout">Ändra pass</button>
+    <button class="btn block" style="margin-bottom:8px" data-act="edit-workout">${tr("Ändra pass")}</button>
     <div id="err" class="error" role="alert"></div>
-    <button class="btn p block" data-act="home">Klar</button>`;
+    <button class="btn p block" data-act="home">${tr("Klar")}</button>`;
 }
 
 /** Heart rate from the watch: average, max and time in each zone. Nothing is shown when the activity had none. */
@@ -1125,20 +1135,20 @@ function heartCard(h: HeartData | null): string {
   const line = (label: string, value: string) => `<div class="row" style="padding:3px 0"><span>${label}</span><b>${value}</b></div>`;
   const total = h.zones?.reduce((sum, z) => sum + z.seconds, 0) ?? 0;
   const zones = h.zones
-    ? `<div class="muted" style="margin:8px 0 2px">Tid i pulszoner (min:sek)</div>` +
+    ? `<div class="muted" style="margin:8px 0 2px">${tr("Tid i pulszoner (min:sek)")}</div>` +
       // Only used zones are shown (0.8.1); they keep their own numbers.
       usedZones(h.zones)
         .map(({ zone: z, number }) => {
-          const limit = z.limitBpm === null ? "" : ` <span class="muted">upp till ${Math.round(z.limitBpm)}</span>`;
+          const limit = z.limitBpm === null ? "" : ` <span class="muted">${tr("upp till {bpm}", { bpm: Math.round(z.limitBpm) })}</span>`;
           const pct = total > 0 ? Math.round((z.seconds / total) * 100) : 0;
-          return `<div class="row" style="padding:3px 0"><span>Zon ${number}${limit}</span><b>${fmtMinSec(z.seconds)}</b></div>
+          return `<div class="row" style="padding:3px 0"><span>${tr("Zon {n}", { n: number })}${limit}</span><b>${fmtMinSec(z.seconds)}</b></div>
             <div class="zbar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
         })
         .join("")
     : "";
-  return `<div class="card"><b>Puls från klockan</b>
-    ${h.avgBpm !== null ? line("Snittpuls", `${Math.round(h.avgBpm)} slag/min`) : ""}
-    ${h.maxBpm !== null ? line("Maxpuls", `${Math.round(h.maxBpm)} slag/min`) : ""}
+  return `<div class="card"><b>${tr("Puls från klockan")}</b>
+    ${h.avgBpm !== null ? line(tr("Snittpuls"), tr("{n} slag/min", { n: Math.round(h.avgBpm) })) : ""}
+    ${h.maxBpm !== null ? line(tr("Maxpuls"), tr("{n} slag/min", { n: Math.round(h.maxBpm) })) : ""}
     ${zones}</div>`;
 }
 
@@ -1154,9 +1164,9 @@ async function runWatch(st: SummaryState, part: Part, activityId?: string) {
     const r = await api<WatchAnswer>("POST", `/api/workouts/${st.w.id}/watch`, { part, ...(activityId ? { activityId } : {}) });
     if (summary !== st) return;
     st.w = r.workout;
-    if (r.status === "none") p.note = "Ingen klockdata hittades än. Den kan dyka upp när klockan har synkat.";
+    if (r.status === "none") p.note = tr("Ingen klockdata hittades än. Den kan dyka upp när klockan har synkat.");
     else if (r.status === "choose") p.candidates = r.candidates ?? [];
-    else if (r.status === "error") p.note = r.message ?? "Något gick fel.";
+    else if (r.status === "error") p.note = r.message ?? tr("Något gick fel.");
     else if (r.status === "not_connected") st.connected = false;
   } catch (e) {
     failed = errMsg(e);
@@ -1197,69 +1207,69 @@ function viewEdit(w: Workout, note = "") {
   const lengthMin = Math.max(1, Math.round((finishedAt - w.startedAt) / 60));
   const strengthMin = Math.max(1, Math.round((finishedAt - strengthAt) / 60));
   editEffort = w.effort;
-  const effortButtons = EFFORTS.map(
+  const effortButtons = efforts().map(
     ([k, label]) =>
       `<button class="btn ${k === editEffort ? "p" : ""}" data-act="edit-effort" data-e="${k}" aria-pressed="${k === editEffort}">${label}</button>`,
   ).join("");
   const calories = kcalText(w.calories, w.caloriesSource);
   const source = sourceText(w.caloriesSource);
-  const strengthStartCard = `<div class="card"><b>Styrkans starttid</b>
-        <input id="edit-strength-start" type="datetime-local" value="${toLocalInput(strengthAt)}" aria-label="Styrkans starttid" style="margin-top:8px">
-        <button class="btn p block" data-act="edit-save-strength">Spara styrkans starttid</button></div>`;
+  const strengthStartCard = `<div class="card"><b>${tr("Styrkans starttid")}</b>
+        <input id="edit-strength-start" type="datetime-local" value="${toLocalInput(strengthAt)}" aria-label="${tr("Styrkans starttid")}" style="margin-top:8px">
+        <button class="btn p block" data-act="edit-save-strength">${tr("Spara styrkans starttid")}</button></div>`;
   const warmupBlock = u
-    ? `${warmupCard(u, `<button class="btn block" data-act="edit-warmup">Ändra uppvärmningen</button>`)}
-      <div class="card"><b>Hur tung var uppvärmningen?</b><div class="efforts">${EFFORTS.map(
+    ? `${warmupCard(u, `<button class="btn block" data-act="edit-warmup">${tr("Ändra uppvärmningen")}</button>`)}
+      <div class="card"><b>${tr("Hur tung var uppvärmningen?")}</b><div class="efforts">${efforts().map(
         ([k, label]) => `<button class="btn ${k === u.effort ? "p" : ""}" data-act="edit-wu-effort" data-e="${k}" aria-pressed="${k === u.effort}">${label}</button>`,
       ).join("")}</div></div>
       ${strengthStartCard}`
-    : `<button class="btn block" style="margin-bottom:10px" data-act="edit-warmup">+ Lägg till uppvärmning</button>${strengthAt !== w.startedAt ? strengthStartCard : ""}`;
+    : `<button class="btn block" style="margin-bottom:10px" data-act="edit-warmup">${tr("+ Lägg till uppvärmning")}</button>${strengthAt !== w.startedAt ? strengthStartCard : ""}`;
   const cards = w.exercises
     .map((e) => {
       const rows = e.sets
         .map(
-          (s, i) => `<div class="seteditrow" data-set="${s.id}"><span class="muted">Set ${i + 1}</span>
-          <input type="number" inputmode="numeric" min="1" data-f="reps" value="${s.reps}" aria-label="Reps">
-          <input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${kg(s.weightKg).replace(",", ".")}" aria-label="Kg">
-          <button class="btn sm p" data-act="edit-save-set" data-id="${s.id}">Spara</button>
-          <button class="linkbtn" data-act="edit-del-set" data-id="${s.id}" aria-label="Ta bort set">✕</button></div>`,
+          (s, i) => `<div class="seteditrow" data-set="${s.id}"><span class="muted">${tr("Set")} ${i + 1}</span>
+          <input type="number" inputmode="numeric" min="1" data-f="reps" value="${s.reps}" aria-label="${tr("Reps")}">
+          <input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg" value="${kg(s.weightKg).replace(",", ".")}" aria-label="${tr("Kg")}">
+          <button class="btn sm p" data-act="edit-save-set" data-id="${s.id}">${tr("Spara")}</button>
+          <button class="linkbtn" data-act="edit-del-set" data-id="${s.id}" aria-label="${tr("Ta bort set")}">✕</button></div>`,
         )
         .join("");
       return `<div class="card">
-        <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="edit-del-ex" data-id="${e.id}">Ta bort</button></div>
-        <div class="muted">Lyft: <b>${fmtVolume(e.volume)}</b></div>
-        ${rows || `<div class="muted">Inga set</div>`}
+        <div class="row"><button class="namebtn" data-act="ex-from-workout" data-id="${e.exerciseId}">${esc(e.nameSv)}</button><button class="linkbtn" data-act="edit-del-ex" data-id="${e.id}">${tr("Ta bort")}</button></div>
+        <div class="muted">${tr("Lyft:")} <b>${fmtVolume(e.volume)}</b></div>
+        ${rows || `<div class="muted">${tr("Inga set")}</div>`}
         <div class="setform" data-we="${e.id}">
-          <div><label>Reps</label><input type="number" inputmode="numeric" min="1" data-f="reps"></div>
-          <div><label>Kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg"></div>
-          <button class="btn p" style="align-self:end" data-act="edit-add-set" data-id="${e.id}">+ Set</button>
+          <div><label>${tr("Reps")}</label><input type="number" inputmode="numeric" min="1" data-f="reps"></div>
+          <div><label>${tr("Kg")}</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="kg"></div>
+          <button class="btn p" style="align-self:end" data-act="edit-add-set" data-id="${e.id}">${tr("+ Set")}</button>
         </div></div>`;
     })
     .join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Ändra pass</h2><button class="linkbtn" data-act="edit-done">Klar</button></div>
+    <div class="topbar"><h2>${tr("Ändra pass")}</h2><button class="linkbtn" data-act="edit-done">${tr("Klar")}</button></div>
     ${note ? `<div class="muted" role="status" style="margin-bottom:8px">${esc(note)}</div>` : ""}
-    <div class="stats"><div class="card stat"><span class="muted">Totalt lyft</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
-      ${u ? totalCalorieBox(w) : calories === null ? `<div class="card stat"><span class="muted">Kalorier</span><span class="stat-value">–</span></div>` : calorieBox(calories, source)}</div>
-    <div class="card"><b>Starttid</b>
-      <div class="muted" style="margin:4px 0 8px">Sluttiden följer med, så passet behåller sin längd (${lengthMin} min).${u ? " Uppvärmningen och styrkans start flyttas lika mycket." : ""} Kalorier som redan hämtats från klockan ligger kvar tills du trycker på "Hämta igen" på sidan Passet klart.</div>
-      <input id="edit-start" type="datetime-local" value="${toLocalInput(w.startedAt)}" aria-label="Starttid">
-      <button class="btn p block" data-act="edit-save-start">Spara starttid</button></div>
+    <div class="stats"><div class="card stat"><span class="muted">${tr("Totalt lyft")}</span><span class="stat-value">${fmtVolume(w.totalVolume)}</span></div>
+      ${u ? totalCalorieBox(w) : calories === null ? `<div class="card stat"><span class="muted">${tr("Kalorier")}</span><span class="stat-value">–</span></div>` : calorieBox(calories, source)}</div>
+    <div class="card"><b>${tr("Starttid")}</b>
+      <div class="muted" style="margin:4px 0 8px">${tr("Sluttiden följer med, så passet behåller sin längd ({n} min).", { n: lengthMin })}${u ? ` ${tr("Uppvärmningen och styrkans start flyttas lika mycket.")}` : ""} ${tr("Kalorier som redan hämtats från klockan ligger kvar tills du trycker på \"Hämta igen\" på sidan Passet klart.")}</div>
+      <input id="edit-start" type="datetime-local" value="${toLocalInput(w.startedAt)}" aria-label="${tr("Starttid")}">
+      <button class="btn p block" data-act="edit-save-start">${tr("Spara starttid")}</button></div>
     ${warmupBlock}
-    <div class="card"><b>${u ? "Hur tung var styrkan?" : "Hur tungt var passet?"}</b>
+    <div class="card"><b>${u ? tr("Hur tung var styrkan?") : tr("Hur tungt var passet?")}</b>
       <div class="efforts">${effortButtons}</div>
-      <label class="muted" for="edit-minutes" style="display:block;margin-top:10px">Minuter tränat</label>
+      <label class="muted" for="edit-minutes" style="display:block;margin-top:10px">${tr("Minuter tränat")}</label>
       <input id="edit-minutes" inputmode="numeric" autocomplete="off" value="${w.durationSec !== null ? Math.max(1, Math.round(w.durationSec / 60)) : strengthMin}">
-      <button class="btn p block" data-act="edit-save-effort">Spara</button>
-      ${w.caloriesSource === "watch" ? `<div class="muted" style="margin-top:8px">Visade kalorier kommer från klockan. Ansträngning och minuter ändrar bara uppskattningen som ligger bakom.</div>` : ""}</div>
+      <button class="btn p block" data-act="edit-save-effort">${tr("Spara")}</button>
+      ${w.caloriesSource === "watch" ? `<div class="muted" style="margin-top:8px">${tr("Visade kalorier kommer från klockan. Ansträngning och minuter ändrar bara uppskattningen som ligger bakom.")}</div>` : ""}</div>
     ${cards}
-    <button class="btn block" style="margin-bottom:8px" data-act="edit-pick">+ Lägg till övning</button>
-    <button class="btn p block" data-act="edit-done">Klar</button>
-    <div class="row"><span></span><button class="linkbtn danger" data-act="edit-delete">Ta bort hela passet</button></div>
+    <button class="btn block" style="margin-bottom:8px" data-act="edit-pick">${tr("+ Lägg till övning")}</button>
+    <button class="btn p block" data-act="edit-done">${tr("Klar")}</button>
+    <div class="row"><span></span><button class="linkbtn danger" data-act="edit-delete">${tr("Ta bort hela passet")}</button></div>
     <div id="err" class="error" role="alert"></div>`;
   scrollTo(0, 0);
 }
 const editId = () => {
-  if (!editing) throw new Error("Inget pass är öppet för ändring.");
+  if (!editing) throw new Error(tr("Inget pass är öppet för ändring."));
   return editing.id;
 };
 actions["edit-workout"] = async () => {
@@ -1279,55 +1289,55 @@ actions["edit-save-start"] = async () => {
   const w = editing;
   if (!w) return;
   const value = inputValue("edit-start") ?? "";
-  if (!value) return toast("Ange en starttid.");
-  if (value === toLocalInput(w.startedAt)) return toast("Starttiden är oförändrad.");
+  if (!value) return toast(tr("Ange en starttid."));
+  if (value === toLocalInput(w.startedAt)) return toast(tr("Starttiden är oförändrad."));
   const startedAt = Math.floor(new Date(value).getTime() / 1000);
-  if (!Number.isFinite(startedAt)) return toast("Ogiltig starttid.");
-  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, { startedAt }), "Starttiden är sparad.");
+  if (!Number.isFinite(startedAt)) return toast(tr("Ogiltig starttid."));
+  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, { startedAt }), tr("Starttiden är sparad."));
 };
 actions["edit-warmup"] = async () => viewWarmup(await api<Workout>("GET", `/api/workouts/${editId()}`), "edit");
 actions["edit-wu-effort"] = async (el) =>
-  viewEdit(await api<Workout>("PATCH", `/api/workouts/${editId()}`, { warmupEffort: el.dataset.e }), "Sparat.");
+  viewEdit(await api<Workout>("PATCH", `/api/workouts/${editId()}`, { warmupEffort: el.dataset.e }), tr("Sparat."));
 actions["edit-save-strength"] = async () => {
   const w = editing;
   if (!w) return;
   const value = inputValue("edit-strength-start") ?? "";
-  if (!value) return toast("Ange en starttid.");
-  if (value === toLocalInput(w.strengthStartedAt ?? w.startedAt)) return toast("Starttiden är oförändrad.");
+  if (!value) return toast(tr("Ange en starttid."));
+  if (value === toLocalInput(w.strengthStartedAt ?? w.startedAt)) return toast(tr("Starttiden är oförändrad."));
   const strengthStartedAt = Math.floor(new Date(value).getTime() / 1000);
-  if (!Number.isFinite(strengthStartedAt)) return toast("Ogiltig starttid.");
-  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, { strengthStartedAt }), "Styrkans starttid är sparad.");
+  if (!Number.isFinite(strengthStartedAt)) return toast(tr("Ogiltig starttid."));
+  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, { strengthStartedAt }), tr("Styrkans starttid är sparad."));
 };
 actions["edit-save-effort"] = async () => {
   const w = editing;
   if (!w) return;
-  if (!editEffort) return toast("Välj hur tungt passet var.");
+  if (!editEffort) return toast(tr("Välj hur tungt passet var."));
   const body: { effort: Effort; minutes?: number } = { effort: editEffort };
   const minutes = (inputValue("edit-minutes") ?? "").trim();
   if (minutes) body.minutes = Number(minutes);
-  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, body), "Sparat.");
+  viewEdit(await api<Workout>("PATCH", `/api/workouts/${w.id}`, body), tr("Sparat."));
 };
 actions["edit-save-set"] = async (el) => {
   const row = el.closest<HTMLElement>(".seteditrow")!;
   const reps = Number(row.querySelector<HTMLInputElement>('[data-f="reps"]')!.value);
   const weight = parseDecimal(row.querySelector<HTMLInputElement>('[data-f="kg"]')!.value || "0");
-  viewEdit(await api<Workout>("PATCH", `/api/sets/${el.dataset.id}`, { reps, weightKg: weight }), "Setet är sparat.");
+  viewEdit(await api<Workout>("PATCH", `/api/sets/${el.dataset.id}`, { reps, weightKg: weight }), tr("Setet är sparat."));
 };
 actions["edit-del-set"] = async (el) => {
-  if (confirm("Ta bort setet?")) viewEdit(await api<Workout>("DELETE", `/api/sets/${el.dataset.id}`), "Setet är borttaget.");
+  if (confirm(tr("Ta bort setet?"))) viewEdit(await api<Workout>("DELETE", `/api/sets/${el.dataset.id}`), tr("Setet är borttaget."));
 };
 actions["edit-del-ex"] = async (el) => {
-  if (confirm("Ta bort övningen och dess set?")) viewEdit(await api<Workout>("DELETE", `/api/workout-exercises/${el.dataset.id}`), "Övningen är borttagen.");
+  if (confirm(tr("Ta bort övningen och dess set?"))) viewEdit(await api<Workout>("DELETE", `/api/workout-exercises/${el.dataset.id}`), tr("Övningen är borttagen."));
 };
 actions["edit-add-set"] = async (el) => {
   const form = el.closest<HTMLElement>(".setform")!;
   const reps = Number(form.querySelector<HTMLInputElement>('[data-f="reps"]')!.value);
   const weight = parseDecimal(form.querySelector<HTMLInputElement>('[data-f="kg"]')!.value || "0");
-  viewEdit(await api<Workout>("POST", `/api/workout-exercises/${el.dataset.id}/sets`, { reps, weightKg: weight }), "Setet är tillagt.");
+  viewEdit(await api<Workout>("POST", `/api/workout-exercises/${el.dataset.id}/sets`, { reps, weightKg: weight }), tr("Setet är tillagt."));
 };
 actions["edit-delete"] = async () => {
   const id = editId();
-  if (!confirm("Ta bort hela passet? Det går inte att ångra.")) return;
+  if (!confirm(tr("Ta bort hela passet? Det går inte att ångra."))) return;
   await api("DELETE", `/api/workouts/${id}`);
   await viewHome();
 };
@@ -1335,7 +1345,7 @@ actions["edit-delete"] = async () => {
 // profile
 let profileBack: () => void | Promise<void> = () => viewHome();
 let profileReturn: () => void | Promise<void> = () => viewHome();
-type Saved = "" | "weight" | "intervals" | "removed" | "training" | "window" | "api-mode" | "api-key" | "api-removed";
+type Saved = "" | "language" | "weight" | "intervals" | "removed" | "training" | "window" | "api-mode" | "api-key" | "api-removed";
 /** 0.14: a new key is shown on the profile page once, right after it was made, and is then dropped from memory. */
 let newApiKey: string | null = null;
 async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") {
@@ -1346,81 +1356,96 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
   newApiKey = null;
   const iv = p.intervals;
   const status = (text: string) => `<div class="muted" role="status" style="margin-top:8px">${text}</div>`;
-  const training = `<div class="card"><b>Träning</b>
-      <label class="muted" for="pct" style="display:block;margin-top:6px">Standardmål, procent av uppskattad max</label>
+  // 0.15: the language of the whole app. It is saved on the account, so it follows to other devices.
+  const languageCard = `<div class="card"><b>${tr("Språk")}</b>
+      <div class="gap" style="margin-top:8px">${(["en", "sv"] as const)
+        .map((l) => `<button class="btn ${lang() === l ? "p" : ""}" data-act="set-lang" data-l="${l}" lang="${l}" aria-pressed="${lang() === l}">${l === "en" ? "English" : "Svenska"}</button>`)
+        .join("")}</div>
+      ${saved === "language" ? status(tr("Sparat.")) : ""}</div>`;
+  const training = `<div class="card"><b>${tr("Träning")}</b>
+      <label class="muted" for="pct" style="display:block;margin-top:6px">${tr("Standardmål, procent av uppskattad max")}</label>
       <input id="pct" type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1" autocomplete="off" value="${p.targetPercent}">
-      <div class="muted" style="margin-bottom:8px">Förslaget på vikt är den här procenten av din uppskattade max (${MIN_TARGET_PERCENT} till ${MAX_TARGET_PERCENT}). Du kan ändra procenten för varje övning.</div>
-      <label class="check"><input id="rir" type="checkbox" ${p.rirEnabled ? "checked" : ""}> Fråga hur många reps jag hade kvar efter varje set</label>
-      <button class="btn p block" data-act="save-training">Spara</button>
-      ${saved === "training" ? status("Sparat.") : ""}</div>`;
-  const apiCard = `<div class="card"><b>Träningsminuter till andra program</b>
-      <div class="muted" style="margin:4px 0 8px">Andra program, till exempel dina tamagotchis, kan hämta dina träningsminuter per dag. De anropar <span style="word-break:break-all">${esc(location.origin)}/api/v1/minutes</span> och skickar din nyckel i rubriken <span style="word-break:break-all">Authorization: Bearer …</span>. Nyckeln ger bara läsning av minuterna, ingenting annat i appen.</div>
-      ${shownKey ? `<div class="muted">Din nyckel. Den visas bara nu, spara den på ett säkert ställe:</div>
+      <div class="muted" style="margin-bottom:8px">${tr("Förslaget på vikt är den här procenten av din uppskattade max ({min} till {max}). Du kan ändra procenten för varje övning.", { min: MIN_TARGET_PERCENT, max: MAX_TARGET_PERCENT })}</div>
+      <label class="check"><input id="rir" type="checkbox" ${p.rirEnabled ? "checked" : ""}> ${tr("Fråga hur många reps jag hade kvar efter varje set")}</label>
+      <button class="btn p block" data-act="save-training">${tr("Spara")}</button>
+      ${saved === "training" ? status(tr("Sparat.")) : ""}</div>`;
+  const apiCard = `<div class="card"><b>${tr("Träningsminuter till andra program")}</b>
+      <div class="muted" style="margin:4px 0 8px">${tr("Andra program, till exempel dina tamagotchis, kan hämta dina träningsminuter per dag. De anropar {url} och skickar din nyckel i rubriken {header}. Nyckeln ger bara läsning av minuterna, ingenting annat i appen.", { url: `<span style="word-break:break-all">${esc(location.origin)}/api/v1/minutes</span>`, header: `<span style="word-break:break-all">Authorization: Bearer …</span>` })}</div>
+      ${shownKey ? `<div class="muted">${tr("Din nyckel. Den visas bara nu, spara den på ett säkert ställe:")}</div>
         <div id="api-key-shown" style="word-break:break-all;user-select:all;margin:6px 0;font-family:monospace">${esc(shownKey)}</div>
-        <button class="btn block" style="margin-bottom:8px" data-act="api-key-copy">Kopiera nyckeln</button>` : ""}
-      ${p.api.hasKey ? `<div class="muted" style="margin-bottom:8px">Du har en nyckel${p.api.createdAt === null ? "" : `, skapad ${fmtDate(p.api.createdAt)}`}. Den visas inte igen.</div>` : `<div class="muted" style="margin-bottom:8px">Du har ingen nyckel än.</div>`}
-      <button class="btn p block" data-act="api-key-make" data-has="${p.api.hasKey ? 1 : 0}">${p.api.hasKey ? "Byt nyckel" : "Skapa nyckel"}</button>
-      ${p.api.hasKey ? `<button class="linkbtn danger" data-act="api-key-remove">Ta bort nyckeln</button>` : ""}
-      ${saved === "api-key" ? status("Ny nyckel skapad.") : saved === "api-removed" ? status("Nyckeln är borttagen.") : ""}
-      <label class="muted" for="api-mode" style="display:block;margin-top:12px">Flera pass samma dag</label>
+        <button class="btn block" style="margin-bottom:8px" data-act="api-key-copy">${tr("Kopiera nyckeln")}</button>` : ""}
+      ${p.api.hasKey ? `<div class="muted" style="margin-bottom:8px">${p.api.createdAt === null ? tr("Du har en nyckel. Den visas inte igen.") : tr("Du har en nyckel, skapad {date}. Den visas inte igen.", { date: fmtDate(p.api.createdAt) })}</div>` : `<div class="muted" style="margin-bottom:8px">${tr("Du har ingen nyckel än.")}</div>`}
+      <button class="btn p block" data-act="api-key-make" data-has="${p.api.hasKey ? 1 : 0}">${p.api.hasKey ? tr("Byt nyckel") : tr("Skapa nyckel")}</button>
+      ${p.api.hasKey ? `<button class="linkbtn danger" data-act="api-key-remove">${tr("Ta bort nyckeln")}</button>` : ""}
+      ${saved === "api-key" ? status(tr("Ny nyckel skapad.")) : saved === "api-removed" ? status(tr("Nyckeln är borttagen.")) : ""}
+      <label class="muted" for="api-mode" style="display:block;margin-top:12px">${tr("Flera pass samma dag")}</label>
       <select id="api-mode">
-        <option value="sum" ${p.api.mode === "sum" ? "selected" : ""}>Lägg ihop minuterna per dag</option>
-        <option value="each" ${p.api.mode === "each" ? "selected" : ""}>Visa varje pass för sig</option>
+        <option value="sum" ${p.api.mode === "sum" ? "selected" : ""}>${tr("Lägg ihop minuterna per dag")}</option>
+        <option value="each" ${p.api.mode === "each" ? "selected" : ""}>${tr("Visa varje pass för sig")}</option>
       </select>
-      <button class="btn p block" data-act="api-mode-save">Spara</button>
-      ${saved === "api-mode" ? status("Sparat.") : ""}</div>`;
+      <button class="btn p block" data-act="api-mode-save">${tr("Spara")}</button>
+      ${saved === "api-mode" ? status(tr("Sparat.")) : ""}</div>`;
   app.innerHTML = `
-    <div class="topbar"><h2>Profil</h2><button class="linkbtn" data-act="profile-back">Tillbaka</button></div>
-    <div class="card"><label class="muted" for="weight">Kroppsvikt (kg)</label>
+    <div class="topbar"><h2>${tr("Profil")}</h2><button class="linkbtn" data-act="profile-back">${tr("Tillbaka")}</button></div>
+    ${languageCard}
+    <div class="card"><label class="muted" for="weight">${tr("Kroppsvikt (kg)")}</label>
       <input id="weight" inputmode="decimal" autocomplete="off" value="${p.weightKg === null ? "" : kg(p.weightKg)}">
-      ${p.updatedAt === null ? "" : `<div class="muted" style="margin-bottom:8px">Senast uppdaterad: ${fmtDate(p.updatedAt)}</div>`}
-      ${iv.connected ? `<button class="btn block" style="margin-bottom:8px" data-act="profile-weight-fetch">Hämta från Intervals.icu</button>
+      ${p.updatedAt === null ? "" : `<div class="muted" style="margin-bottom:8px">${tr("Senast uppdaterad: {date}", { date: fmtDate(p.updatedAt) })}</div>`}
+      ${iv.connected ? `<button class="btn block" style="margin-bottom:8px" data-act="profile-weight-fetch">${tr("Hämta från Intervals.icu")}</button>
       <div class="muted" id="weight-note" role="status" style="margin-bottom:8px"></div>` : ""}
-      <button class="btn p block" data-act="save-profile">Spara</button>
-      ${saved === "weight" ? status("Sparat.") : ""}</div>
-    <p class="muted">Kroppsvikten används för att uppskatta kalorier.</p>
+      <button class="btn p block" data-act="save-profile">${tr("Spara")}</button>
+      ${saved === "weight" ? status(tr("Sparat.")) : ""}</div>
+    <p class="muted">${tr("Kroppsvikten används för att uppskatta kalorier.")}</p>
     ${training}
-    <div class="card"><b>Klockdata</b>
-      <label class="muted" for="window" style="display:block;margin-top:6px">Sök så här många minuter före och efter starttiden</label>
+    <div class="card"><b>${tr("Klockdata")}</b>
+      <label class="muted" for="window" style="display:block;margin-top:6px">${tr("Sök så här många minuter före och efter starttiden")}</label>
       <input id="window" type="number" inputmode="numeric" min="${MIN_WINDOW_MINUTES}" max="${MAX_WINDOW_MINUTES}" step="1" autocomplete="off" value="${p.watchWindowMin}">
-      <div class="muted" style="margin:4px 0 8px">Gäller både uppvärmning och styrka.</div>
-      <button class="btn p block" data-act="save-window">Spara</button>
-      ${saved === "window" ? status("Sparat.") : ""}</div>
+      <div class="muted" style="margin:4px 0 8px">${tr("Gäller både uppvärmning och styrka.")}</div>
+      <button class="btn p block" data-act="save-window">${tr("Spara")}</button>
+      ${saved === "window" ? status(tr("Sparat.")) : ""}</div>
     ${apiCard}
-    <div class="card"><b>Klockan via Intervals.icu</b>
-      <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier och puls för dina styrkepass och uppvärmningar från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
-      ${iv.connected ? `<div class="muted" style="margin-bottom:8px">Ansluten med athlete-ID ${esc(iv.athleteId)}. Nyckeln visas inte.</div>` : ""}
-      <label class="muted" for="iv-key">API-nyckel</label>
-      <input id="iv-key" type="password" autocomplete="off" autocapitalize="none" placeholder="${iv.connected ? "Sparad. Lämna tomt för att behålla." : ""}">
-      <label class="muted" for="iv-id">Athlete-ID</label>
-      <input id="iv-id" autocomplete="off" autocapitalize="none" placeholder="i123456" value="${esc(iv.athleteId ?? "")}">
-      <div class="muted" style="margin-bottom:8px">Båda finns i Intervals.icu under Settings, Developer Settings.</div>
-      <button class="btn p block" data-act="save-intervals">Spara</button>
-      ${iv.connected ? `<button class="linkbtn danger" data-act="remove-intervals">Ta bort nyckeln</button>` : ""}
-      ${saved === "intervals" ? status("Sparat.") : saved === "removed" ? status("Nyckeln är borttagen.") : ""}</div>
-    <p class="muted srcline">OpenStrength är fri programvara (AGPL-3.0-or-later). <a href="${esc(meta.sourceUrl)}" target="_blank" rel="noopener">Källkod</a></p>
+    <div class="card"><b>${tr("Klockan via Intervals.icu")}</b>
+      <div class="muted" style="margin:4px 0 8px">${tr("Appen hämtar aktiva kalorier och puls för dina styrkepass och uppvärmningar från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.")}</div>
+      ${iv.connected ? `<div class="muted" style="margin-bottom:8px">${tr("Ansluten med athlete-ID {id}. Nyckeln visas inte.", { id: esc(iv.athleteId) })}</div>` : ""}
+      <label class="muted" for="iv-key">${tr("API-nyckel")}</label>
+      <input id="iv-key" type="password" autocomplete="off" autocapitalize="none" placeholder="${iv.connected ? tr("Sparad. Lämna tomt för att behålla.") : ""}">
+      <label class="muted" for="iv-id">${tr("Athlete-ID")}</label>
+      <input id="iv-id" autocomplete="off" autocapitalize="none" placeholder="${tr("i123456")}" value="${esc(iv.athleteId ?? "")}">
+      <div class="muted" style="margin-bottom:8px">${tr("Båda finns i Intervals.icu under Settings, Developer Settings.")}</div>
+      <button class="btn p block" data-act="save-intervals">${tr("Spara")}</button>
+      ${iv.connected ? `<button class="linkbtn danger" data-act="remove-intervals">${tr("Ta bort nyckeln")}</button>` : ""}
+      ${saved === "intervals" ? status(tr("Sparat.")) : saved === "removed" ? status(tr("Nyckeln är borttagen.")) : ""}</div>
+    <p class="muted srcline">${tr("OpenStrength är fri programvara (AGPL-3.0-or-later).")} <a href="${esc(meta.sourceUrl)}" target="_blank" rel="noopener">${tr("Källkod")}</a></p>
     <div id="err" class="error" role="alert"></div>`;
   scrollTo(0, 0);
 }
 actions.profile = () => viewProfile(() => viewHome());
 actions["profile-from-workout"] = () => viewProfile(profileBack);
 actions["profile-back"] = () => profileReturn();
+actions["set-lang"] = async (el) => {
+  const l = el.dataset.l;
+  if (!isLang(l) || l === lang()) return;
+  await api("PUT", "/api/profile/language", { language: l });
+  setLang(l);
+  meta = { muscles: {}, equipment: {}, sourceUrl: "" }; // the muscle and equipment names come in the new language
+  await viewProfile(profileReturn, "language");
+};
 /** Fills in the weight field with the latest weight from Intervals.icu. Nothing is saved until the user presses "Spara". */
 actions["profile-weight-fetch"] = async (el) => {
   const note = document.getElementById("weight-note");
   if (!note) return;
   const button = el as HTMLButtonElement;
   button.disabled = true;
-  note.textContent = "Hämtar vikt från Intervals.icu…";
+  note.textContent = tr("Hämtar vikt från Intervals.icu…");
   let text: string;
   try {
     const r = await api<{ status: string; weightKg?: number; date?: string; message?: string }>("GET", "/api/profile/intervals-weight");
     if (document.getElementById("weight-note") !== note) return; // the user has left the page
     if (r.status === "found" && r.weightKg !== undefined) {
       $<HTMLInputElement>("weight").value = kg(r.weightKg);
-      text = `Hämtad från Intervals.icu (${r.date}). Tryck på Spara för att spara den.`;
-    } else if (r.status === "none") text = "Ingen vikt hittades i Intervals.icu de senaste 30 dagarna.";
-    else text = r.message ?? "Kunde inte hämta vikten.";
+      text = tr("Hämtad från Intervals.icu ({date}). Tryck på Spara för att spara den.", { date: r.date ?? "" });
+    } else if (r.status === "none") text = tr("Ingen vikt hittades i Intervals.icu de senaste 30 dagarna.");
+    else text = r.message ?? tr("Kunde inte hämta vikten.");
   } catch (e) {
     text = errMsg(e);
   }
@@ -1451,12 +1476,12 @@ actions["save-intervals"] = async () => {
 };
 // 0.14: the key of the training-minutes API. A new key replaces the old one, which stops working at once.
 actions["api-key-make"] = async (el) => {
-  if (el.dataset.has === "1" && !confirm("Byta nyckel? Den gamla slutar fungera direkt, så program som använder den måste få den nya.")) return;
+  if (el.dataset.has === "1" && !confirm(tr("Byta nyckel? Den gamla slutar fungera direkt, så program som använder den måste få den nya."))) return;
   newApiKey = (await api<{ key: string }>("POST", "/api/profile/api-key")).key;
   await viewProfile(profileReturn, "api-key");
 };
 actions["api-key-remove"] = async () => {
-  if (!confirm("Ta bort nyckeln? Program som använder den slutar få minuter.")) return;
+  if (!confirm(tr("Ta bort nyckeln? Program som använder den slutar få minuter."))) return;
   await api("DELETE", "/api/profile/api-key");
   await viewProfile(profileReturn, "api-removed");
 };
@@ -1464,9 +1489,9 @@ actions["api-key-copy"] = async (el) => {
   const text = document.getElementById("api-key-shown")?.textContent ?? "";
   try {
     await navigator.clipboard.writeText(text);
-    el.textContent = "Kopierad";
+    el.textContent = tr("Kopierad");
   } catch {
-    el.textContent = "Kunde inte kopiera, markera nyckeln och kopiera själv";
+    el.textContent = tr("Kunde inte kopiera, markera nyckeln och kopiera själv");
   }
 };
 actions["api-mode-save"] = async () => {
@@ -1474,7 +1499,7 @@ actions["api-mode-save"] = async () => {
   await viewProfile(profileReturn, "api-mode");
 };
 actions["remove-intervals"] = async () => {
-  if (!confirm("Ta bort nyckeln? Kalorier som redan hämtats ligger kvar.")) return;
+  if (!confirm(tr("Ta bort nyckeln? Kalorier som redan hämtats ligger kvar."))) return;
   await api("DELETE", "/api/profile/intervals");
   await viewProfile(profileReturn, "removed");
 };
@@ -1489,8 +1514,8 @@ async function viewPicker() {
     .map(([k, v]) => `<button class="tag ${pickMuscle === k ? "on" : ""}" data-act="muscle" data-m="${esc(k)}">${esc(v)}</button>`)
     .join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Välj övning</h2><button class="linkbtn" data-act="back-workout">Tillbaka</button></div>
-    <input id="q" placeholder="Sök övning…" value="${esc(pickQ)}" autocomplete="off">
+    <div class="topbar"><h2>${tr("Välj övning")}</h2><button class="linkbtn" data-act="back-workout">${tr("Tillbaka")}</button></div>
+    <input id="q" placeholder="${tr("Sök övning…")}" value="${esc(pickQ)}" autocomplete="off">
     <div class="chips">${chips}</div>
     <div id="list"></div><div id="err" class="error"></div>`;
   let t: number | undefined;
@@ -1507,10 +1532,10 @@ const pickCard = (e: Exercise) => {
   const fav = !!e.favorite;
   return `<div class="card" data-act="add-ex" data-id="${e.id}" style="cursor:pointer"><div class="cardrow"><div><b>${esc(e.nameSv)}</b>
     <div class="muted">${esc(muscles || "–")}</div></div>
-    <button class="star" data-act="fav" data-id="${e.id}" data-on="${fav ? 1 : 0}" aria-pressed="${fav}" aria-label="${fav ? "Ta bort från favoriter" : "Lägg till som favorit"}">${fav ? "★" : "☆"}</button></div></div>`;
+    <button class="star" data-act="fav" data-id="${e.id}" data-on="${fav ? 1 : 0}" aria-pressed="${fav}" aria-label="${fav ? tr("Ta bort från favoriter") : tr("Lägg till som favorit")}">${fav ? "★" : "☆"}</button></div></div>`;
 };
 async function loadPickList() {
-  // Without a search or a muscle filter the list starts with "Favoriter" and "Mest använda" (0.8).
+  // Without a search or a muscle filter the list starts with tr("Favoriter") and tr("Mest använda") (0.8).
   const filtering = pickQ.trim() !== "" || pickMuscle !== "";
   const [list, quick] = await Promise.all([
     api<Exercise[]>("GET", `/api/exercises?q=${encodeURIComponent(pickQ)}&muscle=${encodeURIComponent(pickMuscle)}`),
@@ -1519,9 +1544,9 @@ async function loadPickList() {
   const el = document.getElementById("list");
   if (!el) return;
   const section = (title: string, items: Exercise[]) => (items.length ? `<h3 class="sect">${title}</h3>${items.map(pickCard).join("")}` : "");
-  const top = quick ? section("Favoriter", quick.favorites) + section("Mest använda", quick.mostUsed) : "";
+  const top = quick ? section(tr("Favoriter"), quick.favorites) + section(tr("Mest använda"), quick.mostUsed) : "";
   const all = list.map(pickCard).join("");
-  el.innerHTML = all ? `${top}${top ? `<h3 class="sect">Alla övningar</h3>` : ""}${all}` : `${top}<div class="muted">Inga träffar.</div>`;
+  el.innerHTML = all ? `${top}${top ? `<h3 class="sect">${tr("Alla övningar")}</h3>` : ""}${all}` : `${top}<div class="muted">${tr("Inga träffar.")}</div>`;
 }
 actions.fav = async (el) => {
   await api("PUT", `/api/exercises/${el.dataset.id}/favorite`, { favorite: el.dataset.on !== "1" });
@@ -1548,7 +1573,7 @@ actions["add-ex"] = async (el) => {
   if (plans.editing()) return plans.addExercise(Number(el.dataset.id));
   if (editing) {
     const w = await api<Workout>("POST", `/api/workouts/${editing.id}/exercises`, { exerciseId: Number(el.dataset.id) });
-    return viewEdit(w, "Övningen är tillagd.");
+    return viewEdit(w, tr("Övningen är tillagd."));
   }
   if (!current) return;
   const w = await api<Workout>("POST", `/api/workouts/${current.id}/exercises`, { exerciseId: Number(el.dataset.id) });
@@ -1559,26 +1584,26 @@ actions["add-ex"] = async (el) => {
 type Period = "7" | "30" | "all";
 let period: Period = "7";
 const daysAgo = (d: number | null) =>
-  d === null ? "aldrig som huvudmuskel" : d === 0 ? "idag" : d === 1 ? "1 dag sedan" : `${d} dagar sedan`;
+  d === null ? tr("aldrig som huvudmuskel") : d === 0 ? tr("idag") : d === 1 ? tr("1 dag sedan") : tr("{n} dagar sedan", { n: d });
 
 async function viewStats() {
   clearTimer();
   const [stats] = await Promise.all([api<MuscleStat[]>("GET", `/api/stats?period=${period}`), loadMeta()]);
   const fills: Fills = {};
   for (const s of stats) if (s.level) fills[s.muscle] = `l${s.level}`;
-  const tabs = ([["7", "7 dagar"], ["30", "30 dagar"], ["all", "Allt"]] as const)
+  const tabs = ([["7", tr("7 dagar")], ["30", tr("30 dagar")], ["all", tr("Allt")]] as const)
     .map(([k, v]) => `<button class="btn ${period === k ? "p" : ""}" data-act="period" data-p="${k}" aria-pressed="${period === k}">${v}</button>`)
     .join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Muskelstatistik</h2><button class="linkbtn" data-act="home">Tillbaka</button></div>
+    <div class="topbar"><h2>${tr("Muskelstatistik")}</h2><button class="linkbtn" data-act="home">${tr("Tillbaka")}</button></div>
     <div class="nav">${tabs}</div>
     ${bodyDrawing(fills)}
-    ${legend([["skin", "Inget"], ["l1", "Lite"], ["l2", "Mellan"], ["l3", "Mycket"]])}
-    <p class="muted">Hjälpmuskler räknas som halva, både för set och kilo.</p>
+    ${legend([["skin", tr("Inget")], ["l1", tr("Lite")], ["l2", tr("Mellan")], ["l3", tr("Mycket")]])}
+    <p class="muted">${tr("Hjälpmuskler räknas som halva, både för set och kilo.")}</p>
     ${stats
       .map(
         (s) => `<div class="card"><div class="row"><b>${esc(muscleName(s.muscle))}</b><span>${kg(s.sets)} set · ${fmtVolume(s.kg)}</span></div>
-        <div class="muted">Senast: ${daysAgo(s.daysSince)}</div></div>`,
+        <div class="muted">${tr("Senast: {when}", { when: daysAgo(s.daysSince) })}</div></div>`,
       )
       .join("")}
     <div id="err" class="error"></div>`;
@@ -1601,9 +1626,9 @@ async function viewExercises() {
     .map(([k, v]) => `<option value="${esc(k)}" ${listMuscle === k ? "selected" : ""}>${esc(v)}</option>`)
     .join("");
   app.innerHTML = `
-    <div class="topbar"><h2>Övningar</h2><button class="linkbtn" data-act="home">Tillbaka</button></div>
-    <input id="lq" placeholder="Sök övning" aria-label="Sök övning" value="${esc(listQ)}" autocomplete="off">
-    <select id="lm" aria-label="Muskel"><option value="">Alla muskler</option>${options}</select>
+    <div class="topbar"><h2>${tr("Övningar")}</h2><button class="linkbtn" data-act="home">${tr("Tillbaka")}</button></div>
+    <input id="lq" placeholder="${tr("Sök övning")}" aria-label="${tr("Sök övning")}" value="${esc(listQ)}" autocomplete="off">
+    <select id="lm" aria-label="${tr("Muskel")}"><option value="">${tr("Alla muskler")}</option>${options}</select>
     <div id="list"></div><div id="err" class="error"></div>`;
   let t: number | undefined;
   const reload = () => void loadExerciseList().catch((e) => toast(errMsg(e)));
@@ -1629,32 +1654,32 @@ async function loadExerciseList() {
         <div class="muted">${esc(info || "–")}</div></div>`;
     })
     .join("");
-  const more = list.length >= 300 ? `<div class="muted">Visar de 300 första. Sök för att hitta fler.</div>` : "";
-  el.innerHTML = cards ? cards + more : `<div class="muted">Inga träffar.</div>`;
+  const more = list.length >= 300 ? `<div class="muted">${tr("Visar de 300 första. Sök för att hitta fler.")}</div>` : "";
+  el.innerHTML = cards ? cards + more : `<div class="muted">${tr("Inga träffar.")}</div>`;
 }
 
 /** The exercise page that is on screen (0.8), so the weight block can be redrawn after the percent changes. */
 let exView: ExerciseDetail | null = null;
-const starLabel = (fav: boolean) => `${fav ? "★" : "☆"} Favorit`;
+const starLabel = (fav: boolean) => `${fav ? "★" : "☆"} ${tr("Favorit")}`;
 /** 0.12: the Swedish instructions, with the note under them. Exercises added by the admin have none. */
 function howCard(ex: ExerciseDetail): string {
   if (!ex.instructions.length) return "";
-  return `<div class="card"><b>Så gör du</b><ol style="padding-left:20px;margin:8px 0">${ex.instructions.map((s) => `<li style="margin-bottom:4px">${esc(s)}</li>`).join("")}</ol>
-    ${ex.warning ? `<div class="hint"><b>Obs! Håll koll på detta</b><div>${esc(ex.warning)}</div></div>` : ""}</div>`;
+  return `<div class="card"><b>${tr("Så gör du")}</b><ol style="padding-left:20px;margin:8px 0">${ex.instructions.map((s) => `<li style="margin-bottom:4px">${esc(s)}</li>`).join("")}</ol>
+    ${ex.warning ? `<div class="hint"><b>${tr("Obs! Håll koll på detta")}</b><div>${esc(ex.warning)}</div></div>` : ""}</div>`;
 }
 /** Estimated max, target percent and recommended weight for this exercise. The percent is the same one as while logging a set. */
 function trainCard(ex: ExerciseDetail): string {
   const max =
     ex.estimatedMax === null
-      ? `<div class="muted">Ingen uppskattad max än. Den räknas från ditt bästa set på högst 10 reps i ett avslutat pass de senaste 90 dagarna.</div>`
-      : `<div>${ex.maxIsTested ? "Testat max" : "Uppskattad max"}: <b>ca ${kg(ex.estimatedMax)} kg</b></div>
-        <div>Förslag på vikt: <b>${ex.recommendedKg === null ? "–" : `${kg(ex.recommendedKg)} kg`}</b> <span class="muted">(avrundat till närmaste 2,5 kg)</span></div>`;
-  return `<div class="card" id="train"><b>Vikt och procent av max</b>
+      ? `<div class="muted">${tr("Ingen uppskattad max än. Den räknas från ditt bästa set på högst 10 reps i ett avslutat pass de senaste 90 dagarna.")}</div>`
+      : `<div>${ex.maxIsTested ? tr("Testat max") : tr("Uppskattad max")}: <b>${tr("ca {kg} kg", { kg: kg(ex.estimatedMax) })}</b></div>
+        <div>${tr("Förslag på vikt:")} <b>${ex.recommendedKg === null ? "–" : `${kg(ex.recommendedKg)} kg`}</b> <span class="muted">${tr("(avrundat till närmaste 2,5 kg)")}</span></div>`;
+  return `<div class="card" id="train"><b>${tr("Vikt och procent av max")}</b>
     ${max}
-    <div class="pctrow"><label class="muted">Mål <input type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1"
-      data-pct="${ex.targetIsCustom ? "own" : "default"}" data-ctx="exercise" data-ex="${ex.id}" value="${ex.targetPercent}" aria-label="Mål i procent av max"> % av max</label>
-      ${ex.targetIsCustom ? `<button class="linkbtn" data-act="pct-reset" data-ctx="exercise" data-ex="${ex.id}">Använd standard</button>` : ""}</div>
-    <div class="muted">${ex.targetIsCustom ? "Din egen procent för den här övningen." : "Standardprocenten från din profil."}</div></div>`;
+    <div class="pctrow"><label class="muted">${tr("Mål")} <input type="number" inputmode="numeric" min="${MIN_TARGET_PERCENT}" max="${MAX_TARGET_PERCENT}" step="1"
+      data-pct="${ex.targetIsCustom ? "own" : "default"}" data-ctx="exercise" data-ex="${ex.id}" value="${ex.targetPercent}" aria-label="${tr("Mål i procent av max")}"> ${tr("% av max")}</label>
+      ${ex.targetIsCustom ? `<button class="linkbtn" data-act="pct-reset" data-ctx="exercise" data-ex="${ex.id}">${tr("Använd standard")}</button>` : ""}</div>
+    <div class="muted">${ex.targetIsCustom ? tr("Din egen procent för den här övningen.") : tr("Standardprocenten från din profil.")}</div></div>`;
 }
 function renderTrainCard() {
   const el = document.getElementById("train");
@@ -1679,20 +1704,20 @@ async function viewExercise(id: string, backAct: "exercises" | "back-workout") {
   for (const m of ex.primaryMuscles) fills[m] = "l3";
   const names = (list: string[]) => esc(list.map(muscleName).join(", ") || "–");
   const history = ex.last
-    ? `<p class="muted">Senast du gjorde övningen: ${fmtDate(ex.last.startedAt)}</p>
-      <div class="card">${ex.last.sets.map((s, i) => `<div>Set ${i + 1}: ${s.reps} × ${kg(s.weightKg)} kg</div>`).join("")}</div>`
-    : `<p class="muted">Du har inte gjort övningen i något avslutat pass än.</p>`;
+    ? `<p class="muted">${tr("Senast du gjorde övningen: {date}", { date: fmtDate(ex.last.startedAt) })}</p>
+      <div class="card">${ex.last.sets.map((s, i) => `<div>${tr("Set")} ${i + 1}: ${s.reps} × ${kg(s.weightKg)} kg</div>`).join("")}</div>`
+    : `<p class="muted">${tr("Du har inte gjort övningen i något avslutat pass än.")}</p>`;
   app.innerHTML = `
-    <div class="topbar"><h2>${esc(ex.nameSv)}</h2><button class="linkbtn" data-act="${backAct}">Tillbaka</button></div>
+    <div class="topbar"><h2>${esc(ex.nameSv)}</h2><button class="linkbtn" data-act="${backAct}">${tr("Tillbaka")}</button></div>
     <button class="btn ${ex.favorite ? "p" : ""}" style="margin-bottom:10px" data-act="fav-ex" aria-pressed="${ex.favorite}">${starLabel(ex.favorite)}</button>
     ${bodyDrawing(fills)}
-    ${legend([["l3", "Huvudmuskel"], ["l1", "Hjälpmuskel"]])}
-    <div class="card"><div><b>${ex.primaryMuscles.length > 1 ? "Huvudmuskler" : "Huvudmuskel"}:</b> ${names(ex.primaryMuscles)}</div>
-      <div><b>${ex.secondaryMuscles.length === 1 ? "Hjälpmuskel" : "Hjälpmuskler"}:</b> ${names(ex.secondaryMuscles)}</div>
-      <div><b>Utrustning:</b> ${esc(equipmentName(ex.equipment))}</div></div>
+    ${legend([["l3", tr("Huvudmuskel")], ["l1", tr("Hjälpmuskel")]])}
+    <div class="card"><div><b>${ex.primaryMuscles.length > 1 ? tr("Huvudmuskler") : tr("Huvudmuskel")}:</b> ${names(ex.primaryMuscles)}</div>
+      <div><b>${ex.secondaryMuscles.length === 1 ? tr("Hjälpmuskel") : tr("Hjälpmuskler")}:</b> ${names(ex.secondaryMuscles)}</div>
+      <div><b>${tr("Utrustning:")}</b> ${esc(equipmentName(ex.equipment))}</div></div>
     ${howCard(ex)}
     ${trainCard(ex)}
-    ${ex.estimatedMax === null ? "" : `<button class="btn p block" style="margin-bottom:10px" data-act="mt-setup" data-id="${ex.id}" data-from="exercise" data-back="${backAct}">Testa din maxstyrka</button>`}
+    ${ex.estimatedMax === null ? "" : `<button class="btn p block" style="margin-bottom:10px" data-act="mt-setup" data-id="${ex.id}" data-from="exercise" data-back="${backAct}">${tr("Testa din maxstyrka")}</button>`}
     ${history}
     <div id="err" class="error"></div>`;
   scrollTo(0, 0);
@@ -1715,8 +1740,9 @@ const plans = initPlans({
 
 async function startUser() {
   try {
-    const me = await api<{ username: string }>("GET", "/api/me");
+    const me = await api<{ username: string; language: Lang }>("GET", "/api/me");
     username = me.username;
+    setLang(me.language);
     await viewHome();
   } catch {
     viewLogin();
@@ -1739,7 +1765,7 @@ function viewAdminLogin() {
     <input id="pw" type="password" placeholder="Adminlösenord" autocomplete="current-password">
     <div class="error" id="err" role="alert">${esc(adminErr)}</div>
     <button class="btn p block" data-act="admin-login">Logga in</button>
-    <div style="text-align:center;margin-top:10px">${themeBtn}</div>`;
+    <div style="text-align:center;margin-top:10px">${themeBtn()}</div>`;
   $("pw").addEventListener("keydown", (e) => {
     if ((e as KeyboardEvent).key === "Enter") void actions["admin-login"]($("pw"));
   });
@@ -1764,7 +1790,7 @@ async function viewAdmin() {
   if (!Object.keys(meta.muscles).length) meta = await api<Meta>("GET", "/api/meta");
   app.innerHTML = `
     <div class="topbar"><h2>Admin – ${aTab === "exercises" ? "övningar" : "användare"}</h2>
-      <div>${themeBtn}<button class="linkbtn" data-act="admin-logout">Logga ut</button></div></div>
+      <div>${themeBtn()}<button class="linkbtn" data-act="admin-logout">Logga ut</button></div></div>
     <div class="nav" style="max-width:360px">
       <button class="btn ${aTab === "exercises" ? "p" : ""}" data-act="tab" data-t="exercises">Övningar</button>
       <button class="btn ${aTab === "users" ? "p" : ""}" data-act="tab" data-t="users">Användare</button></div>

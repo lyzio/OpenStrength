@@ -14,10 +14,13 @@ import * as plans from "./plans.ts";
 import * as mins from "./minutes.ts";
 import { isGoal, MAX_PLAN_PERCENT, MIN_PLAN_PERCENT } from "../shared/goals.ts";
 import { MAX_REPS_LEFT, MAX_TARGET_PERCENT, MIN_TARGET_PERCENT } from "../shared/strength.ts";
-import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
+import { MUSCLES_SV, EQUIPMENT_SV, equipmentLabels, muscleLabels } from "./translate.ts";
 import { addTest, readTest, testOut } from "./maxtest.ts";
 import { MAX_TEST_REPS, MIN_TEST_REPS } from "../shared/maxtest.ts";
-import { displayName } from "../shared/names.ts";
+import { displayNameFor } from "../shared/names.ts";
+import { isLang, type Lang } from "../shared/lang.ts";
+import { headerLang, userLang } from "./lang.ts";
+import { translateMessage } from "./messages.ts";
 import { isWarmupType, MAX_WARMUP_MINUTES, MAX_WINDOW_MINUTES, MIN_WINDOW_MINUTES } from "../shared/warmup.ts";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -41,6 +44,8 @@ interface Ctx {
   body: Record<string, unknown>;
   userId: number | null;
   isAdmin: boolean;
+  /** 0.15: the language of the answer: the account, else the device (X-Language), else English. The admin pages are Swedish. */
+  lang: Lang;
 }
 type Handler = (ctx: Ctx) => unknown;
 // "key" (0.14): the personal key of the training-minutes API, sent in the Authorization header. A login cookie does not open it.
@@ -99,6 +104,12 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     routes.push({ method, re: new RegExp(`^${path.replace(/:id/g, "(\\d+)")}$`), access, handler });
   };
 
+  /** The message of an Intervals.icu answer in the language of the user. */
+  const inLang = <T>(r: T, lang: Lang): T => {
+    const m = (r as { status?: string; message?: unknown }).message;
+    return (r as { status?: string }).status === "error" && typeof m === "string" ? { ...r, message: translateMessage(m, lang) } : r;
+  };
+
   const cookieOpts = (maxAge: number) =>
     `Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.secureCookies ? "; Secure" : ""}`;
   const setCookie = (res: ServerResponse, name: string, value: string, maxAge: number) => {
@@ -121,7 +132,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     }
     const token = auth.createSession(db, "user", r.user.id, nowSec());
     setCookie(c.res, "os_session", token, auth.USER_SESSION_SECONDS);
-    return { username: r.user.username };
+    return { username: r.user.username, language: userLang(db, r.user.id) };
   });
   add("POST", "/api/logout", "public", (c) => {
     auth.destroySession(db, parseCookies(c.req.headers.cookie).os_session);
@@ -130,7 +141,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   });
   add("GET", "/api/me", "user", (c) => {
     const u = db.prepare("SELECT username FROM users WHERE id = ?").get(c.userId) as { username: string };
-    return { username: u.username };
+    return { username: u.username, language: userLang(db, c.userId!) };
   });
 
   // ---------- exercises ----------
@@ -144,7 +155,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     hidden: !!r.hidden,
     custom: !!r.custom,
   });
-  const searchExercises = (q: string, muscle: string, includeHidden: boolean) => {
+  const searchExercises = (q: string, muscle: string, includeHidden: boolean, lang: Lang = "sv") => {
     const where: string[] = [];
     const args: string[] = [];
     if (!includeHidden) where.push("hidden = 0");
@@ -156,37 +167,46 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       where.push("primary_muscles LIKE ?");
       args.push(`%"${muscle.replace(/[^a-z ]/g, "")}"%`);
     }
-    const sql = `SELECT * FROM exercises ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY name_sv COLLATE NOCASE LIMIT 300`;
+    const sql = `SELECT * FROM exercises ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${lang === "en" ? "COALESCE(NULLIF(TRIM(name_en), ''), name_sv)" : "name_sv"} COLLATE NOCASE LIMIT 300`;
     return (db.prepare(sql).all(...args) as Record<string, unknown>[]).map(exerciseOut);
   };
   // 0.12: in the user app the English name is shown next to the Swedish one; the admin edits the Swedish name alone.
-  const shown = <T extends { nameSv: unknown; nameEn: unknown }>(e: T) => ({ ...e, nameSv: displayName(String(e.nameSv), e.nameEn as string | null) });
+  // 0.15: in English the original English name is shown alone.
+  const shown = <T extends { nameSv: unknown; nameEn: unknown }>(e: T, lang: Lang) => ({
+    ...e,
+    nameSv: displayNameFor(lang, String(e.nameSv), e.nameEn as string | null),
+  });
   // 0.8: every exercise answer for a user says whether it is one of the user's favorites.
-  const withFavorite = (userId: number, list: ReturnType<typeof exerciseOut>[]) => {
+  const withFavorite = (userId: number, list: ReturnType<typeof exerciseOut>[], lang: Lang) => {
     const fav = tr.favoriteIds(db, userId);
-    return list.map((e) => ({ ...shown(e), favorite: fav.has(Number(e.id)) }));
+    return list.map((e) => ({ ...shown(e, lang), favorite: fav.has(Number(e.id)) }));
   };
   add("GET", "/api/exercises", "user", (c) =>
-    withFavorite(c.userId!, searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false)),
+    withFavorite(c.userId!, searchExercises(c.query.get("q") ?? "", c.query.get("muscle") ?? "", false, c.lang), c.lang),
   );
   // 0.8: "Favoriter" and "Mest använda" for the exercise picker.
   add("GET", "/api/exercises/quick", "user", (c) => ({
-    favorites: withFavorite(c.userId!, tr.favoriteRows(db, c.userId!).map(exerciseOut)),
-    mostUsed: withFavorite(c.userId!, tr.mostUsedRows(db, c.userId!, nowSec()).map(exerciseOut)),
+    favorites: withFavorite(c.userId!, tr.favoriteRows(db, c.userId!).map(exerciseOut), c.lang),
+    mostUsed: withFavorite(c.userId!, tr.mostUsedRows(db, c.userId!, nowSec()).map(exerciseOut), c.lang),
   }));
   add("GET", "/api/exercises/:id", "user", (c) => {
     const id = Number(c.params[0]);
     const row = db.prepare("SELECT * FROM exercises WHERE id = ?").get(id) as Record<string, unknown> | undefined;
     if (!row) throw new HttpError(404, "Övningen finns inte.");
     return {
-      ...shown(exerciseOut(row)),
-      instructions: row.instructions_sv ? (JSON.parse(String(row.instructions_sv)) as string[]) : [],
-      warning: (row.warning_sv as string | null) ?? null,
+      ...shown(exerciseOut(row), c.lang),
+      // 0.15: in English the original English instructions are shown as they are, with no separate warning box.
+      instructions: instructionsOf(row, c.lang),
+      warning: c.lang === "en" ? null : ((row.warning_sv as string | null) ?? null),
       favorite: tr.favoriteIds(db, c.userId!).has(id),
       last: wk.lastPerformed(db, c.userId!, id),
       ...tr.trainingInfo(db, c.userId!, id, nowSec()),
     };
   });
+  const instructionsOf = (row: Record<string, unknown>, lang: Lang): string[] => {
+    const raw = lang === "en" ? row.instructions_en : row.instructions_sv;
+    return raw ? (JSON.parse(String(raw)) as string[]) : [];
+  };
   const visibleExercise = (id: number) => {
     if (!db.prepare("SELECT id FROM exercises WHERE id = ?").get(id)) throw new HttpError(404, "Övningen finns inte.");
   };
@@ -206,7 +226,11 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     tr.setTargetPercent(db, c.userId!, id, percent);
     return tr.trainingInfo(db, c.userId!, id, nowSec());
   });
-  add("GET", "/api/meta", "public", () => ({ muscles: MUSCLES_SV, equipment: EQUIPMENT_SV, sourceUrl: config.sourceUrl }));
+  add("GET", "/api/meta", "public", (c) => ({
+    muscles: muscleLabels(c.lang),
+    equipment: equipmentLabels(db, c.lang),
+    sourceUrl: config.sourceUrl,
+  }));
 
   // ---------- statistics ----------
   add("GET", "/api/stats", "user", (c) => {
@@ -222,6 +246,8 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   const profileOut = (userId: number) => ({
     ...cal.getProfile(db, userId, nowSec()),
     intervals: iv.getStatus(db, userId),
+    // 0.15: the language of the account.
+    language: userLang(db, userId),
     // 0.8: the default target percent of the estimated max, and whether the reps-left question is asked after each set.
     targetPercent: tr.defaultPercent(db, userId),
     rirEnabled: (db.prepare("SELECT rir_enabled FROM users WHERE id = ?").get(userId) as { rir_enabled: number }).rir_enabled === 1,
@@ -233,6 +259,12 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
   add("GET", "/api/profile", "user", (c) => profileOut(c.userId!));
   add("PUT", "/api/profile", "user", (c) => {
     cal.saveWeight(db, c.userId!, bodyWeight(c.body.weightKg), nowSec());
+    return profileOut(c.userId!);
+  });
+  add("PUT", "/api/profile/language", "user", (c) => {
+    if (!isLang(c.body.language)) throw new HttpError(400, "Ogiltigt värde: språk");
+    db.prepare("UPDATE users SET language = ? WHERE id = ?").run(c.body.language, c.userId!);
+    // The answer is already in the new language.
     return profileOut(c.userId!);
   });
   add("PUT", "/api/profile/training", "user", (c) => {
@@ -270,7 +302,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     return profileOut(c.userId!);
   });
   // The latest weight from Intervals.icu. Read only: nothing is saved until the user finishes a workout or saves the profile.
-  add("GET", "/api/profile/intervals-weight", "user", (c) => iv.fetchWeight(db, c.userId!, nowSec(), fetchFn));
+  add("GET", "/api/profile/intervals-weight", "user", async (c) => inLang(await iv.fetchWeight(db, c.userId!, nowSec(), fetchFn), c.lang));
   add("DELETE", "/api/profile/intervals", "user", (c) => {
     iv.clearCredentials(db, c.userId!);
     return profileOut(c.userId!);
@@ -513,12 +545,12 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     const pick = c.body.activityId;
     if (pick !== undefined && (typeof pick !== "string" || pick.length > 64)) throw new HttpError(400, "Ogiltigt värde: aktivitet");
     const part = c.body.part === "warmup" ? "warmup" : "strength";
-    const result = await iv.syncWatch(db, c.userId!, id, pick, fetchFn, part);
+    const result = inLang(await iv.syncWatch(db, c.userId!, id, pick, fetchFn, part), c.lang);
     return { ...result, workout: wk.getWorkout(db, c.userId!, id) };
   });
   // 0.7: effort suggestion from the watch's heart rate, for the finish page. Read only: nothing is saved here.
-  add("GET", "/api/workouts/:id/effort-suggestion", "user", (c) =>
-    iv.suggestFromWatch(db, c.userId!, Number(c.params[0]), fetchFn, c.query.get("part") === "warmup" ? "warmup" : "strength"),
+  add("GET", "/api/workouts/:id/effort-suggestion", "user", async (c) =>
+    inLang(await iv.suggestFromWatch(db, c.userId!, Number(c.params[0]), fetchFn, c.query.get("part") === "warmup" ? "warmup" : "strength"), c.lang),
   );
   add("DELETE", "/api/workouts/:id", "user", (c) => {
     const r = db.prepare("DELETE FROM workouts WHERE id = ? AND user_id = ?").run(Number(c.params[0]), c.userId!);
@@ -856,6 +888,8 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "same-origin");
     const url = new URL(req.url ?? "/", "http://localhost");
+    // 0.15: the language of the answer. The device decides until the account is known; the admin pages are Swedish.
+    let lang: Lang = url.pathname.startsWith("/api/admin/") ? "sv" : headerLang(req.headers["x-language"]);
     try {
       if (!url.pathname.startsWith("/api/")) {
         if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "Metoden tillåts inte.");
@@ -868,11 +902,13 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       const now = nowSec();
       let userId: number | null = null;
       let isAdmin = false;
+      if (route.access === "admin") lang = "sv";
       if (route.access === "user") {
         const s = auth.lookupSession(db, cookies.os_session, "user", now);
         const active = s?.userId ? (db.prepare("SELECT active FROM users WHERE id = ?").get(s.userId) as { active: number } | undefined) : undefined;
         if (!s || !active?.active) throw new HttpError(401, "Inte inloggad.");
         userId = s.userId;
+        lang = userLang(db, s.userId!);
       } else if (route.access === "admin") {
         if (!auth.lookupSession(db, cookies.os_admin, "admin", now)) throw new HttpError(401, "Inte inloggad som admin.");
         isAdmin = true;
@@ -883,6 +919,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
           res.setHeader("WWW-Authenticate", "Bearer");
           throw new HttpError(401, "Ogiltig eller saknad nyckel.");
         }
+        lang = userLang(db, keyUser);
         checkApiLimit(keyUser, now, res);
         userId = keyUser;
       }
@@ -894,13 +931,13 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
         body = await readBody(req);
       }
       const m = route.re.exec(url.pathname)!;
-      const result = await route.handler({ req, res, params: m.slice(1), query: url.searchParams, body, userId, isAdmin });
+      const result = await route.handler({ req, res, params: m.slice(1), query: url.searchParams, body, userId, isAdmin, lang });
       sendJson(res, 200, result);
     } catch (err) {
-      if (err instanceof HttpError) sendJson(res, err.status, { error: err.message, ...err.extra });
+      if (err instanceof HttpError) sendJson(res, err.status, { error: translateMessage(err.message, lang), ...err.extra });
       else {
         console.error(err);
-        sendJson(res, 500, { error: "Serverfel." });
+        sendJson(res, 500, { error: translateMessage("Serverfel.", lang) });
       }
     }
   });
