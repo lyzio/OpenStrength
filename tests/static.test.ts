@@ -25,6 +25,7 @@ before(async () => {
     secureCookies: false,
     clientDir: dir,
     sourceUrl: "https://example.org/source",
+    apiLimitPerHour: 0,
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

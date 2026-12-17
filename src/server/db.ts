@@ -107,6 +107,8 @@ export function openDb(dataDir: string): Db {
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
   migrate(db);
+  // 0.14: the key is looked up by its hash on every API call.
+  db.exec("CREATE INDEX IF NOT EXISTS idx_users_api_key ON users(api_key_hash)");
   return db;
 }
 
@@ -166,6 +168,11 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   ["exercises", "instructions_sv", "TEXT"],
   ["exercises", "warning_sv", "TEXT"],
   ["workout_exercises", "maxtest", "TEXT"],
+  // 0.14: the personal key for the training-minutes API (only a hash is kept, the key itself is shown once), and how several
+  // workouts on one day are returned: 'sum' = added together per day, 'each' = every workout on its own.
+  ["users", "api_key_hash", "TEXT"],
+  ["users", "api_key_created_at", "INTEGER"],
+  ["users", "api_mode", "TEXT NOT NULL DEFAULT 'sum'"],
 ];
 
 function migrate(db: Db): void {

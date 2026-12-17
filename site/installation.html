@@ -130,6 +130,7 @@ podman-compose -f openstrength-compose.yaml start</code></pre>
 <li>Appen använder bara relativa adresser. Den behöver ingen inställning för sin webbadress och läser inga vidarebefordrade rubriker.</li>
 <li>PIN-spärren gäller per användarnamn och adminspärren är gemensam, så ingen av dem beror på klientens IP-adress. De fungerar likadant bakom proxyn.</li>
 <li>Adminytan har upp till två lager: Authelia (i Caddy, utanför appen) och <code>ADMIN_PASSWORD</code>.</li>
+<li>API:et för träningsminuter (<code>/api/v1/minutes</code>) har sin egen nyckel och ska nås utan Authelia. I exempelfilen skyddar Authelia bara <code>/admin</code> och <code>/api/admin/</code>. Har du skyddat fler adresser måste <code>/api/v1/</code> vara öppen, annars når programmen aldrig appen.</li>
 </ul>
 
 <h2 id="konfiguration">Inställningar</h2>
@@ -139,6 +140,7 @@ podman-compose -f openstrength-compose.yaml start</code></pre>
 <tr><td><code>ADMIN_PASSWORD</code></td><td>(krävs)</td><td>Lösenord till adminytan, minst 8 tecken.</td></tr>
 <tr><td><code>SECURE_COOKIES</code></td><td><code>false</code> (<code>true</code> i <code>.env.example</code>)</td><td><code>true</code> när appen nås över HTTPS.</td></tr>
 <tr><td><code>SOURCE_URL</code></td><td>projektets GitHub-sida</td><td>Dit länken <em>Källkod</em> på profilsidan pekar. Ändra den bara om du kör en ändrad kopia och erbjuder dess källkod på annat håll.</td></tr>
+<tr><td><code>API_LIMIT_PER_HOUR</code></td><td><code>0</code> (ingen gräns)</td><td>Det högsta antalet anrop per timme som en användares nyckel får göra till API:et för träningsminuter. Räknas från det första anropet i varje timme. Den som går över får felet 429 och en tid att vänta. Gäller alla nycklar.</td></tr>
 <tr><td><code>PORT</code></td><td><code>3000</code></td><td>Port inne i containern.</td></tr>
 <tr><td><code>DATA_DIR</code></td><td><code>/data</code> i containern</td><td>Var databasen ligger.</td></tr>
 </table>

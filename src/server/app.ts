@@ -11,6 +11,7 @@ import * as iv from "./intervals.ts";
 import { muscleBalance, muscleStats } from "./stats.ts";
 import * as tr from "./training.ts";
 import * as plans from "./plans.ts";
+import * as mins from "./minutes.ts";
 import { isGoal, MAX_PLAN_PERCENT, MIN_PLAN_PERCENT } from "../shared/goals.ts";
 import { MAX_REPS_LEFT, MAX_TARGET_PERCENT, MIN_TARGET_PERCENT } from "../shared/strength.ts";
 import { MUSCLES_SV, EQUIPMENT_SV } from "./translate.ts";
@@ -23,9 +24,12 @@ const nowSec = () => Math.floor(Date.now() / 1000);
 
 class HttpError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** Extra fields in the error answer (0.14: how many seconds until the next API call is allowed). */
+  extra: Record<string, unknown>;
+  constructor(status: number, message: string, extra: Record<string, unknown> = {}) {
     super(message);
     this.status = status;
+    this.extra = extra;
   }
 }
 
@@ -39,7 +43,8 @@ interface Ctx {
   isAdmin: boolean;
 }
 type Handler = (ctx: Ctx) => unknown;
-interface Route { method: string; re: RegExp; access: "public" | "user" | "admin"; handler: Handler }
+// "key" (0.14): the personal key of the training-minutes API, sent in the Authorization header. A login cookie does not open it.
+interface Route { method: string; re: RegExp; access: "public" | "user" | "admin" | "key"; handler: Handler }
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -222,6 +227,8 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     rirEnabled: (db.prepare("SELECT rir_enabled FROM users WHERE id = ?").get(userId) as { rir_enabled: number }).rir_enabled === 1,
     // 0.10: minutes before and after a start time in which watch data is looked for.
     watchWindowMin: (db.prepare("SELECT watch_window_min FROM users WHERE id = ?").get(userId) as { watch_window_min: number }).watch_window_min,
+    // 0.14: whether the user has an API key (never the key itself), when it was made, and how several workouts on one day are returned.
+    api: mins.apiStatus(db, userId),
   });
   add("GET", "/api/profile", "user", (c) => profileOut(c.userId!));
   add("PUT", "/api/profile", "user", (c) => {
@@ -250,11 +257,52 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
     if (!iv.saveCredentials(db, c.userId!, athleteId, apiKey)) throw new HttpError(400, "Ange API-nyckel.");
     return profileOut(c.userId!);
   });
+  // 0.14: the personal key of the training-minutes API. A new key replaces the old one, which stops working at once.
+  // The key is in this one answer and is never shown again; only a hash is kept.
+  add("POST", "/api/profile/api-key", "user", (c) => ({ key: mins.makeKey(db, c.userId!, nowSec()), ...profileOut(c.userId!) }));
+  add("DELETE", "/api/profile/api-key", "user", (c) => {
+    mins.removeKey(db, c.userId!);
+    return profileOut(c.userId!);
+  });
+  add("PUT", "/api/profile/api-mode", "user", (c) => {
+    if (!mins.isDayMode(c.body.mode)) throw new HttpError(400, "Ogiltigt värde: flera pass samma dag");
+    mins.setMode(db, c.userId!, c.body.mode);
+    return profileOut(c.userId!);
+  });
   // The latest weight from Intervals.icu. Read only: nothing is saved until the user finishes a workout or saves the profile.
   add("GET", "/api/profile/intervals-weight", "user", (c) => iv.fetchWeight(db, c.userId!, nowSec(), fetchFn));
   add("DELETE", "/api/profile/intervals", "user", (c) => {
     iv.clearCredentials(db, c.userId!);
     return profileOut(c.userId!);
+  });
+
+  // ---------- training minutes for other programs (0.14) ----------
+  // At most `apiLimitPerHour` calls per key in a fixed hour counted from the first call. 0 = no limit.
+  const apiWindows = new Map<number, { start: number; count: number }>();
+  const checkApiLimit = (userId: number, now: number, res: ServerResponse) => {
+    const limit = config.apiLimitPerHour;
+    if (limit <= 0) return;
+    const w = apiWindows.get(userId);
+    if (!w || now - w.start >= 3600) {
+      apiWindows.set(userId, { start: now, count: 1 });
+      return;
+    }
+    if (w.count >= limit) {
+      const wait = w.start + 3600 - now;
+      res.setHeader("Retry-After", String(wait));
+      throw new HttpError(429, `För många anrop. Försök igen om ${wait} sekunder.`, { retryAfter: wait });
+    }
+    w.count += 1;
+  };
+  // GET /api/v1/minutes?from=ÅÅÅÅ-MM-DD&to=ÅÅÅÅ-MM-DD, with the key as "Authorization: Bearer <key>".
+  add("GET", "/api/v1/minutes", "key", (c) => {
+    const r = mins.parseRange(c.query.get("from"), c.query.get("to"), mins.dayOf(nowSec()));
+    if (!r.ok) throw new HttpError(400, r.error);
+    const mode = mins.apiStatus(db, c.userId!).mode;
+    const head = { mode, from: mins.dayText(r.fromDay), to: mins.dayText(r.toDay) };
+    return mode === "each"
+      ? { ...head, workouts: mins.minutesPerWorkout(db, c.userId!, r.fromDay, r.toDay) }
+      : { ...head, days: mins.minutesPerDay(db, c.userId!, r.fromDay, r.toDay) };
   });
 
   // ---------- workouts ----------
@@ -828,6 +876,15 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       } else if (route.access === "admin") {
         if (!auth.lookupSession(db, cookies.os_admin, "admin", now)) throw new HttpError(401, "Inte inloggad som admin.");
         isAdmin = true;
+      } else if (route.access === "key") {
+        const given = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? "");
+        const keyUser = given ? mins.userForKey(db, given[1]) : null;
+        if (keyUser === null) {
+          res.setHeader("WWW-Authenticate", "Bearer");
+          throw new HttpError(401, "Ogiltig eller saknad nyckel.");
+        }
+        checkApiLimit(keyUser, now, res);
+        userId = keyUser;
       }
       let body: Record<string, unknown> = {};
       if (req.method !== "GET" && req.method !== "DELETE") {
@@ -840,7 +897,7 @@ export function createApp(db: Db, config: Config, deps: AppDeps = {}): Server {
       const result = await route.handler({ req, res, params: m.slice(1), query: url.searchParams, body, userId, isAdmin });
       sendJson(res, 200, result);
     } catch (err) {
-      if (err instanceof HttpError) sendJson(res, err.status, { error: err.message });
+      if (err instanceof HttpError) sendJson(res, err.status, { error: err.message, ...err.extra });
       else {
         console.error(err);
         sendJson(res, 500, { error: "Serverfel." });

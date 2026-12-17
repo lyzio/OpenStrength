@@ -20,7 +20,7 @@ before(async () => {
   squat = ex("Knäböj");
   for (const name of ["anna", "bo"]) db.prepare("INSERT INTO users (username, pin_hash, created_at) VALUES (?, ?, 0)").run(name, hashPin("123456"));
   server = createApp(db, {
-    port: 0, dataDir: ":memory:", adminPassword: "correct-horse", secureCookies: false, clientDir: "./dist/client", sourceUrl: "https://example.org/source",
+    port: 0, dataDir: ":memory:", adminPassword: "correct-horse", secureCookies: false, clientDir: "./dist/client", sourceUrl: "https://example.org/source", apiLimitPerHour: 0,
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

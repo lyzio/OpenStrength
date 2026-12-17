@@ -21,6 +21,9 @@
 <p>Öppna <code>/admin</code> på appens adress, till exempel <code>https://openstrength.example.com/admin</code>, och skriv adminlösenordet (<code>ADMIN_PASSWORD</code> i <code>.env</code>). Efter 5 felaktiga försök spärras adminloggningen i 5 minuter, för alla gemensamt. Har du Authelia framför adminytan loggar du in där först.</p>
 <p>Uppe till höger finns <em>Ljust/mörkt</em> och <em>Logga ut</em>. Flikarna <em>Övningar</em> och <em>Användare</em> byter vy.</p>
 
+<h2 id="api-grans">Gräns för API-anrop</h2>
+<p>Användarna kan göra en personlig nyckel på sin profilsida och låta andra program hämta sina träningsminuter, se <a href="anvandarguide.html#api">Träningsminuter till andra program</a>. Från början finns ingen gräns för hur ofta en nyckel används. Vill du sätta en gräns anger du <code>API_LIMIT_PER_HOUR</code> i <code>.env</code> (till exempel <code>60</code>), se <a href="installation.html#konfiguration">Inställningar</a>. Gränsen gäller varje nyckel för sig.</p>
+
 <h2 id="anvandare">Användare</h2>
 <p>Det finns ingen registrering. Varje användare läggs till av en admin.</p>
 <ul>

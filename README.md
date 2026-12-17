@@ -1,6 +1,6 @@
 # OpenStrength
 
-A Swedish, mobile-first web app for logging strength workouts. Version 0.12. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
+A Swedish, mobile-first web app for logging strength workouts. Version 0.14. Fonts: Spectral and IBM Plex Sans (SIL Open Font License, see `src/client/fonts/OFL.txt`).
 
 - Username + 6-digit PIN login (PIN hashed with scrypt, accounts lock for 5 minutes after 5 wrong tries). No self-signup.
 - ~870 exercises imported from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), with Swedish names and the original name kept.
@@ -17,6 +17,8 @@ A Swedish, mobile-first web app for logging strength workouts. Version 0.12. Fon
 - Planned workouts: set one up in advance (optional date, warm-up, exercises, sets with kg or percent of the estimated max) and start it later.
 - Training goals per exercise (suggested percent, reps and rest time) and a rest timer that starts after every set (after the reps-left question, when that is on).
 - A warm-up stopwatch, a guided max strength test (one rep or 3 to 10 reps), and Swedish exercise names and instructions (`data/translations-sv.json`).
+- Training minutes for other programs (0.14): each user can make a personal key on the profile page and let other programs read the minutes trained per day (strength, warm-up and total) from `/api/v1/minutes`. Read only, finished workouts only, days in Swedish time, at most 31 days per call. An optional call limit per key is set with `API_LIMIT_PER_HOUR`.
+- The back gesture on the phone goes one step back in the app instead of closing it (0.14).
 - Exercise list and a page per exercise: muscles on the body drawing, equipment and what you did last time.
 - Admin area at `/admin` (desktop-oriented): add users, reset PINs, edit/hide exercises, add custom exercises.
 - Light and dark theme. UI language: Swedish.
@@ -56,7 +58,7 @@ npm test                     # unit + API tests
 npm run typecheck
 ```
 
-Configuration (environment variables): `ADMIN_PASSWORD` (required), `PORT` (3000), `DATA_DIR` (`./data-local`, `/data` in the container), `SECURE_COOKIES` (`false`), `SOURCE_URL` (where the source code of the running version is offered; defaults to this repository, see Licence).
+Configuration (environment variables): `ADMIN_PASSWORD` (required), `PORT` (3000), `DATA_DIR` (`./data-local`, `/data` in the container), `SECURE_COOKIES` (`false`), `SOURCE_URL` (where the source code of the running version is offered; defaults to this repository, see Licence), `API_LIMIT_PER_HOUR` (most calls per hour for one training-minutes key; `0` = no limit, which is the default).
 
 ## Notes
 

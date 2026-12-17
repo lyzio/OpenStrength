@@ -12,3 +12,13 @@ test("the source code link defaults to the upstream repository and can be change
     assert.throws(() => loadConfig({ ...base, SOURCE_URL: bad }), /SOURCE_URL/);
   }
 });
+
+test("the call limit of the training-minutes API is off by default and must be a whole number", () => {
+  assert.equal(loadConfig(base).apiLimitPerHour, 0);
+  assert.equal(loadConfig({ ...base, API_LIMIT_PER_HOUR: "" }).apiLimitPerHour, 0);
+  assert.equal(loadConfig({ ...base, API_LIMIT_PER_HOUR: " 60 " }).apiLimitPerHour, 60);
+  assert.equal(loadConfig({ ...base, API_LIMIT_PER_HOUR: "0" }).apiLimitPerHour, 0);
+  for (const bad of ["-1", "1.5", "abc", "10 per hour", "1e3"]) {
+    assert.throws(() => loadConfig({ ...base, API_LIMIT_PER_HOUR: bad }), /API_LIMIT_PER_HOUR/);
+  }
+});

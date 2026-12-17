@@ -27,6 +27,7 @@ before(async () => {
     secureCookies: false,
     clientDir: "./dist/client",
     sourceUrl: "https://example.org/source",
+    apiLimitPerHour: 0,
   }, { fetch: fakeFetch });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -167,6 +168,7 @@ test("calories: profile, finishing with an effort, and filling in a missing weig
     targetPercent: 75, // 0.8: the default target percent of the estimated max
     rirEnabled: true, // 0.8: the reps-left question is on until the user turns it off
     watchWindowMin: 10, // 0.10: the time setting for finding watch data
+    api: { hasKey: false, createdAt: null, mode: "sum" }, // 0.14: no key for the training-minutes API yet
   });
 
   const finish = async (body?: unknown) => {
