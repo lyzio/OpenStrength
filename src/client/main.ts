@@ -10,6 +10,7 @@ import { MAX_TARGET_PERCENT, MIN_TARGET_PERCENT, percentOfMax, recommendedWeight
 import { effectiveGoal, fmtRest, GOAL_ROWS, goalForReps, type Goal } from "../shared/goals.ts";
 import { initPlans, type PlanListItem } from "./plans.ts";
 import { restCard, startRest, stopRest } from "./rest.ts";
+import { initBack } from "./back.ts";
 
 interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
 /** 0.8: what is shown while logging sets: last time, the estimated max, the target percent and the recommended weight. */
@@ -51,6 +52,8 @@ interface Profile {
   /** 0.8: the default target percent of the estimated max, and whether the reps-left question is asked after each set. */
   targetPercent: number; rirEnabled: boolean;
   watchWindowMin: number;
+  /** 0.14: the training-minutes API: whether the user has a key (never the key itself), when it was made, and how several workouts on one day are returned. */
+  api: { hasKey: boolean; createdAt: number | null; mode: "sum" | "each" };
 }
 interface WatchCandidate { id: string; startedAt: number; calories: number; type: string; lengthSec: number | null }
 interface WatchAnswer {
@@ -1332,11 +1335,15 @@ actions["edit-delete"] = async () => {
 // profile
 let profileBack: () => void | Promise<void> = () => viewHome();
 let profileReturn: () => void | Promise<void> = () => viewHome();
-type Saved = "" | "weight" | "intervals" | "removed" | "training" | "window";
+type Saved = "" | "weight" | "intervals" | "removed" | "training" | "window" | "api-mode" | "api-key" | "api-removed";
+/** 0.14: a new key is shown on the profile page once, right after it was made, and is then dropped from memory. */
+let newApiKey: string | null = null;
 async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") {
   const [p] = await Promise.all([api<Profile>("GET", "/api/profile"), loadMeta()]);
   clearTimer();
   profileReturn = back;
+  const shownKey = newApiKey;
+  newApiKey = null;
   const iv = p.intervals;
   const status = (text: string) => `<div class="muted" role="status" style="margin-top:8px">${text}</div>`;
   const training = `<div class="card"><b>Träning</b>
@@ -1346,6 +1353,22 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
       <label class="check"><input id="rir" type="checkbox" ${p.rirEnabled ? "checked" : ""}> Fråga hur många reps jag hade kvar efter varje set</label>
       <button class="btn p block" data-act="save-training">Spara</button>
       ${saved === "training" ? status("Sparat.") : ""}</div>`;
+  const apiCard = `<div class="card"><b>Träningsminuter till andra program</b>
+      <div class="muted" style="margin:4px 0 8px">Andra program, till exempel dina tamagotchis, kan hämta dina träningsminuter per dag. De anropar <span style="word-break:break-all">${esc(location.origin)}/api/v1/minutes</span> och skickar din nyckel i rubriken <span style="word-break:break-all">Authorization: Bearer …</span>. Nyckeln ger bara läsning av minuterna, ingenting annat i appen.</div>
+      ${shownKey ? `<div class="muted">Din nyckel. Den visas bara nu, spara den på ett säkert ställe:</div>
+        <div id="api-key-shown" style="word-break:break-all;user-select:all;margin:6px 0;font-family:monospace">${esc(shownKey)}</div>
+        <button class="btn block" style="margin-bottom:8px" data-act="api-key-copy">Kopiera nyckeln</button>` : ""}
+      ${p.api.hasKey ? `<div class="muted" style="margin-bottom:8px">Du har en nyckel${p.api.createdAt === null ? "" : `, skapad ${fmtDate(p.api.createdAt)}`}. Den visas inte igen.</div>` : `<div class="muted" style="margin-bottom:8px">Du har ingen nyckel än.</div>`}
+      <button class="btn p block" data-act="api-key-make" data-has="${p.api.hasKey ? 1 : 0}">${p.api.hasKey ? "Byt nyckel" : "Skapa nyckel"}</button>
+      ${p.api.hasKey ? `<button class="linkbtn danger" data-act="api-key-remove">Ta bort nyckeln</button>` : ""}
+      ${saved === "api-key" ? status("Ny nyckel skapad.") : saved === "api-removed" ? status("Nyckeln är borttagen.") : ""}
+      <label class="muted" for="api-mode" style="display:block;margin-top:12px">Flera pass samma dag</label>
+      <select id="api-mode">
+        <option value="sum" ${p.api.mode === "sum" ? "selected" : ""}>Lägg ihop minuterna per dag</option>
+        <option value="each" ${p.api.mode === "each" ? "selected" : ""}>Visa varje pass för sig</option>
+      </select>
+      <button class="btn p block" data-act="api-mode-save">Spara</button>
+      ${saved === "api-mode" ? status("Sparat.") : ""}</div>`;
   app.innerHTML = `
     <div class="topbar"><h2>Profil</h2><button class="linkbtn" data-act="profile-back">Tillbaka</button></div>
     <div class="card"><label class="muted" for="weight">Kroppsvikt (kg)</label>
@@ -1363,6 +1386,7 @@ async function viewProfile(back: () => void | Promise<void>, saved: Saved = "") 
       <div class="muted" style="margin:4px 0 8px">Gäller både uppvärmning och styrka.</div>
       <button class="btn p block" data-act="save-window">Spara</button>
       ${saved === "window" ? status("Sparat.") : ""}</div>
+    ${apiCard}
     <div class="card"><b>Klockan via Intervals.icu</b>
       <div class="muted" style="margin:4px 0 8px">Appen hämtar aktiva kalorier och puls för dina styrkepass och uppvärmningar från Intervals.icu. Den bara läser, och skickar eller ändrar ingenting där.</div>
       ${iv.connected ? `<div class="muted" style="margin-bottom:8px">Ansluten med athlete-ID ${esc(iv.athleteId)}. Nyckeln visas inte.</div>` : ""}
@@ -1424,6 +1448,30 @@ actions["save-window"] = async () => {
 actions["save-intervals"] = async () => {
   await api("PUT", "/api/profile/intervals", { apiKey: inputValue("iv-key") ?? "", athleteId: inputValue("iv-id") ?? "" });
   await viewProfile(profileReturn, "intervals");
+};
+// 0.14: the key of the training-minutes API. A new key replaces the old one, which stops working at once.
+actions["api-key-make"] = async (el) => {
+  if (el.dataset.has === "1" && !confirm("Byta nyckel? Den gamla slutar fungera direkt, så program som använder den måste få den nya.")) return;
+  newApiKey = (await api<{ key: string }>("POST", "/api/profile/api-key")).key;
+  await viewProfile(profileReturn, "api-key");
+};
+actions["api-key-remove"] = async () => {
+  if (!confirm("Ta bort nyckeln? Program som använder den slutar få minuter.")) return;
+  await api("DELETE", "/api/profile/api-key");
+  await viewProfile(profileReturn, "api-removed");
+};
+actions["api-key-copy"] = async (el) => {
+  const text = document.getElementById("api-key-shown")?.textContent ?? "";
+  try {
+    await navigator.clipboard.writeText(text);
+    el.textContent = "Kopierad";
+  } catch {
+    el.textContent = "Kunde inte kopiera, markera nyckeln och kopiera själv";
+  }
+};
+actions["api-mode-save"] = async () => {
+  await api("PUT", "/api/profile/api-mode", { mode: $<HTMLSelectElement>("api-mode").value });
+  await viewProfile(profileReturn, "api-mode");
 };
 actions["remove-intervals"] = async () => {
   if (!confirm("Ta bort nyckeln? Kalorier som redan hämtats ligger kvar.")) return;
@@ -1866,6 +1914,9 @@ async function startAdmin() {
 
 // Needed for "install app" in Chrome; failure only means no install option.
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// 0.14: the back gesture goes one step back in the app (see back.ts).
+initBack(app, isAdminPage);
 
 if (isAdminPage) void startAdmin();
 else void startUser();

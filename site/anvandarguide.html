@@ -133,8 +133,28 @@
 <li><strong>Kroppsvikt.</strong> Används för att uppskatta kalorier. Varje pass sparar den vikt det avslutades med, så en ändrad vikt ändrar inte gamla pass. Är Intervals.icu kopplat finns <em>Hämta från Intervals.icu</em>, som fyller i fältet. Inget sparas förrän du trycker <em>Spara</em>.</li>
 <li><strong>Klockan via Intervals.icu.</strong> Fyll i din API-nyckel och ditt athlete-ID (ser ut som <code>i123456</code>). Båda finns i Intervals.icu under <em>Settings</em>, <em>Developer Settings</em>. Appen bara läser från Intervals.icu och skickar eller ändrar aldrig något där. Nyckeln sparas i databasen på servern och visas aldrig igen. Med <em>Ta bort nyckeln</em> kopplar du bort Intervals.icu, redan hämtade kalorier ligger kvar.</li>
 <li><strong>Träning.</strong> <em>Standardmål</em> är procenten av uppskattad max som förslaget på vikt räknas från (40 till 95, från början 75). Rutan <em>Fråga hur många reps jag hade kvar efter varje set</em> slår på eller av frågan.</li>
+<li><strong>Träningsminuter till andra program.</strong> Här gör du en personlig nyckel för andra program, se <a href="#api">Träningsminuter till andra program</a>.</li>
 <li><strong>Källkod.</strong> Längst ned finns en länk till appens källkod.</li>
 </ul>
+
+<h2 id="api">Träningsminuter till andra program</h2>
+<p>Andra program, till exempel egna projekt med tamagotchis, kan hämta hur många minuter du tränat per dag. Det är bara läsning: nyckeln ger inget annat i appen.</p>
+<ol>
+<li>Gå till <em>Profil</em> och tryck <em>Skapa nyckel</em> under <em>Träningsminuter till andra program</em>. Nyckeln visas en enda gång. Kopiera den och spara den säkert. Glömmer du den trycker du <em>Byt nyckel</em>, då slutar den gamla fungera direkt. <em>Ta bort nyckeln</em> stänger åtkomsten helt.</li>
+<li>Programmet anropar <code>https://openstrength.example.com/api/v1/minutes</code> (med appens egen adress) och skickar nyckeln i rubriken <code>Authorization: Bearer din-nyckel</code>. Nyckeln får inte skickas i adressen.</li>
+<li>Med <em>Flera pass samma dag</em> väljer du om minuterna läggs ihop per dag eller om varje pass visas för sig.</li>
+</ol>
+<p>Utan val får programmet de senaste 30 dagarna. Med <code>?from=2026-11-20&amp;to=2026-12-10</code> väljer det själv datum (ÅÅÅÅ-MM-DD). Ett anrop får täcka högst 31 dagar. Dagar räknas i svensk tid, och ett pass hör till den dag det startade.</p>
+<p>Svaret när minuterna läggs ihop per dag. Dagar utan träning finns inte med:</p>
+<pre>{"mode":"sum","from":"2026-11-18","to":"2026-12-17",
+ "days":[{"date":"2026-12-16","strengthMin":50,"warmupMin":10,"totalMin":60}]}</pre>
+<p>Med <em>Visa varje pass för sig</em> heter listan <code>workouts</code>, och varje pass har även <code>startedAt</code> (sekunder sedan 1970):</p>
+<pre>{"mode":"each","from":"2026-11-18","to":"2026-12-17",
+ "workouts":[{"date":"2026-12-16","strengthMin":50,"warmupMin":10,"totalMin":60,"startedAt":1765907400}]}</pre>
+<p>Bara avslutade pass räknas. Pass från före uppvärmningen fanns har 0 uppvärmningsminuter. Fel kommer som <code>{"error":"…"}</code>: 401 för saknad eller ogiltig nyckel, 400 för felaktiga datum och 429 om administratören satt en gräns och du gått över den (svaret säger hur många sekunder du ska vänta, även i rubriken <code>Retry-After</code>).</p>
+
+<h2 id="bakat">Bakåt-gesten</h2>
+<p>Sveper du bakåt i telefonen går appen ett steg bakåt i stället för att stängas, och gör samma sak som knappen på skärmen (<em>Tillbaka</em>, <em>Klar</em> eller <em>Till startsidan</em>). Från ett pågående pass kommer du till startsidan, och passet ligger kvar. Sveper du bakåt på startsidan eller inloggningssidan stängs appen. Gesten ändrar eller raderar aldrig något du loggat.</p>
 
 <h2 id="installera">Installera som app</h2>
 <p>Erbjuder Chrome att installera appen visas knappen <em>Spara som app</em> på inloggningssidan och startsidan. Tryck på den och bekräfta. Visas ingen knapp: kontrollera att du använder Chrome, att sidan öppnas över HTTPS och att du inte redan installerat appen. En alternativ startskärm (launcher) kan hindra Chrome från att erbjuda installationen. Byt då till telefonens vanliga startskärm och tvinga stopp på Chrome i appinställningarna. Appen fungerar inte utan nätverk.</p>

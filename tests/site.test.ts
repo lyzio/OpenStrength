@@ -46,3 +46,14 @@ test("the licence is AGPL-3.0-or-later everywhere it is named", () => {
   assert.doesNotMatch(readFileSync("LICENSE", "utf8"), /MIT License/);
   assert.match(readFileSync(join(dir, "index.html"), "utf8"), /AGPL-3\.0-or-later/);
 });
+
+test("the training-minutes API and its call limit are described where users and admins look", () => {
+  const guide = read("anvandarguide.html");
+  assert.match(guide, /\/api\/v1\/minutes/);
+  assert.match(guide, /Authorization: Bearer/);
+  assert.match(guide, /id="api"/);
+  assert.match(read("installation.html"), /API_LIMIT_PER_HOUR/);
+  assert.match(read("adminguide.html"), /API_LIMIT_PER_HOUR/);
+  assert.match(readFileSync("README.md", "utf8"), /API_LIMIT_PER_HOUR/);
+  assert.match(readFileSync("deploy/.env.example", "utf8"), /API_LIMIT_PER_HOUR/);
+});
