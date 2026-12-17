@@ -6,7 +6,8 @@ import { warmupKcal, type WarmupType } from "../shared/warmup.ts";
 import type { Goal } from "../shared/goals.ts";
 import type { PlanSet } from "./plans.ts";
 import { readTest, testOut, type TestOut } from "./maxtest.ts";
-import { displayName } from "../shared/names.ts";
+import { displayNameFor } from "../shared/names.ts";
+import { userLang } from "./lang.ts";
 
 /** `repsLeft` is how many reps the user said were left after the set (0.8), or null when it was skipped. */
 export interface SetOut { id: number; reps: number; weightKg: number; repsLeft: number | null }
@@ -108,6 +109,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
     .all(workoutId) as { id: number; exercise_id: number; goal: Goal | null; planned: string | null; maxtest: string | null; name_sv: string; name_en: string | null }[];
   const setStmt = db.prepare("SELECT id, reps, weight_kg, reps_left FROM sets WHERE workout_exercise_id = ? ORDER BY position");
   const ongoing = w.finished_at === null;
+  const lang = userLang(db, userId);
   const exercises = wes.map((we) => {
     const sets = (setStmt.all(we.id) as { id: number; reps: number; weight_kg: number; reps_left: number | null }[]).map((s) => ({
       id: s.id,
@@ -118,7 +120,7 @@ export function getWorkout(db: Db, userId: number, workoutId: number, now = Math
     const hint = ongoing
       ? { last: lastPerformed(db, userId, we.exercise_id), ...trainingInfo(db, userId, we.exercise_id, now) }
       : null;
-    return { id: we.id, exerciseId: we.exercise_id, nameSv: displayName(we.name_sv, we.name_en), sets, volume: volumeOf(sets), hint,
+    return { id: we.id, exerciseId: we.exercise_id, nameSv: displayNameFor(lang, we.name_sv, we.name_en), sets, volume: volumeOf(sets), hint,
       goal: we.goal, planned: we.planned ? (JSON.parse(we.planned) as PlanSet[]) : null,
       maxtest: we.maxtest ? testOut(readTest(we.maxtest)!, sets) : null };
   });

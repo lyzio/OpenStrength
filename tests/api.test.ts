@@ -169,6 +169,7 @@ test("calories: profile, finishing with an effort, and filling in a missing weig
     rirEnabled: true, // 0.8: the reps-left question is on until the user turns it off
     watchWindowMin: 10, // 0.10: the time setting for finding watch data
     api: { hasKey: false, createdAt: null, mode: "sum" }, // 0.14: no key for the training-minutes API yet
+    language: "en", // 0.15: the starting language of every account
   });
 
   const finish = async (body?: unknown) => {

@@ -1,4 +1,5 @@
-import { displayName } from "../shared/names.ts";
+import { displayNameFor } from "../shared/names.ts";
+import { userLang } from "./lang.ts";
 import type { Db } from "./db.ts";
 import { activeWorkoutId } from "./workouts.ts";
 import { estimatedMaxFor, targetPercent } from "./training.ts";
@@ -65,7 +66,7 @@ export function getPlan(db: Db, userId: number, id: number, now: number) {
     warmup: warmupOf(p),
     exercises: planExercises(db, id).map((pe) => ({
       exerciseId: pe.exercise_id,
-      nameSv: displayName(pe.name_sv, pe.name_en),
+      nameSv: displayNameFor(userLang(db, userId), pe.name_sv, pe.name_en),
       goal: pe.goal,
       estimatedMax: estimatedMaxFor(db, userId, pe.exercise_id, now),
       targetPercent: targetPercent(db, userId, pe.exercise_id).percent,

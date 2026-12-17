@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>User guide – OpenStrength</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="langbar"><div class="wrap"><a href="../anvandarguide.html" lang="sv" hreflang="sv">Svenska</a><a href="userguide.html" lang="en" hreflang="en" aria-current="true">English</a></div></div>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Main menu"><a href="index.html">Start</a><a href="installation.html">Installation</a><a href="userguide.html" aria-current="page">User guide</a><a href="adminguide.html">Admin guide</a><a href="https://github.com/lyzio/OpenStrength">Source code</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>User guide</h1>
+<p class="lead">How to use OpenStrength on your phone.</p>
+
+<h2 id="log-in">Log in</h2>
+<p>Enter your username and key in your PIN (6 digits) with the number keys. There is no registration, an admin adds you, see the <a href="adminguide.html">Admin guide</a>. After 5 wrong attempts the account is locked for 5 minutes. The login page uses the language you last chose on the device, otherwise English.</p>
+<p>At the top of the start page there are <em>Profile</em>, <em>Light/dark</em> (changes the theme) and <em>Log out</em>. If the button <em>Save as app</em> is shown, you can install the app from Chrome, see <a href="#install">Install as an app</a>.</p>
+
+<h2 id="start-workout">Start a workout</h2>
+<ol>
+<li>Press <em>Start workout</em> on the start page. If a workout is already in progress, the button is called <em>Continue workout</em>.</li>
+<li>Press <em>+ Add exercise</em>. At the top are your <em>Favorites</em> and your <em>Most used</em> exercises, then all exercises. Search by name or filter by muscle and press the exercise. The star at the far right of the card makes the exercise a favorite.</li>
+<li>Fill in reps and kg and press <em>+ Set</em>. The fields are filled in with the latest set of the exercise, so you only change what differs.</li>
+<li>Only the exercise you are working on takes new sets: when you add a new exercise, the fields of the earlier ones are hidden. If you want to do more sets, add the exercise again, so that the order shows. In a planned workout every exercise is open until its planned sets are done.</li>
+<li>After each set the app asks how many reps you had left. Press an answer or <em>Skip</em>, see <a href="#reps-left">Reps left</a>.</li>
+<li>With <em>✕</em> you remove a set and with <em>Remove</em> a whole exercise. <em>Discard workout</em> throws away the whole workout.</li>
+</ol>
+<p>At the top you see how long the workout has lasted, how many kilos you have lifted in total and an estimate of the calories. If you press the name of an exercise you see its muscles and what you did last time.</p>
+
+<h3 id="warm-up">Warm-up</h3>
+<p>When you start a workout you choose a type of warm-up (cycling, running, walking, stair machine, cross trainer, rowing machine or ski machine), how many minutes and a start time, or press <em>Skip</em>. The start time is filled in and can be changed.</p>
+<p>You can also press <em>Start warm-up</em> instead of typing the minutes. A clock then runs, and when you press <em>Start strength</em> it stops and the minutes are filled in.</p>
+<p>After a warm-up you press <em>Start strength</em> when you begin lifting. If you skip, the strength part begins at once. On <em>Finish workout</em> and <em>Workout done</em> there is then one tab for the warm-up and one for the strength part, each with its own level, its own calories and its own heart rate. At the top the calories are shown together.</p>
+<p>Without watch data the calories of the warm-up are estimated from type, level, length and body weight. With watch data the watch's calories, heart rate and length are shown. If the watch's activity has a different type from the one you chose, or if several fit, the app asks which is right.</p>
+
+<h3 id="weight-suggestion">Suggested weight and percent of max</h3>
+<p>Under each exercise the app shows what you did last time, your <strong>estimated max</strong> and a <strong>suggested weight</strong>. If you have never done the exercise, nothing is shown.</p>
+<ul>
+<li><strong>Test your max strength</strong> is on the exercise page and as <em>Test max</em> in the workout, when the app already has an estimated max for the exercise. You choose a true max of 1 rep (a ladder: 50 % × 5, 60 % × 3, 70 % × 2 and then 1 rep at 80, 90, 95 and 100 %, then 2.5 kg more as long as you manage) or one heavy set of 3–10 reps where the app works out the max. The test counts in the weight suggestions when the workout is finished, for 90 days, if it is higher than the estimate. Never test your max alone.</li>
+<li><strong>Estimated max</strong> is an estimate of the heaviest weight you can lift once, not a real max test. It is calculated with the formula weight + weight × reps ÷ 30.48 (from NASM) on your best set in a finished workout in the last 90 days. Only sets of at most 10 reps count, because the estimate gets uncertain above that.</li>
+<li><strong>The suggestion</strong> is a chosen percent of the estimated max, rounded to the nearest 2.5 kg. The percent starts at 75 and you change it under <em>Target</em>, either here or on the exercise page. It then applies only to that exercise. <em>Use default</em> goes back to the default percent from the profile. The app never suggests a weight equal to or above your estimated max.</li>
+<li>When you type a weight in the kg field, the app shows what percent of the estimated max it is.</li>
+</ul>
+
+<h3 id="reps-left">Reps left</h3>
+<p>After each set you can answer how many reps you had left: 0, 1, 2, 3, 4 or 5 or more. You can press <em>Skip</em>. A set you skip is not counted in the suggestion for effort. If you want to avoid the question altogether, turn it off on the <a href="#profile">profile page</a>.</p>
+
+<h3 id="training-goal">Training goal</h3>
+<p>Under each exercise you can choose a <em>training goal</em> for the workout. The app then suggests percent of estimated max, number of reps and rest time. If you change the number of reps outside the range of the goal, the suggestion follows. Press the goal again to remove it. Without a goal your usual target percent applies.</p>
+<table>
+<tr><th>Goal</th><th>Percent of max</th><th>Reps</th><th>Rest</th></tr>
+<tr><td>Max strength</td><td>95</td><td>2 (1–3)</td><td>4:00</td></tr>
+<tr><td>Heavy strength</td><td>85</td><td>5 (4–6)</td><td>3:00</td></tr>
+<tr><td>Muscle growth</td><td>75</td><td>9 (6–12)</td><td>1:30</td></tr>
+<tr><td>Endurance</td><td>60</td><td>16 (12 or more)</td><td>1:00</td></tr>
+<tr><td>Power</td><td>45</td><td>4 (3–5)</td><td>2:30</td></tr>
+</table>
+
+<h3 id="rest-timer">Rest timer</h3>
+<p>When you log a set, the rest starts counting down. If you have the reps-left question turned on, it starts when you have answered or pressed <em>Skip</em>. The time follows your training goal, or the number of reps if you have not chosen a goal (3–6 reps count as heavy strength, 12 reps as muscle growth, power only when you have chosen it). You can add or subtract 15 seconds, or skip.</p>
+<p>The screen is kept on during the rest if the phone allows it. When the rest is over the phone vibrates and beeps, but only when the app is in front with the screen on.</p>
+
+<h2 id="plan">Plan a workout</h2>
+<p>Press <em>Plan a workout</em> on the start page to put together a workout in advance: name, date (if you like), warm-up (if you like), exercises, training goal and sets. You give the weight in kg or in percent of max. Percent is recalculated to kg when you start the workout, based on your strength then. If the exercise has no history, you fill in kg at the gym.</p>
+<p>Planned workouts are listed on the start page. <em>Start</em> turns the plan into an ordinary workout in progress with the start time of that moment. A planned warm-up is filled in and can be changed or skipped. If you want to use the plan several times, tick <em>Keep the plan after it has been used</em>, otherwise it is removed when the workout is finished. If you discard the workout, the plan stays.</p>
+
+<h2 id="finish">Finish a workout</h2>
+<p>Press <em>Finish workout</em>. You choose how heavy the workout was: <em>Light</em>, <em>Normal</em>, <em>Heavy</em> or <em>Very heavy</em>. When your weight is known, each button shows how many calories it gives. Then:</p>
+<ul>
+<li>If the workout has been open for more than 3 hours, the app asks how long you actually trained (minutes).</li>
+<li>If you have no saved body weight, the app asks for it. If it is more than a month old, the app asks whether it is right. The weight is saved on your profile when you finish.</li>
+<li>If Intervals.icu is connected, the weight is filled in from Intervals.icu (the latest weight in the last 30 days). You can change it.</li>
+</ul>
+<p>Press <em>Save and finish</em>.</p>
+
+<h3 id="reps-left-suggestion">Suggested effort from reps left</h3>
+<p>If you have answered <em>reps left</em>, the app also suggests how heavy the workout was, based on the average of your answers. Skipped sets are not counted. This suggestion is <strong>preselected</strong>, because heart rate says little about heavy lifts with few reps, but you still choose yourself and nothing is saved until you press <em>Save and finish</em>.</p>
+<table>
+<tr><th>Average reps left</th><th>Suggestion</th></tr>
+<tr><td>under 1.5</td><td>Very heavy</td></tr>
+<tr><td>1.5 to under 3</td><td>Heavy</td></tr>
+<tr><td>3 to under 5</td><td>Normal</td></tr>
+<tr><td>5 or more</td><td>Light</td></tr>
+</table>
+<p>The limits are a first guess and may need adjusting after a few workouts. If there is also a suggestion from heart rate (below), both are shown as two short texts, and the buttons are marked with which suggestion they come from.</p>
+
+<h3 id="heart-rate-suggestion">Suggested effort from heart rate</h3>
+<p>If Intervals.icu is connected, the app looks for your strength workout on the watch and can <strong>suggest</strong> how heavy the workout was, based on how large a part of the heart rate time you spent in zone 2 or higher. The suggestion is shown as a text and as a mark on the button. The app never chooses for you, you decide.</p>
+<table>
+<tr><th>Part of the heart rate time in zone 2 or higher</th><th>Suggestion</th></tr>
+<tr><td>under 10 %</td><td>Light</td></tr>
+<tr><td>10 % to under 30 %</td><td>Normal</td></tr>
+<tr><td>30 % to under 60 %</td><td>Heavy</td></tr>
+<tr><td>60 % or more</td><td>Very heavy</td></tr>
+</table>
+<p>The limits are a first guess. Strength training gives low heart rates, so they may need adjusting after a few workouts. The heart rate zones come from your settings in Intervals.icu, not from OpenStrength. No suggestion is shown if the watch data has not arrived yet, if the activity has no heart rate or zone times, or if several strength workouts on the watch started close to each other.</p>
+
+<h2 id="workout-done">Workout done</h2>
+<p>Here you see total lifted, calories and lifted per exercise.</p>
+<h3 id="watch">The watch through Intervals.icu</h3>
+<p>If Intervals.icu is connected, the app fetches the watch's <strong>active calories</strong> for the workout and shows them instead of the estimate. The app tries by itself when you open a finished workout, and you can press <em>Fetch from the watch</em> (or <em>Fetch again</em>). For the strength part the app only uses activities of the type strength training. The activity must have started close to the start time: at most 10 minutes before or after, or the number of minutes (1 to 60) you have chosen under <em>Watch data</em> on the profile page. If two such activities are found, both are shown and you choose which is right. If none is found yet, the watch data may show up once the watch has synced, and then you try again.</p>
+<p>When the watch's activity has heart rate data, <strong>Heart rate from the watch</strong> is also shown: average heart rate, max heart rate and time in each heart rate zone you have been in (min:sec). Zones without any time are not shown. Workouts fetched before version 0.7 only get the heart rate when you press <em>Fetch again</em>.</p>
+<h3 id="edit-workout">Edit workout</h3>
+<p>With <em>Edit workout</em> you can change everything on a finished workout:</p>
+<ul>
+<li><strong>Start time.</strong> The end time moves with it, so the workout keeps its length. The workout may not end up in the future. Calories already fetched from the watch stay until you press <em>Fetch again</em>.</li>
+<li><strong>Warm-up.</strong> Add, change or remove the warm-up, its level and the start time of the strength part.</li>
+<li><strong>Effort and minutes.</strong> The calorie estimate is recalculated. Minutes are at least 1 and at most the length of the workout.</li>
+<li><strong>Sets and exercises.</strong> Change reps and kg of a set, add or remove sets and exercises.</li>
+<li><strong>Remove the whole workout.</strong> This cannot be undone.</li>
+</ul>
+<p>The muscle statistics follow the changed workout.</p>
+
+<h2 id="history">History</h2>
+<p>The start page shows the three latest workouts. <em>Show all</em> opens the whole history. Press a workout to see it.</p>
+
+<h2 id="statistics">Muscle statistics</h2>
+<p>The button <em>Muscle statistics</em> shows a body picture, from the front and from behind, where trained muscles are coloured. Choose <em>7 days</em>, <em>30 days</em> or <em>All</em>. The colour shows how much the muscle has been trained: <em>Little</em> (under 4 sets a week), <em>Medium</em> (4 to under 8) and <em>A lot</em> (8 or more). For longer periods the weekly average is used. Under the picture are sets, kilos and when the muscle was last trained as a main muscle. Secondary muscles count as half. Only finished workouts count.</p>
+<p>After 30 days of history the start page also shows a <em>Muscle balance</em>: which muscles <em>need more</em> and which <em>get the most</em>. It is about balance, not a limit for too much training.</p>
+
+<h2 id="exercises">Exercises</h2>
+<p>The button <em>Exercises</em> shows the list. Search by name or choose a muscle. On the page of each exercise you see main and secondary muscles on the body picture, equipment and what you did last time. There is also the button <em>Favorite</em>, your estimated max and the suggested weight with the percent you can change, see <a href="#weight-suggestion">Suggested weight and percent of max</a>. Under <em>How to do it</em> are the original English instructions of the exercise.</p>
+<p><em>Most used</em> in the exercise picker are the 10 exercises you have done in the most finished workouts in the last 90 days. An exercise counts once per workout, however many sets you have done.</p>
+
+<h2 id="profile">Profile</h2>
+<p>Press <em>Profile</em> at the top of the start page.</p>
+<ul>
+<li><strong>Language.</strong> At the top of the profile page you choose <em>English</em> or <em>Svenska</em>. The choice applies to the whole app and is saved on your account, so it follows you to other devices. The starting language is English. In English the exercise names and instructions are shown in their original English. Dates get English month names, while numbers and clock times are written as before. The admin page is in Swedish for now.</li>
+<li><strong>Body weight.</strong> Used to estimate calories. Every workout saves the weight it was finished with, so a changed weight does not change old workouts. If Intervals.icu is connected there is <em>Fetch from Intervals.icu</em>, which fills in the field. Nothing is saved until you press <em>Save</em>.</li>
+<li><strong>The watch via Intervals.icu.</strong> Fill in your API key and your athlete ID (looks like <code>i123456</code>). Both are in Intervals.icu under <em>Settings</em>, <em>Developer Settings</em>. The app only reads from Intervals.icu and never sends or changes anything there. The key is saved in the database on the server and is never shown again. With <em>Remove the key</em> you disconnect Intervals.icu, calories already fetched stay.</li>
+<li><strong>Training.</strong> <em>Default target</em> is the percent of estimated max from which the suggested weight is calculated (40 to 95, 75 to begin with). The box <em>Ask how many reps I had left after each set</em> turns the question on or off.</li>
+<li><strong>Training minutes for other programs.</strong> Here you make a personal key for other programs, see <a href="#api">Training minutes for other programs</a>.</li>
+<li><strong>Source code.</strong> At the bottom there is a link to the source code of the app.</li>
+</ul>
+
+<h2 id="api">Training minutes for other programs</h2>
+<p>Other programs, for example your own projects with tamagotchis, can fetch how many minutes you have trained per day. It is read only: the key gives nothing else in the app.</p>
+<ol>
+<li>Go to <em>Profile</em> and press <em>Create key</em> under <em>Training minutes for other programs</em>. The key is shown only once. Copy it and save it safely. If you forget it, press <em>Replace key</em>, and the old one stops working at once. <em>Remove the key</em> closes the access completely.</li>
+<li>The program calls <code>https://openstrength.example.com/api/v1/minutes</code> (with the app's own address) and sends the key in the header <code>Authorization: Bearer your-key</code>. The key must not be sent in the address.</li>
+<li>With <em>Several workouts on the same day</em> you choose whether the minutes are added together per day or each workout is shown separately.</li>
+</ol>
+<p>Without a choice the program gets the last 30 days. With <code>?from=2026-11-20&amp;to=2026-12-10</code> it chooses the dates itself (YYYY-MM-DD). One call may cover at most 31 days. Days are counted in Swedish time, and a workout belongs to the day it started.</p>
+<p>The answer when the minutes are added together per day. Days without training are not included:</p>
+<pre>{"mode":"sum","from":"2026-11-18","to":"2026-12-17",
+ "days":[{"date":"2026-12-16","strengthMin":50,"warmupMin":10,"totalMin":60}]}</pre>
+<p>With <em>Show each workout separately</em> the list is called <code>workouts</code>, and each workout also has <code>startedAt</code> (seconds since 1970):</p>
+<pre>{"mode":"each","from":"2026-11-18","to":"2026-12-17",
+ "workouts":[{"date":"2026-12-16","strengthMin":50,"warmupMin":10,"totalMin":60,"startedAt":1765907400}]}</pre>
+<p>Only finished workouts count. Workouts from before the warm-up existed have 0 warm-up minutes. Errors come as <code>{"error":"…"}</code>, in the language of the key owner's account: 401 for a missing or invalid key, 400 for wrong dates and 429 if the administrator has set a limit and you have gone over it (the answer says how many seconds to wait, also in the header <code>Retry-After</code>).</p>
+
+<h2 id="back-gesture">The back gesture</h2>
+<p>If you swipe back on the phone, the app goes one step back instead of closing, and does the same as the button on the screen (<em>Back</em>, <em>Done</em> or <em>To the start page</em>). From a workout in progress you get to the start page, and the workout stays. If you swipe back on the start page or the login page, the app closes. The gesture never changes or deletes anything you have logged.</p>
+
+<h2 id="install">Install as an app</h2>
+<p>If Chrome offers to install the app, the button <em>Save as app</em> is shown on the login page and the start page. Press it and confirm. If no button is shown: check that you use Chrome, that the page is opened over HTTPS and that you have not already installed the app. An alternative home screen (launcher) can stop Chrome from offering the installation. Then switch to the phone's ordinary home screen and force stop Chrome in the app settings. The app does not work without a network.</p>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength is free software under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Source code on GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>

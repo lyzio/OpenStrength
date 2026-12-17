@@ -1,4 +1,5 @@
 // 0.11: planned workouts: the list on the home screen and the screen where a plan is set up.
+import { dateLocale, goalLabel, tr, warmupLabel } from "./i18n.ts";
 import { recommendedWeight } from "../shared/strength.ts";
 import { effectiveGoal, fmtRest, GOAL_ROWS, MAX_PLAN_PERCENT, MIN_PLAN_PERCENT, type Goal } from "../shared/goals.ts";
 import { MAX_WARMUP_MINUTES, WARMUP_LABELS, WARMUP_TYPES, type WarmupType } from "../shared/warmup.ts";
@@ -29,7 +30,7 @@ export interface PlanDeps {
   started(workout: unknown): Promise<void>;
 }
 
-const fmtPlanDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("sv-SE", { weekday: "short", day: "numeric", month: "short" });
+const fmtPlanDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" });
 const num = (s: string) => Number(s.trim().replace(",", "."));
 
 export function initPlans(d: PlanDeps) {
@@ -46,16 +47,16 @@ export function initPlans(d: PlanDeps) {
     const cards = list
       .map((p) => {
         const info = [
-          `${p.exerciseCount} ${p.exerciseCount === 1 ? "övning" : "övningar"}`,
-          p.warmup ? `uppvärmning ${WARMUP_LABELS[p.warmup.type]} ${p.warmup.minutes} min` : "",
-          p.keep ? "sparas" : "tas bort efter passet",
+          p.exerciseCount === 1 ? tr("1 övning") : tr("{n} övningar", { n: p.exerciseCount }),
+          p.warmup ? tr("uppvärmning {type} {n} min", { type: warmupLabel(p.warmup.type), n: p.warmup.minutes }) : "",
+          p.keep ? tr("sparas") : tr("tas bort efter passet"),
         ].filter(Boolean);
-        return `<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="muted">${p.date ? fmtPlanDate(p.date) : "inget datum"}</span></div>
+        return `<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="muted">${p.date ? fmtPlanDate(p.date) : tr("inget datum")}</span></div>
           <div class="muted" style="margin:4px 0 8px">${info.join(" · ")}</div>
-          <div class="row"><button class="btn p" data-act="plan-start" data-id="${p.id}">Starta</button><button class="btn" data-act="plan-edit" data-id="${p.id}">Ändra</button></div></div>`;
+          <div class="row"><button class="btn p" data-act="plan-start" data-id="${p.id}">${tr("Starta")}</button><button class="btn" data-act="plan-edit" data-id="${p.id}">${tr("Ändra")}</button></div></div>`;
       })
       .join("");
-    return `<h3 class="sect">Planerade pass</h3>${cards}`;
+    return `<h3 class="sect">${tr("Planerade pass")}</h3>${cards}`;
   }
 
   /** The weight a percent gives today, as shown next to it. Empty without history. */
@@ -67,7 +68,7 @@ export function initPlans(d: PlanDeps) {
 
   function exerciseCard(e: DraftExercise, i: number): string {
     const chips = (Object.keys(GOAL_ROWS) as Goal[])
-      .map((g) => `<button class="tag ${e.goal === g ? "on" : ""}" data-act="plan-goal" data-i="${i}" data-g="${g}" aria-pressed="${e.goal === g}">${GOAL_ROWS[g].label}</button>`)
+      .map((g) => `<button class="tag ${e.goal === g ? "on" : ""}" data-act="plan-goal" data-i="${i}" data-g="${g}" aria-pressed="${e.goal === g}">${goalLabel(g)}</button>`)
       .join("");
     const row = e.goal ? GOAL_ROWS[e.goal] : null;
     const all = e.sets.length && e.sets.every((s) => s.percent === e.sets[0].percent) ? e.sets[0].percent : "";
@@ -75,39 +76,39 @@ export function initPlans(d: PlanDeps) {
       `<label class="muted">${label}<input inputmode="${mode}" autocomplete="off" data-plan="${f}" data-i="${i}" data-j="${j}" value="${esc(value)}"></label>`;
     const sets = e.sets
       .map(
-        (s, j) => `<div class="planset"><span>${j + 1}</span>${field("Reps", "reps", j, s.reps, "numeric")}${field("% av max", "percent", j, s.percent, "numeric")}${field("Kg", "kg", j, shownKg(e, s), "decimal")}
-          <button class="linkbtn" data-act="plan-del-set" data-i="${i}" data-j="${j}" aria-label="Ta bort set ${j + 1}">✕</button></div>`,
+        (s, j) => `<div class="planset"><span>${j + 1}</span>${field(tr("Reps"), "reps", j, s.reps, "numeric")}${field(tr("% av max"), "percent", j, s.percent, "numeric")}${field(tr("Kg"), "kg", j, shownKg(e, s), "decimal")}
+          <button class="linkbtn" data-act="plan-del-set" data-i="${i}" data-j="${j}" aria-label="${tr("Ta bort set")} ${j + 1}">✕</button></div>`,
       )
       .join("");
-    return `<div class="card"><div class="row"><b>${esc(e.nameSv)}</b><button class="linkbtn" data-act="plan-del-ex" data-i="${i}">Ta bort</button></div>
-      <div class="muted">${e.estimatedMax === null ? "Ingen historik: fyll i kg på gymmet" : `Uppskattad max: ca ${kg(e.estimatedMax)} kg`}</div>
-      <div class="muted" style="margin-top:8px">Träningsmål</div><div class="chips goals">${chips}</div>
-      ${row ? `<div class="muted">Förslag: ${row.percent} % · ${row.reps} reps · vila ${fmtRest(row.restSec)}</div>` : ""}
-      <label class="muted">% av max för alla set <span>(ditt mål: ${e.targetPercent} %)</span><input inputmode="numeric" autocomplete="off" data-plan="all" data-i="${i}" value="${esc(all)}"></label>
+    return `<div class="card"><div class="row"><b>${esc(e.nameSv)}</b><button class="linkbtn" data-act="plan-del-ex" data-i="${i}">${tr("Ta bort")}</button></div>
+      <div class="muted">${e.estimatedMax === null ? tr("Ingen historik: fyll i kg på gymmet") : `${tr("Uppskattad max")}: ${tr("ca {kg} kg", { kg: kg(e.estimatedMax) })}`}</div>
+      <div class="muted" style="margin-top:8px">${tr("Träningsmål")}</div><div class="chips goals">${chips}</div>
+      ${row ? `<div class="muted">${tr("Förslag:")} ${row.percent} % · ${row.reps} reps · ${tr("vila {time}", { time: fmtRest(row.restSec) })}</div>` : ""}
+      <label class="muted">${tr("% av max för alla set")} <span>(${tr("ditt mål: {n} %", { n: e.targetPercent })})</span><input inputmode="numeric" autocomplete="off" data-plan="all" data-i="${i}" value="${esc(all)}"></label>
       ${sets}
-      <button class="btn sm" style="margin-top:8px" data-act="plan-add-set" data-i="${i}">+ Set</button></div>`;
+      <button class="btn sm" style="margin-top:8px" data-act="plan-add-set" data-i="${i}">${tr("+ Set")}</button></div>`;
   }
 
   function show() {
     const p = draft;
     if (!p) return void d.home();
     d.clearTimer();
-    const types = WARMUP_TYPES.map((t) => `<option value="${t}" ${p.warmupType === t ? "selected" : ""}>${WARMUP_LABELS[t]}</option>`).join("");
+    const types = WARMUP_TYPES.map((t) => `<option value="${t}" ${p.warmupType === t ? "selected" : ""}>${warmupLabel(t)}</option>`).join("");
     const y = scrollY;
     app.innerHTML = `
-      <div class="topbar"><h2>${p.id === null ? "Planera pass" : "Ändra plan"}</h2><button class="linkbtn" data-act="plan-cancel">Tillbaka</button></div>
-      <div class="card"><label class="muted">Namn<input data-plan="name" maxlength="60" autocomplete="off" value="${esc(p.name)}"></label>
-        <label class="muted">Datum (valfritt)<input type="date" data-plan="date" value="${esc(p.date)}"></label>
-        <label class="check"><input type="checkbox" data-plan="keep" ${p.keep ? "checked" : ""}> Spara planen efter att den använts</label></div>
-      <div class="card"><b>Uppvärmning</b> <span class="muted">(valfritt)</span>
-        <div class="planwarm"><label class="muted">Typ<select data-plan="warmupType"><option value="">Ingen vald</option>${types}</select></label>
-        <label class="muted">Minuter<input inputmode="numeric" autocomplete="off" data-plan="warmupMin" value="${esc(p.warmupMin)}" placeholder="1–${MAX_WARMUP_MINUTES}"></label></div></div>
+      <div class="topbar"><h2>${p.id === null ? tr("Planera pass") : tr("Ändra plan")}</h2><button class="linkbtn" data-act="plan-cancel">${tr("Tillbaka")}</button></div>
+      <div class="card"><label class="muted">${tr("Namn")}<input data-plan="name" maxlength="60" autocomplete="off" value="${esc(p.name)}"></label>
+        <label class="muted">${tr("Datum (valfritt)")}<input type="date" data-plan="date" value="${esc(p.date)}"></label>
+        <label class="check"><input type="checkbox" data-plan="keep" ${p.keep ? "checked" : ""}> ${tr("Spara planen efter att den använts")}</label></div>
+      <div class="card"><b>${tr("Uppvärmning")}</b> <span class="muted">${tr("(valfritt)")}</span>
+        <div class="planwarm"><label class="muted">${tr("Typ")}<select data-plan="warmupType"><option value="">${tr("Ingen vald")}</option>${types}</select></label>
+        <label class="muted">${tr("Minuter")}<input inputmode="numeric" autocomplete="off" data-plan="warmupMin" value="${esc(p.warmupMin)}" placeholder="1–${MAX_WARMUP_MINUTES}"></label></div></div>
       ${p.exercises.map(exerciseCard).join("")}
-      ${p.exercises.length ? `<p class="muted">Kg från procent räknas om när passet startas.</p>` : ""}
-      <button class="btn block" style="margin-bottom:8px" data-act="plan-pick">+ Lägg till övning</button>
+      ${p.exercises.length ? `<p class="muted">${tr("Kg från procent räknas om när passet startas.")}</p>` : ""}
+      <button class="btn block" style="margin-bottom:8px" data-act="plan-pick">${tr("+ Lägg till övning")}</button>
       <div id="err" class="error" role="alert"></div>
-      <button class="btn p block" data-act="plan-save">Spara planen</button>
-      ${p.id === null ? "" : `<div class="row"><span></span><button class="linkbtn danger" data-act="plan-delete">Ta bort planen</button></div>`}`;
+      <button class="btn p block" data-act="plan-save">${tr("Spara planen")}</button>
+      ${p.id === null ? "" : `<div class="row"><span></span><button class="linkbtn danger" data-act="plan-delete">${tr("Ta bort planen")}</button></div>`}`;
     scrollTo(0, y);
   }
 
@@ -196,7 +197,7 @@ export function initPlans(d: PlanDeps) {
     show();
   };
   actions["plan-del-ex"] = (el) => {
-    if (!confirm("Ta bort övningen ur planen?")) return;
+    if (!confirm(tr("Ta bort övningen ur planen?"))) return;
     draft!.exercises.splice(Number(el.dataset.i), 1);
     show();
   };
@@ -213,22 +214,22 @@ export function initPlans(d: PlanDeps) {
   actions["plan-save"] = async () => {
     const p = draft;
     if (!p) return;
-    if (!p.name.trim()) return toast("Ge passet ett namn.");
+    if (!p.name.trim()) return toast(tr("Ge passet ett namn."));
     const hasType = p.warmupType !== "";
     const hasMin = p.warmupMin.trim() !== "";
-    if (hasType !== hasMin) return toast("Ange både typ och minuter för uppvärmningen, eller ingetdera.");
+    if (hasType !== hasMin) return toast(tr("Ange både typ och minuter för uppvärmningen, eller ingetdera."));
     const exercises = [];
     for (const e of p.exercises) {
       const sets = [];
       for (const [j, s] of e.sets.entries()) {
-        const where = `${e.nameSv}, set ${j + 1}`;
+        const where = tr("{name}, set {n}", { name: e.nameSv, n: j + 1 });
         const reps = num(s.reps);
-        if (!Number.isInteger(reps) || reps < 1) return toast(`Ange antal reps (${where}).`);
+        if (!Number.isInteger(reps) || reps < 1) return toast(tr("Ange antal reps ({where}).", { where }));
         const percent = s.percent.trim() === "" ? null : num(s.percent);
         if (percent !== null && (!Number.isInteger(percent) || percent < MIN_PLAN_PERCENT || percent > MAX_PLAN_PERCENT))
-          return toast(`Procent av max ska vara ${MIN_PLAN_PERCENT}–${MAX_PLAN_PERCENT} (${where}).`);
+          return toast(tr("Procent av max ska vara {min}–{max} ({where}).", { min: MIN_PLAN_PERCENT, max: MAX_PLAN_PERCENT, where }));
         const weightKg = percent !== null || s.kg.trim() === "" ? null : num(s.kg);
-        if (weightKg !== null && !(weightKg >= 0)) return toast(`Ogiltig vikt (${where}).`);
+        if (weightKg !== null && !(weightKg >= 0)) return toast(tr("Ogiltig vikt ({where}).", { where }));
         sets.push({ reps, percent, weightKg });
       }
       exercises.push({ exerciseId: e.exerciseId, goal: e.goal, sets });
@@ -242,7 +243,7 @@ export function initPlans(d: PlanDeps) {
     await d.home();
   };
   actions["plan-delete"] = async () => {
-    if (draft?.id && confirm("Ta bort planen?")) {
+    if (draft?.id && confirm(tr("Ta bort planen?"))) {
       await api("DELETE", `/api/plans/${draft.id}`);
       await d.home();
     }

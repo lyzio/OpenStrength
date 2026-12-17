@@ -334,7 +334,8 @@ test("the call limit: the next call after the limit gets 429 with the seconds to
   assert.ok(wait > 0 && wait <= 3600);
   const body = (await over.json()) as any;
   assert.equal(body.retryAfter, wait);
-  assert.match(body.error, /För många anrop/);
+  // 0.15: the answer follows the language of the key owner; a new account starts in English.
+  assert.match(body.error, /Too many calls/);
   assert.equal((await minutesCall(limitedBase, kp)).status, 200);
   // A wrong key does not use up anyone's calls.
   assert.equal((await minutesCall(limitedBase, "os_" + "2".repeat(48))).status, 401);

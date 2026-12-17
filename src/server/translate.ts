@@ -235,3 +235,17 @@ export const EQUIPMENT_SV: Record<string, string> = {
 export function muscleSv(m: string): string {
   return MUSCLES_SV[m] ?? m;
 }
+
+/** 0.15: the names of the muscles in the language of the user. English comes from the source ids ("lower back" becomes "Lower back"). */
+const capital = (id: string): string => id.charAt(0).toUpperCase() + id.slice(1);
+export function muscleLabels(lang: "sv" | "en"): Record<string, string> {
+  if (lang === "sv") return MUSCLES_SV;
+  return Object.fromEntries(Object.keys(MUSCLES_SV).map((m) => [m, capital(m)]));
+}
+/** Equipment names. Swedish only has some of them (the others show as they are); English has all that the exercises use. */
+export function equipmentLabels(db: { prepare(sql: string): { all(): unknown[] } }, lang: "sv" | "en"): Record<string, string> {
+  if (lang === "sv") return EQUIPMENT_SV;
+  const rows = db.prepare("SELECT DISTINCT equipment FROM exercises WHERE equipment IS NOT NULL").all() as { equipment: string }[];
+  const ids = new Set([...Object.keys(EQUIPMENT_SV), ...rows.map((r) => r.equipment)]);
+  return Object.fromEntries([...ids].map((e) => [e, capital(e)]));
+}

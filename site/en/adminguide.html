@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin guide – OpenStrength</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="langbar"><div class="wrap"><a href="../adminguide.html" lang="sv" hreflang="sv">Svenska</a><a href="adminguide.html" lang="en" hreflang="en" aria-current="true">English</a></div></div>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Main menu"><a href="index.html">Start</a><a href="installation.html">Installation</a><a href="userguide.html">User guide</a><a href="adminguide.html" aria-current="page">Admin guide</a><a href="https://github.com/lyzio/OpenStrength">Source code</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>Admin guide</h1>
+<p class="lead">The admin page is made for a computer. There you add users and manage the exercise list.</p>
+<div class="note">The admin page is in Swedish for now. The buttons are named below with their Swedish names, and the English meaning in brackets.</div>
+
+<h2 id="log-in">Log in</h2>
+<p>Open <code>/admin</code> on the address of the app, for example <code>https://openstrength.example.com/admin</code>, and enter the admin password (<code>ADMIN_PASSWORD</code> in <code>.env</code>). After 5 wrong attempts admin login is blocked for 5 minutes, for everyone together. If you have Authelia in front of the admin page, you log in there first.</p>
+<p>At the top right there are <em>Ljust/mörkt</em> (light/dark) and <em>Logga ut</em> (log out). The tabs <em>Övningar</em> (exercises) and <em>Användare</em> (users) change the view.</p>
+
+<h2 id="api-limit">Limit for API calls</h2>
+<p>Users can make a personal key on their profile page and let other programs fetch their training minutes, see <a href="userguide.html#api">Training minutes for other programs</a>. To begin with there is no limit on how often a key is used. To set a limit, enter <code>API_LIMIT_PER_HOUR</code> in <code>.env</code> (for example <code>60</code>), see <a href="installation.html#configuration">Settings</a>. The limit applies to each key separately.</p>
+
+<h2 id="users">Users</h2>
+<p>There is no registration. Every user is added by an admin.</p>
+<ul>
+<li><strong>New user.</strong> Enter a username (2 to 32 characters: letters, digits, <code>_</code>, <code>.</code> and <code>-</code>) and a PIN of exactly 6 digits, and press <em>Lägg till</em> (add). Give the user the PIN. There is no way to see it later.</li>
+<li><strong>New PIN.</strong> Press <em>Ny PIN</em> and enter a new code of 6 digits. This also clears any lock.</li>
+<li><strong>Unlock.</strong> After 5 wrong PIN attempts the account is locked for 5 minutes and the status becomes <em>Låst</em> (locked). The button <em>Lås upp</em> (unlock) unlocks it at once.</li>
+<li><strong>Disable / Enable.</strong> A disabled account cannot log in, and the user's logins end at once. The workouts stay, and the account can be enabled again (<em>Stäng av</em> / <em>Aktivera</em>).</li>
+</ul>
+<p>Users save their own body weight, their language and their connection to Intervals.icu on their profile page. The admin does not see or change those.</p>
+
+<h2 id="exercises">Exercises</h2>
+<p>The exercise list was fetched from free-exercise-db (about 870 exercises) when the app first started. The Swedish names are a rough word-for-word translation, so some need correcting. The original name is always kept, and users who have chosen English see it (and the original English instructions) instead of the Swedish name.</p>
+<ul>
+<li><strong>Search.</strong> Type in the search box to find an exercise, by Swedish name or original name. The list shows at most the first 300 matches.</li>
+<li><strong>Edit</strong> (<em>Redigera</em>). Change the Swedish name and tick primary (main) and secondary (helper) muscles. The muscles decide the muscle statistics and the picture on the exercise page. Press <em>Spara</em> (save).</li>
+<li><strong>Hide / Show</strong> (<em>Dölj</em> / <em>Visa</em>). A hidden exercise does not show up when adding exercises to a workout. It stays in old workouts.</li>
+<li><strong>+ New exercise</strong> (<em>+ Ny övning</em>). Enter a Swedish name, an optional original name and choose muscles. Your own exercises are marked <em>Egen</em> (own). An exercise without an original name is shown with its Swedish name in English too, and it has no English instructions.</li>
+</ul>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength is free software under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Source code on GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>

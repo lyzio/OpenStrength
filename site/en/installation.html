@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installation – OpenStrength</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="langbar"><div class="wrap"><a href="../installation.html" lang="sv" hreflang="sv">Svenska</a><a href="installation.html" lang="en" hreflang="en" aria-current="true">English</a></div></div>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html">OpenStrength</a>
+<nav aria-label="Main menu"><a href="index.html">Start</a><a href="installation.html" aria-current="page">Installation</a><a href="userguide.html">User guide</a><a href="adminguide.html">Admin guide</a><a href="https://github.com/lyzio/OpenStrength">Source code</a></nav>
+</div>
+</header>
+<main class="wrap">
+<h1>Installation</h1>
+<p class="lead">How to run OpenStrength on your own server. Follow the steps in order.</p>
+
+<h2 id="needs">What you need</h2>
+<ul>
+<li>A server with <strong>Podman</strong> and <strong>podman-compose</strong>.</li>
+<li>A <strong>domain</strong> that points to the server, and <strong>Caddy</strong> to handle HTTPS. Caddy can run directly on the server or in a container, both ways are described below.</li>
+<li>Optional: <strong>Authelia</strong> in front of the admin page. It is an extra layer on top of the admin password in the app.</li>
+</ul>
+<p>In this guide the folder on the server is called <code>~/openstrength</code>. Use another folder if you like. The domain in the examples is <code>openstrength.example.com</code>, replace it with your own.</p>
+
+<h2 id="download">1. Download the files</h2>
+<p>Everything needed on the server is in the folder <code>deploy/</code> in the project. The command fetches only that folder and unpacks the files, nothing is run:</p>
+<pre><code>mkdir -p ~/openstrength &amp;&amp; curl -fsSL https://github.com/lyzio/OpenStrength/archive/refs/heads/main.tar.gz | tar -xz -C ~/openstrength --strip-components=2 OpenStrength-main/deploy
+cd ~/openstrength</code></pre>
+<p>You get <code>openstrength-compose.yaml</code>, <code>.env.example</code> (a hidden file, shown with <code>ls -a</code>), <code>example.Caddyfile</code> and a short <code>README.md</code>.</p>
+<div class="note">Do not run the download again later if you have changed <code>openstrength-compose.yaml</code> or <code>.env</code> for your server, because your changes would be overwritten. Use the section <a href="#update">Update</a> instead.</div>
+
+<h2 id="password">2. Set the admin password</h2>
+<pre><code>cp -n .env.example .env
+nano .env</code></pre>
+<p>Change <code>ADMIN_PASSWORD</code> (at least 8 characters). Save with Ctrl+O, Enter and then Ctrl+X. The file <code>.env</code> must never be put in a git repository.</p>
+<p><code>SECURE_COOKIES=true</code> is already in the example file and is right when the app is reached over HTTPS, as behind Caddy. Set <code>false</code> only if you run plain http on localhost.</p>
+
+<h2 id="start">3. Start the app</h2>
+<pre><code>podman-compose -f openstrength-compose.yaml up -d</code></pre>
+<p>The app listens on <code>127.0.0.1:3000</code> on the server and is therefore not reachable from outside yet. The data (an SQLite file) is in the named volume <code>openstrength-data</code>. The compose file fetches ready-made images from <code>ghcr.io/lyzio/openstrength:latest</code>. If you would rather build it yourself, there is a <code>build:</code> block to uncomment in the file (that needs a full copy of the project, not just <code>deploy/</code>).</p>
+
+<h2 id="caddy">4. Connect Caddy</h2>
+<p>Choose <strong>A</strong> or <strong>B</strong>, depending on how your Caddy runs.</p>
+
+<h3 id="caddy-host">A. Caddy runs directly on the server</h3>
+<p>Open <code>example.Caddyfile</code> and change the two values marked <code>CHANGE</code>: your domain and the Authelia address. (If you do not run Authelia, remove the whole <code>forward_auth</code> line with its block. The admin page is then protected only by <code>ADMIN_PASSWORD</code>.)</p>
+<pre><code>nano example.Caddyfile</code></pre>
+<p>Then put the block last in your Caddyfile (often <code>/etc/caddy/Caddyfile</code>), check it and reload Caddy:</p>
+<pre><code>cat example.Caddyfile | sudo tee -a /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+sudo systemctl reload caddy</code></pre>
+<p>Run the first line only once, otherwise the block is added twice. Reload only if the check passes. In Authelia, add the domain among the access control rules, so that it protects the admin page.</p>
+
+<h3 id="caddy-container">B. Caddy runs in a container</h3>
+<p>Then the app is not reached through <code>127.0.0.1</code>, because inside Caddy's container that address means the container itself. Instead the app and Caddy are on the <strong>same Podman network</strong> and Caddy reaches the app by its container name.</p>
+<ol>
+<li>Create a shared network (once):
+<pre><code>podman network create proxy</code></pre></li>
+<li>Put the app on the network. Add this to <code>openstrength-compose.yaml</code> (the service of the app is called <code>openstrength</code> and the container name is already <code>openstrength</code>):
+<pre><code>services:
+  openstrength:
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true</code></pre>
+The line <code>ports:</code> can stay or be removed. Caddy does not need it.</li>
+<li>Give Caddy its own compose file, for example <code>~/caddy/caddy-compose.yaml</code>:
+<pre><code>services:
+  caddy:
+    image: docker.io/library/caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - proxy
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  proxy:
+    external: true</code></pre></li>
+<li>Write the Caddyfile next to it, <code>~/caddy/Caddyfile</code>:
+<pre><code>openstrength.example.com {
+	@admin path /admin /admin/* /api/admin/*
+	forward_auth @admin authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+	}
+
+	reverse_proxy openstrength:3000
+}</code></pre>
+Here <code>authelia</code> is the name of the Authelia container on the same network. If Authelia is somewhere else, change the address. If you do not run Authelia, remove the whole <code>forward_auth</code> block.</li>
+<li>Restart the app so that it joins the network, and start Caddy:
+<pre><code>cd ~/openstrength &amp;&amp; podman-compose -f openstrength-compose.yaml up -d
+cd ~/caddy &amp;&amp; podman-compose -f caddy-compose.yaml up -d</code></pre></li>
+</ol>
+<div class="note">If you run Podman without root, ordinary users are not allowed to open ports 80 and 443 by default. You can then lower the limit on the server (the setting <code>net.ipv4.ip_unprivileged_port_start</code>) or run the Caddy container as root. If you already have a Caddy in a container, you only need step 2 and the <code>reverse_proxy</code> line.</div>
+
+<h2 id="first-start">5. First start</h2>
+<p>Open <code>https://openstrength.example.com/admin</code> (with your domain) and log in with <code>ADMIN_PASSWORD</code>. Add a user under <em>Användare</em> (users). Then log in at <code>https://openstrength.example.com/</code> with that username and PIN. More about this in the <a href="adminguide.html">Admin guide</a>.</p>
+
+<h2 id="update">Update</h2>
+<pre><code>cd ~/openstrength
+podman-compose -f openstrength-compose.yaml pull &amp;&amp; podman-compose -f openstrength-compose.yaml up -d</code></pre>
+<p>Your data and your <code>.env</code> stay. The browser may show the old look for up to an hour. New versions may add columns to the database, which happens automatically at start. Existing accounts start in English after the update to version 0.15 and can change language on the profile page.</p>
+
+<h2 id="backup">Back up</h2>
+<p>All data is in the file <code>openstrength.sqlite</code> in the volume <code>openstrength-data</code>. <code>podman volume inspect openstrength-data</code> shows where the volume is. Stop the container before copying the file, so that the copy is whole:</p>
+<pre><code>podman-compose -f openstrength-compose.yaml stop
+# copy openstrength.sqlite from the volume to a safe place
+podman-compose -f openstrength-compose.yaml start</code></pre>
+<p>Alternatively you can take a copy while the app runs with <code>sqlite3</code> and the command <code>.backup</code>. It is wise to take a copy before an update.</p>
+
+<h2 id="proxy">How the app works behind the proxy</h2>
+<ul>
+<li>Caddy ends HTTPS and speaks plain http with the app. The login cookies are <code>HttpOnly</code> and <code>SameSite=Strict</code>, and with <code>SECURE_COOKIES=true</code> also <code>Secure</code>.</li>
+<li>The app only uses relative addresses. It needs no setting for its web address and reads no forwarded headers.</li>
+<li>The PIN lock applies per username and the admin lock is shared, so neither depends on the client's IP address. They work the same behind the proxy.</li>
+<li>The admin page has up to two layers: Authelia (in Caddy, outside the app) and <code>ADMIN_PASSWORD</code>.</li>
+<li>The API for training minutes (<code>/api/v1/minutes</code>) has its own key and must be reachable without Authelia. In the example file Authelia protects only <code>/admin</code> and <code>/api/admin/</code>. If you have protected more addresses, <code>/api/v1/</code> must be open, otherwise the programs never reach the app.</li>
+</ul>
+
+<h2 id="configuration">Settings</h2>
+<p>Settings are made with environment variables, in practice in the file <code>.env</code>.</p>
+<table>
+<tr><th>Variable</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>ADMIN_PASSWORD</code></td><td>(required)</td><td>Password for the admin page, at least 8 characters.</td></tr>
+<tr><td><code>SECURE_COOKIES</code></td><td><code>false</code> (<code>true</code> in <code>.env.example</code>)</td><td><code>true</code> when the app is reached over HTTPS.</td></tr>
+<tr><td><code>SOURCE_URL</code></td><td>the project's GitHub page</td><td>Where the <em>Source code</em> link on the profile page points. Change it only if you run a changed copy and offer its source code elsewhere.</td></tr>
+<tr><td><code>API_LIMIT_PER_HOUR</code></td><td><code>0</code> (no limit)</td><td>The highest number of calls per hour that a user's key may make to the API for training minutes. Counted from the first call in each hour. Anyone going over gets the error 429 and a time to wait. Applies to all keys.</td></tr>
+<tr><td><code>PORT</code></td><td><code>3000</code></td><td>Port inside the container.</td></tr>
+<tr><td><code>DATA_DIR</code></td><td><code>/data</code> in the container</td><td>Where the database is.</td></tr>
+</table>
+
+</main>
+<footer>
+<div class="wrap">
+<p>OpenStrength is free software under AGPL-3.0-or-later. Copyright © 2026 OpenStrength contributors. <a href="https://github.com/lyzio/OpenStrength">Source code on GitHub</a>.</p>
+</div>
+</footer>
+</body>
+</html>

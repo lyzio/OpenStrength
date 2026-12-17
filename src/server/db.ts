@@ -167,6 +167,9 @@ const ADDED_COLUMNS: [table: string, column: string, type: string][] = [
   // 0.12: Swedish instructions (a JSON list) and the "Obs!" note, and the state of a max strength test.
   ["exercises", "instructions_sv", "TEXT"],
   ["exercises", "warning_sv", "TEXT"],
+  // 0.15: the language of the account (starting language English), and the original English instructions of an exercise (a JSON list).
+  ["users", "language", "TEXT NOT NULL DEFAULT 'en'"],
+  ["exercises", "instructions_en", "TEXT"],
   ["workout_exercises", "maxtest", "TEXT"],
   // 0.14: the personal key for the training-minutes API (only a hash is kept, the key itself is shown once), and how several
   // workouts on one day are returned: 'sum' = added together per day, 'each' = every workout on its own.

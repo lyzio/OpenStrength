@@ -1,7 +1,7 @@
 {
   "name": "openstrength",
-  "version": "0.14.0",
-  "description": "Swedish, mobile-first workout logging app",
+  "version": "0.15.0",
+  "description": "Mobile-first workout logging app, in Swedish and English",
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-or-later",

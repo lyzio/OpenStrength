@@ -42,3 +42,30 @@ export function applyTranslations(db: Db, file: string): number {
   }
   return renamed;
 }
+
+/**
+ * 0.15: the original English instructions (free-exercise-db) for the imported exercises. Runs at every start, like the
+ * Swedish ones, because the exercise list is only imported once. They are shown as they are when the account language is English.
+ */
+export function applyEnglishInstructions(db: Db, file: string): number {
+  if (!existsSync(file)) return 0;
+  const all = JSON.parse(readFileSync(file, "utf8")) as { id: string; instructions?: string[] }[];
+  const bySource = new Map(all.map((e) => [e.id, e.instructions ?? []]));
+  const rows = db.prepare("SELECT id, source_id FROM exercises WHERE source_id IS NOT NULL").all() as { id: number; source_id: string }[];
+  const set = db.prepare("UPDATE exercises SET instructions_en = ? WHERE id = ?");
+  let n = 0;
+  db.exec("BEGIN");
+  try {
+    for (const r of rows) {
+      const list = bySource.get(r.source_id);
+      if (!list) continue;
+      set.run(list.length ? JSON.stringify(list) : null, r.id);
+      n += 1;
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return n;
+}
